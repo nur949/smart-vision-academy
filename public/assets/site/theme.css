@@ -1,7 +1,7 @@
 /* =====================================================================
    Smart Vision Academy, design system v2 (10 Minute School style)
    Brand red, green CTAs, purple exam actions, dark hero, light pages.
-   Fonts: Inter for Latin, Anek Bangla body and Baloo Da 2 headings for Bangla.
+   Fonts: Plus Jakarta Sans for Latin, Hind Siliguri for Bangla.
    ===================================================================== */
 :root {
   --t-red: #E5383B; --t-red-2: #C92A2D; --t-red-soft: #FDECEC;
@@ -12,12 +12,15 @@
   --t-r: 14px; --t-r-sm: 10px;
   --t-shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 6px 18px -10px rgba(17, 24, 39, .18);
   --t-shadow-hover: 0 18px 38px -18px rgba(17, 24, 39, .38);
-  --font: "Inter", "Anek Bangla", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --bn: "Anek Bangla", "Inter", sans-serif;
+  --font: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bn: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
   /* re-point legacy tokens used by inner pages */
-  --navy: #151B2B; --navy-2: #1F2740; --navy-3: #0B0F19;
+  --navy: #0f2a44; --navy-2: #12355a; --navy-3: #0a1e33;
   --orange: #E5383B; --orange-2: #C92A2D;
-  --teal: #151B2B; --teal-2: #2F3A5C; --teal-soft: #EEF0F6;
+  --teal: #0f766e; --teal-2: #14b8a6; --teal-soft: #e6f6f3;
+  /* Brief palette: lavender information cards, tinted subject panels */
+  --lav: #ede9fe; --lav-2: #ddd6fe; --lav-ink: #4c3fb5;
+  --tint-a: #e6f6f3; --tint-b: #eef1fb; --tint-c: #fdecec; --tint-d: #fff4e6;
 }
 body { font-family: var(--font); color: var(--t-text); background: #fff; }
 .lang-bn body, body.lang-bn { font-size: 16.5px; line-height: 1.75; }
@@ -833,15 +836,15 @@ a { color: inherit; }
 
 /* =====================================================================
    Bangla type and hero cards.
-   Headings: Baloo Da 2 (rounded, bold, very readable in Bangla).
-   Body: Anek Bangla. Latin text keeps Inter.
+   Headings: Hind Siliguri (bold, very readable in Bangla).
+   Body and headings: Hind Siliguri for Bangla, Plus Jakarta Sans for Latin.
    ===================================================================== */
 :root {
-  --font: "Inter", "Anek Bangla", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --bn: "Anek Bangla", "Inter", sans-serif;
-  --bn-head: "Baloo Da 2", "Anek Bangla", "Inter", sans-serif;
+  --font: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bn: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  --bn-head: "Hind Siliguri", "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
 }
-body.lang-bn { font-family: "Anek Bangla", "Inter", system-ui, sans-serif; font-size: 17px; line-height: 1.7; }
+body.lang-bn { font-family: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-serif; font-size: 17px; line-height: 1.7; }
 body.lang-bn h1, body.lang-bn h2, body.lang-bn h3, body.lang-bn .hm-h2, body.lang-bn .hb-title, body.lang-bn .tn-brand-name { font-family: var(--bn-head); font-weight: 700; line-height: 1.3; letter-spacing: 0; }
 body.lang-bn h1 { font-weight: 800; }
 body.lang-bn .tbtn, body.lang-bn .tn-nav .nav-link { font-weight: 600; }
@@ -1009,3 +1012,14 @@ body.lang-bn .hv h1 { line-height: 1.2; }
 .tc-hero.has-photo h1 { text-shadow: 0 2px 14px rgba(0, 0, 0, .35); }
 .tc-hero.has-photo p { color: rgba(255, 255, 255, .86); }
 @media (max-width: 760px) { .tc-hero.has-photo { background-position: 70% center; } .tc-hero.has-photo::before { background: linear-gradient(180deg, rgba(11, 15, 25, .78) 0%, rgba(11, 15, 25, .92) 100%); } }
+
+/* =====================================================================
+   Coaching/LMS feedback (Oct 2026): brief design system on inner pages.
+   Tinted subject panels on course details, teal lecture counts/progress.
+   ===================================================================== */
+.tc-acc summary { background: var(--teal-soft); color: var(--navy); border-bottom: 1px solid #d4ebe7; }
+.tc-acc summary .c { color: var(--teal); font-weight: 600; }
+.tc-acc li .lk { color: var(--t-muted); }
+.tc-acc li .pv { color: var(--teal); background: var(--teal-soft); }
+/* Lavender information cards helper (benefit/info blocks) */
+.tc-info-lav { background: var(--lav); border: 1px solid var(--lav-2); border-radius: 12px; padding: 14px 16px; color: var(--lav-ink); }

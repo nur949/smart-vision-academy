@@ -72,7 +72,7 @@
                 <div class="ll-mats">
                     @if ($lesson->file)
                         <div class="ll-mat">
-                            <span class="ll-mat-ic">{!! icon('file-text') !!}</span>
+                            <span class="ll-mat-ic m-pdf">{!! icon('file-text') !!}</span>
                             <strong>{{ __('Lecture sheet') }}</strong>
                             <a href="{{ route('student.lessons.file', $lesson) }}" target="_blank" rel="noopener" class="tbtn tbtn-sm tbtn-ghostdark">{{ __('Open') }}</a>
                             @if ($lesson->allow_download)<a href="{{ route('student.lessons.file', [$lesson, 'download' => 1]) }}" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="{{ __('Download') }}">{!! icon('download') !!}</a>@endif
@@ -80,7 +80,7 @@
                     @endif
                     @foreach ($materials as $mat)
                         <div class="ll-mat">
-                            <span class="ll-mat-ic">{!! icon($mat->file ? 'file-text' : 'link') !!}</span>
+                            <span class="ll-mat-ic {{ $mat->file ? 'm-doc' : 'm-link' }}">{!! icon($mat->file ? 'file-text' : 'link') !!}</span>
                             <strong>{{ $mat->title }}</strong>
                             <a href="{{ route('student.materials.show', $mat) }}" target="_blank" rel="noopener" class="tbtn tbtn-sm tbtn-ghostdark">{{ __('Open') }}</a>
                             @if ($mat->file && $mat->allow_download)<a href="{{ route('student.materials.show', [$mat, 'download' => 1]) }}" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="{{ __('Download') }}">{!! icon('download') !!}</a>@endif

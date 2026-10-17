@@ -352,5 +352,5 @@
   .pt-track > [aria-hidden="true"] { display: none; }
 }
 @media (max-width: 560px) { .pt-logo { width: 150px; height: 82px; } .pt-logo img { height: 38px; } }
-.hs-no { color: #e3e6eb; -webkit-text-stroke: 0; font-family: "Montserrat", sans-serif; }
+.hs-no { color: #e3e6eb; -webkit-text-stroke: 0; font-family: "Plus Jakarta Sans", sans-serif; }
 .hs-card > a:hover .hs-no { color: #f3c3c4; }

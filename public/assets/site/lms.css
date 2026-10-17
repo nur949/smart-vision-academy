@@ -10,9 +10,14 @@
   --t-ink: #111827; --t-text: #374151; --t-muted: #6B7280; --t-line: #E8EAEE; --t-grey: #F5F6F8;
   --t-r: 14px;
   --s-red: #E5383B; --s-red-soft: #FDECEC;
-  --font: "Inter", "Anek Bangla", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Brief palette: navy banner, teal progress, lavender info cards, tinted subject panels */
+  --navy: #0f2a44; --navy-2: #12355a;
+  --teal: #0f766e; --teal-2: #14b8a6; --teal-soft: #e6f6f3;
+  --lav: #ede9fe; --lav-2: #ddd6fe; --lav-ink: #4c3fb5;
+  --tint-a: #e6f6f3; --tint-b: #eef1fb; --tint-c: #fdecec; --tint-d: #fff4e6;
+  --font: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-.stu-body.lang-bn { --font: "Anek Bangla", "Inter", system-ui, sans-serif; }
+.stu-body.lang-bn { --font: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-serif; }
 .stu-body .icon { flex-shrink: 0; }
 
 /* Buttons */
@@ -218,3 +223,60 @@
 .ld-res > b { font-size: .92rem; color: var(--t-ink); white-space: nowrap; }
 .ld-res em { font-style: normal; color: var(--t-purple); margin-left: 4px; }
 @media (max-width: 560px) { .ld-course-media { width: 84px; } .ld-course > .tbtn { display: none; } .ld-head-actions, .ld-head-actions .tbtn { width: 100%; } }
+
+/* =====================================================================
+   Coaching/LMS feedback (Oct 2026): brief design system across dashboard.
+   Navy banner, softly tinted stat cards, teal progress, lavender info card.
+   ===================================================================== */
+.stu-body .ld-head {
+  background: linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 100%);
+  color: #fff; border-radius: 14px; padding: 20px 24px; align-items: center;
+}
+.stu-body .ld-head small { color: rgba(255,255,255,.72); }
+.stu-body .ld-head h1 { color: #fff; }
+.stu-body .ld-head .tbtn-ghostdark { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); color: #fff; }
+.stu-body .ld-head .tbtn-ghostdark:hover { background: rgba(255,255,255,.2); }
+.stu-body .ld-head .tbtn-purple { background: #fff; color: var(--navy); }
+
+.stu-body .lc-stats > div { border: 1px solid transparent; }
+.stu-body .lc-stats > div:nth-child(1) { background: var(--teal-soft); border-color: #cdeae5; }
+.stu-body .lc-stats > div:nth-child(2) { background: var(--lav); border-color: var(--lav-2); }
+.stu-body .lc-stats > div:nth-child(3) { background: var(--tint-d); border-color: #fbe4c6; }
+.stu-body .lc-stats > div:nth-child(4) { background: var(--tint-b); border-color: #dbe3f6; }
+
+/* Teal progress everywhere on the learner side */
+.stu-body .lc-bar span, .stu-body .ld-bar span { background: var(--teal); }
+.stu-body .ld-acc-bar span.good { background: var(--teal); }
+
+/* Continue-learning: teal-tinted card, teal hover */
+.stu-body .ld-course { background: var(--teal-soft); border-color: #cdeae5; }
+.stu-body .ld-course:hover { border-color: var(--teal); }
+.stu-body .ld-course .ld-bar { background: #d2eae6; }
+
+/* Next live class (none today) as a lavender information card */
+.stu-body .ld-nolive { background: var(--lav); border: 1px solid var(--lav-2); border-left: 4px solid var(--lav-ink); }
+.stu-body .ld-nolive .lc-live-ic { background: #fff; color: var(--lav-ink); }
+.stu-body .ld-nolive small { color: var(--lav-ink); }
+
+/* Exam score trend in teal */
+.stu-body .ld-spark polyline { stroke: var(--teal); }
+.stu-body .ld-spark circle { stroke: var(--teal); }
+
+/* Learning screen: tinted subject/module grouping, teal selected/completed,
+   locked state, media-type badges (brief 05/08). */
+.stu-body .ll-mod {
+  background: var(--teal-soft); color: var(--navy); font-size: .8rem;
+  padding: 10px 16px; margin-top: 4px; border-top: 1px solid #d4ebe7;
+  border-bottom: 1px solid #d4ebe7;
+}
+.stu-body .ll-list-body a.current { background: var(--teal-soft); border-left-color: var(--teal); color: var(--navy); }
+.stu-body .ll-list-body a.current .icon { color: var(--teal); }
+.stu-body .ll-list-body a.done .icon { color: var(--teal); }
+.stu-body .ll-list-body a.locked { color: var(--t-muted); cursor: not-allowed; pointer-events: none; }
+.stu-body .ll-list-body a.locked .icon { color: var(--t-muted); }
+
+/* Media-type badges on lecture materials (video/pdf/sheet/link/quiz) */
+.stu-body .ll-mat-ic.m-video { background: var(--teal-soft); color: var(--teal); }
+.stu-body .ll-mat-ic.m-pdf, .stu-body .ll-mat-ic.m-doc { background: #fdecec; color: #c0392b; }
+.stu-body .ll-mat-ic.m-link { background: var(--tint-b); color: var(--navy); }
+.stu-body .ll-mat-ic.m-quiz { background: var(--lav); color: var(--lav-ink); }

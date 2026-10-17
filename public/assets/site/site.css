@@ -1,5 +1,5 @@
 /* Smart Vision Academy website
-   Brand: deep navy, teal, warm orange. Fonts: Montserrat (same as the reference design), Hind Siliguri for any Bangla content. */
+   Brand: deep navy, teal, warm orange. Fonts: Plus Jakarta Sans for Latin, Hind Siliguri for Bangla. */
 
 :root {
   --navy: #0f2a44;
@@ -29,8 +29,8 @@
   --shadow-sm: 0 1px 2px rgba(15, 42, 68, .06), 0 1px 1px rgba(15, 42, 68, .04);
   --shadow: 0 10px 30px -12px rgba(15, 42, 68, .22);
   --shadow-lg: 0 30px 60px -24px rgba(15, 42, 68, .35);
-  --font: "Montserrat", "Anek Bangla", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --bn: "Anek Bangla", "Montserrat", sans-serif;
+  --font: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bn: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
   --header-h: 72px;
 }
 
@@ -99,7 +99,7 @@ button { font: inherit; }
 .tag-red { background: #fde8e8; color: var(--red); }
 .tag-green { background: #e5f7ec; color: var(--green); }
 .tag-dark { background: var(--navy); color: #fff; }
-.kicker { display: inline-block; font-family: "Caveat", "Anek Bangla", cursive; font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--orange-2); margin-bottom: .55rem; transform: rotate(-2deg); }
+.kicker { display: inline-block; font-family: "Caveat", "Hind Siliguri", cursive; font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--orange-2); margin-bottom: .55rem; transform: rotate(-2deg); }
 .kicker-light { color: #fcd34d; }
 
 /* ---------------- Top bar and header ---------------- */
@@ -920,9 +920,9 @@ body.no-scroll { overflow: hidden; }
    flat buttons, plain section headings (no handwriting, grain or doodles).
    =================================================================== */
 :root {
-  --font: "Montserrat", "Anek Bangla", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
   --navy: #13235f; --navy-2: #1a2b6d; --navy-3: #0c1845;
-  --teal: #13235f; --teal-2: #2a3d8f; --teal-soft: #eef1f9;
+  --teal: #0f766e; --teal-2: #14b8a6; --teal-soft: #e6f6f3;
   --orange: #b51d21; --orange-2: #9e1b1c;
   --soft: #f2f2f2; --soft-2: #ebebeb; --line: #e5e7eb;
 }

@@ -71,7 +71,7 @@
                 <div class="ll-mats">
                     <?php if($lesson->file): ?>
                         <div class="ll-mat">
-                            <span class="ll-mat-ic"><?php echo icon('file-text'); ?></span>
+                            <span class="ll-mat-ic m-pdf"><?php echo icon('file-text'); ?></span>
                             <strong><?php echo e(__('Lecture sheet')); ?></strong>
                             <a href="<?php echo e(route('student.lessons.file', $lesson)); ?>" target="_blank" rel="noopener" class="tbtn tbtn-sm tbtn-ghostdark"><?php echo e(__('Open')); ?></a>
                             <?php if($lesson->allow_download): ?><a href="<?php echo e(route('student.lessons.file', [$lesson, 'download' => 1])); ?>" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="<?php echo e(__('Download')); ?>"><?php echo icon('download'); ?></a><?php endif; ?>
@@ -79,7 +79,7 @@
                     <?php endif; ?>
                     <?php $__currentLoopData = $materials; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $mat): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <div class="ll-mat">
-                            <span class="ll-mat-ic"><?php echo icon($mat->file ? 'file-text' : 'link'); ?></span>
+                            <span class="ll-mat-ic <?php echo e($mat->file ? 'm-doc' : 'm-link'); ?>"><?php echo icon($mat->file ? 'file-text' : 'link'); ?></span>
                             <strong><?php echo e($mat->title); ?></strong>
                             <a href="<?php echo e(route('student.materials.show', $mat)); ?>" target="_blank" rel="noopener" class="tbtn tbtn-sm tbtn-ghostdark"><?php echo e(__('Open')); ?></a>
                             <?php if($mat->file && $mat->allow_download): ?><a href="<?php echo e(route('student.materials.show', [$mat, 'download' => 1])); ?>" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="<?php echo e(__('Download')); ?>"><?php echo icon('download'); ?></a><?php endif; ?>

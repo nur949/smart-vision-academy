@@ -4,14 +4,15 @@
 :root {
   --red: #E5383B; --red-2: #C92A2D; --red-soft: #FDECEC;
   --green: #1CAB55; --green-soft: #E7F7EE;
+  --teal: #0f766e; --teal-2: #14b8a6; --teal-soft: #e6f6f3;
   --purple: #5B3DF5; --purple-soft: #EEEAFE;
   --dark: #0B0F19; --ink: #111827; --text: #374151; --muted: #6B7280; --line: #E8EAEE; --grey: #F5F6F8;
-  --font: "Inter", "Anek Bangla", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 110px; }
 body { margin: 0; font-family: var(--font); color: var(--text); background: var(--grey); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-body.lang-bn { --font: "Anek Bangla", "Inter", system-ui, sans-serif; }
+body.lang-bn { --font: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-serif; }
 [hidden] { display: none !important; }
 .icon { width: 18px; height: 18px; flex-shrink: 0; }
 .qz-wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
@@ -31,7 +32,7 @@ body.lang-bn { --font: "Anek Bangla", "Inter", system-ui, sans-serif; }
 .qz-timer.danger { background: var(--red); border-color: var(--red); animation: qzPulse 1s infinite; }
 @keyframes qzPulse { 50% { opacity: .75; } }
 .qz-progress { height: 4px; background: rgba(255, 255, 255, .12); }
-.qz-progress span { display: block; height: 100%; background: var(--green); transition: width .3s; }
+.qz-progress span { display: block; height: 100%; background: var(--teal); transition: width .3s; }
 
 /* Layout */
 .qz-shell { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; padding-top: 20px; padding-bottom: 60px; align-items: start; }
