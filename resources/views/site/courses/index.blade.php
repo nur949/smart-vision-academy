@@ -16,6 +16,7 @@
         <nav class="tl-chips" aria-label="{{ __('Course categories') }}">
             <a href="{{ request()->fullUrlWithQuery(['category' => null, 'page' => null]) }}" class="{{ ! $category ? 'active' : '' }}">{{ __('All') }} <b>{{ num($allCount) }}</b></a>
             @foreach ($groups as $g)
+                @continue($g->courses_count === 0)
                 <a href="{{ request()->fullUrlWithQuery(['category' => $g->slug, 'page' => null]) }}" class="{{ $category?->id === $g->id ? 'active' : '' }}">{{ $g->label() }} <b>{{ num($g->courses_count) }}</b></a>
             @endforeach
         </nav>
@@ -25,6 +26,22 @@
                 @foreach (request()->except(['q', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
                 {!! icon('search') !!}
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search courses...') }}" aria-label="{{ __('Search courses...') }}">
+            </form>
+            <form method="GET" class="tl-sort">
+                @foreach (request()->except(['mode', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+                <select name="mode" class="select" data-autosubmit aria-label="{{ __('Delivery mode') }}">
+                    <option value="">{{ __('Online & offline') }}</option>
+                    <option value="online" @selected(request('mode') === 'online')>{{ __('Online') }}</option>
+                    <option value="offline" @selected(request('mode') === 'offline')>{{ __('Offline') }}</option>
+                </select>
+            </form>
+            <form method="GET" class="tl-sort">
+                @foreach (request()->except(['price', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+                <select name="price" class="select" data-autosubmit aria-label="{{ __('Price') }}">
+                    <option value="">{{ __('Free & paid') }}</option>
+                    <option value="free" @selected(request('price') === 'free')>{{ __('Free') }}</option>
+                    <option value="paid" @selected(request('price') === 'paid')>{{ __('Paid') }}</option>
+                </select>
             </form>
             <span class="tl-count">{{ __(':count courses', ['count' => num($courses->total())]) }}</span>
             <form method="GET" class="tl-sort">

@@ -82,6 +82,8 @@ class DatabaseSeeder extends Seeder
         $title3::apply();
         $ssl = include database_path('migrations/2026_10_10_000800_sslcommerz_online_payments.php');
         $ssl::seed();
+        // The five coaching categories' named courses from the Oct 2026 feedback.
+        $this->call(CoachingCatalogSeeder::class);
     }
 
     /**

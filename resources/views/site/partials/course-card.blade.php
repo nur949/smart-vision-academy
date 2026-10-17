@@ -3,6 +3,9 @@
     $color = $c->category?->color ?? $c->category?->parent?->color ?? '#E5383B';
     $off = $c->hasDiscount() ? round((1 - $c->price() / max(1, $c->fee)) * 100) : 0;
     $teacher = $c->instructor;
+    $modeLabel = ['online' => __('Online'), 'offline' => __('Offline'), 'hybrid' => __('Online + offline')][$c->mode] ?? __('Online');
+    $modeIcon = $c->mode === 'offline' ? 'map-pin' : ($c->mode === 'hybrid' ? 'layers' : 'monitor');
+    $isOpen = $c->isOpen();
 @endphp
 <article class="course-card cc" style="--cc: {{ $color }}">
     <div class="cc-media">
@@ -15,6 +18,7 @@
             </div>
         @endif
         @if ($c->isFree())<span class="cc-badge free">{{ __('Free') }}</span>@elseif ($off >= 5)<span class="cc-badge">{{ num($off) }}% {{ __('OFF') }}</span>@endif
+        @unless ($isOpen)<span class="cc-badge closed">{{ __('Admission closed') }}</span>@endunless
     </div>
 
     <div class="cc-body">
@@ -22,6 +26,7 @@
         @if ($teacher)<div class="cc-by">{{ $teacher->name }}</div>@endif
 
         <div class="cc-meta">
+            <span class="cc-mode">{!! icon($modeIcon) !!} {{ $modeLabel }}</span>
             @if ($c->class_count)<span>{!! icon('play-circle') !!} {{ __(':count classes', ['count' => num($c->class_count)]) }}</span>@endif
             @if ($c->exam_count)<span>{!! icon('clipboard-check') !!} {{ __(':count exams', ['count' => num($c->exam_count)]) }}</span>@endif
         </div>

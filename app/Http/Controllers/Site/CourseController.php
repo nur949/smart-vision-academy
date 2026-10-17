@@ -40,7 +40,18 @@ class CourseController extends Controller
             $query->where('subject_id', (int) $request->get('subject'));
         }
         if ($m = $request->get('mode')) {
-            $query->where('mode', $m);
+            match ($m) {
+                'online' => $query->whereIn('mode', ['online', 'hybrid']),
+                'offline' => $query->whereIn('mode', ['offline', 'hybrid']),
+                default => null,
+            };
+        }
+        if ($price = $request->get('price')) {
+            match ($price) {
+                'free' => $query->where('fee', 0),
+                'paid' => $query->where('fee', '>', 0),
+                default => null,
+            };
         }
         if ($q = trim((string) $request->get('q'))) {
             $query->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('excerpt', 'like', "%$q%")->orWhere('code', 'like', "%$q%"));

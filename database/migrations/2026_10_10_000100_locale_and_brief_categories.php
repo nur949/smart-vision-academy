@@ -8,22 +8,20 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Version 2 (brief): Bangla-first UI. Adds per-user language, English names
- * for categories, and the eight course categories from the brief. Existing
- * courses are moved into the closest new category; old categories stay in
- * place (inactive) so nothing is lost.
+ * for categories, and the five coaching categories from the Coaching/LMS
+ * feedback (Oct 2026): Admission, Job, Academic, Licensing Care and English
+ * for Nurses & Midwives. Existing courses move into the closest new category;
+ * old categories stay in place (inactive) so nothing is lost.
  */
 return new class extends Migration
 {
     /** slug => [Bangla name, English name, icon, colour, [existing child slugs that move here]] */
     public const CATEGORIES = [
-        'nursing-admission-free' => ['নার্সিং ভর্তি ফ্রি কোর্স', 'Free Nursing Admission Courses', 'gift', '#1CAB55', []],
-        'nursing-admission-full' => ['নার্সিং ভর্তি পূর্ণাঙ্গ কোর্স', 'Nursing Admission Full Courses', 'graduation', '#E5383B', ['nursing-admission', 'post-basic-admission', 'mph-msn-admission']],
-        'nursing-exam-prep' => ['নার্সিং পরীক্ষা প্রস্তুতি', 'Nursing Exam Preparation', 'book-open', '#5B3DF5', ['diploma-academic', 'bsc-academic', 'post-basic-academic', 'practical-viva-and-osce', 'bnmc-licensing', 'nclex-preparation', 'ielts-oet', 'mph-msn-guidance']],
-        'midwifery-prep' => ['মিডওয়াইফারি প্রস্তুতি', 'Midwifery Preparation', 'heart-pulse', '#D946EF', []],
-        'senior-staff-nurse' => ['সিনিয়র স্টাফ নার্স নিয়োগ প্রস্তুতি', 'Senior Staff Nurse Recruitment', 'briefcase', '#0EA5E9', ['government-nursing', 'ngo-private-hospital', 'question-bank-practice']],
-        'medtech-pharmacist' => ['মেডিকেল টেকনোলজিস্ট ও ফার্মাসিস্ট নিয়োগ প্রস্তুতি', 'Medical Technologist and Pharmacist Recruitment', 'microscope', '#F59E0B', []],
-        'sacmo-health-assistant' => ['SACMO ও স্বাস্থ্য সহকারী নিয়োগ প্রস্তুতি', 'SACMO and Health Assistant Recruitment', 'stethoscope', '#14B8A6', []],
-        'govt-job-prep' => ['সরকারি চাকরি প্রস্তুতি', 'Government Job Preparation', 'building', '#334155', []],
+        'admission-care' => ['অ্যাডমিশন কেয়ার', 'Admission Care', 'graduation', '#E5383B', ['nursing-admission', 'post-basic-admission', 'mph-msn-admission']],
+        'job-care' => ['জব কেয়ার', 'Job Care', 'briefcase', '#0EA5E9', ['government-nursing', 'ngo-private-hospital', 'question-bank-practice']],
+        'academic-care' => ['একাডেমিক কেয়ার', 'Academic Care', 'book-open', '#5B3DF5', ['diploma-academic', 'bsc-academic', 'post-basic-academic', 'mph-msn-guidance', 'practical-viva-and-osce']],
+        'licensing-care' => ['লাইসেন্সিং কেয়ার', 'Licensing Care', 'award', '#0f766e', ['bnmc-licensing', 'nclex-preparation']],
+        'english-nurses-midwives' => ['ইংরেজি (নার্স ও মিডওয়াইফ)', 'English for Nurses & Midwives', 'globe', '#F59E0B', ['ielts-oet']],
     ];
 
     public function up(): void
@@ -56,9 +54,6 @@ return new class extends Migration
             }
             $i++;
         }
-        // Free courses go to the free category.
-        $free = Category::where('type', 'course')->where('slug', 'nursing-admission-free')->value('id');
-        Course::where('fee', 0)->update(['category_id' => $free]);
         // Retire the old tree: deactivate categories that no longer hold courses.
         $keep = array_keys(self::CATEGORIES);
         Category::where('type', 'course')->whereNotIn('slug', $keep)->update(['is_active' => false]);

@@ -108,7 +108,15 @@
                     </div>
                 @endunless
             @endauth
-            <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}">{{ __('All courses') }}</a>
+            <div class="nav-item has-drop">
+                <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}">{{ __('Coaching') }} {!! icon('chevron-down', 'icon caret') !!}</a>
+                <div class="drop">
+                    <a href="{{ route('courses.index') }}">{!! icon('grid') !!} {{ __('All courses') }}</a>
+                    @foreach ($navCategories ?? [] as $cat)
+                        <a href="{{ route('courses.index', ['category' => $cat->slug]) }}">{!! icon($cat->icon ?? 'graduation') !!} {{ $cat->label() }}</a>
+                    @endforeach
+                </div>
+            </div>
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Shop') }}</a>
             @auth
                 <a href="{{ route('practice.index') }}" class="nav-link {{ request()->routeIs('practice.*') ? 'active' : '' }}">{{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
