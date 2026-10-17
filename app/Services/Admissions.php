@@ -10,6 +10,7 @@ use App\Models\Taxonomy;
 use App\Models\User;
 use App\Support\Notifier;
 use App\Support\Numbering;
+use App\Support\TrxGuard;
 use App\Support\Uploader;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
@@ -85,7 +86,7 @@ class Admissions
             throw ValidationException::withMessages(['branch_id' => 'Please choose a branch for offline (campus) classes.']);
         }
         $trx = isset($data['transaction_id']) ? strtoupper($data['transaction_id']) : null;
-        if ($trx && \App\Support\TrxGuard::inUse($trx)) {
+        if ($trx && TrxGuard::inUse($trx)) {
             throw ValidationException::withMessages(['transaction_id' => 'This transaction ID has already been used. Check the ID or contact us.']);
         }
 
@@ -114,6 +115,7 @@ class Admissions
         ]);
         if ($online) {
             ActivityLog::record('enrollment.submit', $enrollment, "Student applied (online payment): {$enrollment->enrollment_no} for {$course->title}");
+
             return $enrollment;
         }
         ActivityLog::record('enrollment.submit', $enrollment, "Student applied: {$enrollment->enrollment_no} for {$course->title}");

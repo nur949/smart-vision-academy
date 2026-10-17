@@ -67,6 +67,7 @@ class Enrollment extends Model
         if ($this->status === 'approved' && $this->isExpired()) {
             return 'Expired';
         }
+
         return self::STATUSES[$this->status] ?? ucfirst($this->status);
     }
 
@@ -104,6 +105,7 @@ class Enrollment extends Model
             return 0;
         }
         $done = LessonProgress::where('user_id', $this->user_id)->whereIn('lesson_id', $lessonIds)->whereNotNull('completed_at')->count();
+
         return (int) round($done / $lessonIds->count() * 100);
     }
 }

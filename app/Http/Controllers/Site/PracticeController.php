@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
 use App\Models\Exam;
 use App\Models\PracticeSession;
 use App\Models\Question;
@@ -63,7 +64,7 @@ class PracticeController extends Controller
             ->select('subject_id', 'academic_year_id', DB::raw('COUNT(*) as n'))
             ->groupBy('subject_id', 'academic_year_id')->get();
         $subjects = Subject::whereIn('id', $counts->pluck('subject_id')->unique())->get()->keyBy('id');
-        $years = \App\Models\AcademicYear::whereIn('id', $counts->pluck('academic_year_id')->filter()->unique())->get()->keyBy('id');
+        $years = AcademicYear::whereIn('id', $counts->pluck('academic_year_id')->filter()->unique())->get()->keyBy('id');
 
         $tree = [];
         foreach ($counts as $r) {
@@ -100,6 +101,7 @@ class PracticeController extends Controller
         $q = Question::query()->where('type', 'mcq')->where('is_active', true)->where('track', $data['track']);
         $picks = collect($data['sel'] ?? [])->map(function ($v) {
             [$sid, $topic] = array_pad(explode('|', $v, 2), 2, '');
+
             return [(int) $sid, $topic];
         })->filter(fn ($p) => $p[0] > 0);
         if ($picks->isNotEmpty()) {
@@ -136,10 +138,12 @@ class PracticeController extends Controller
                 'settings' => collect($data)->except('sel')->all() + ['selected' => $picks->count()],
                 'question_ids' => $ids->values()->all(),
             ]);
+
             return $exam;
         });
 
         $attempt = ExamRunner::start($exam->fresh(), $user, [], $request->ip());
+
         return redirect()->route('exams.take', $attempt->token);
     }
 }

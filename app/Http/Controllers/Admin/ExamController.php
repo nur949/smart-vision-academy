@@ -7,9 +7,12 @@ use App\Models\ActivityLog;
 use App\Models\Batch;
 use App\Models\Course;
 use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\Subject;
+use App\Models\User;
 use App\Notifications\StudentNotice;
+use App\Support\Numbering;
 use App\Support\Spreadsheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -30,9 +33,11 @@ class ExamController extends Controller
         if ($format = $request->get('export')) {
             ActivityLog::record('export', null, 'Exported exam list');
             $rows = $query->latest()->get()->map(fn ($x) => [$x->title, Exam::TYPES[$x->type], Exam::ACCESS[$x->access], $x->course?->title, $x->questions_count, $x->duration_minutes, (float) $x->negative_mark, $x->pass_mark, dhaka_time($x->starts_at), dhaka_time($x->ends_at), $x->attempts_count, $x->statusLabel(), $x->result_published_at ? dhaka_time($x->result_published_at) : '']);
+
             return Spreadsheet::download('exams-'.now()->format('Y-m-d'), ['Exam', 'Type', 'Access', 'Course', 'Questions', 'Minutes', 'Negative', 'Pass mark', 'Opens', 'Closes', 'Attempts', 'Status', 'Results published'], $rows, $format === 'xlsx' ? 'xlsx' : 'csv');
         }
         $exams = $query->latest()->paginate(25)->withQueryString();
+
         return view('admin.exams.index', compact('exams'));
     }
 
@@ -40,20 +45,23 @@ class ExamController extends Controller
     {
         $exam = new Exam(['type' => 'mcq', 'category' => 'model_test', 'access' => 'public', 'duration_minutes' => 30, 'max_attempts' => 1, 'negative_mark' => 0.25, 'show_explanation' => 'after_result', 'result_mode' => 'instant', 'is_active' => true, 'collect_guest_info' => true]);
         $exam->course_id = $request->get('course_id');
+
         return view('admin.exams.form', $this->formData($request, $exam));
     }
 
     public function store(Request $request)
     {
-        $exam = new Exam();
+        $exam = new Exam;
         $this->save($request, $exam);
         ActivityLog::record('exam.create', $exam, 'Created exam '.$exam->title);
+
         return redirect()->route('admin.exams.questions', $exam)->with('success', 'Exam created. Now add questions.');
     }
 
     public function edit(Request $request, Exam $exam)
     {
         $this->scope($request, $exam);
+
         return view('admin.exams.form', $this->formData($request, $exam));
     }
 
@@ -62,6 +70,7 @@ class ExamController extends Controller
         $this->scope($request, $exam);
         $this->save($request, $exam);
         ActivityLog::record('exam.update', $exam, 'Updated exam settings for '.$exam->title);
+
         return back()->with('success', 'Exam saved.');
     }
 
@@ -70,12 +79,14 @@ class ExamController extends Controller
         $this->scope($request, $exam);
         ActivityLog::record('exam.delete', $exam, 'Deleted exam '.$exam->title.' with '.$exam->attempts()->count().' attempts');
         $exam->delete();
+
         return redirect()->route('admin.exams.index')->with('success', 'Exam deleted.');
     }
 
     protected function formData(Request $request, Exam $exam): array
     {
         $u = $request->user();
+
         return [
             'exam' => $exam,
             'courses' => Course::forStaff($u)->orderBy('title')->pluck('title', 'id'),
@@ -154,6 +165,7 @@ class ExamController extends Controller
             ->latest()->paginate(30)->withQueryString();
 
         $subjects = Subject::orderBy('name')->pluck('name', 'id');
+
         return view('admin.exams.questions', compact('exam', 'bank', 'subjects'));
     }
 
@@ -177,6 +189,7 @@ class ExamController extends Controller
         }
         $exam->questions()->syncWithoutDetaching($attach);
         ActivityLog::record('exam.questions', $exam, 'Added '.count($attach).' questions to '.$exam->title);
+
         return back()->with('success', count($attach).' questions added.');
     }
 
@@ -192,8 +205,10 @@ class ExamController extends Controller
         if ($remove = $request->input('remove')) {
             $exam->questions()->detach((int) $remove);
             ActivityLog::record('exam.questions', $exam, 'Removed a question from '.$exam->title);
+
             return back()->with('success', 'Question removed.');
         }
+
         return back()->with('success', 'Order and marks saved.');
     }
 
@@ -205,6 +220,7 @@ class ExamController extends Controller
         if ($request->boolean('recalc')) {
             $exam->recalculateMerit();
             ActivityLog::record('exam.merit', $exam, 'Recalculated merit for '.$exam->title);
+
             return redirect()->route('admin.exams.results', $exam)->with('success', 'Merit recalculated: final marks, then fewer wrong answers, then shorter time.');
         }
         $attempts = $exam->attempts()->with('user')->whereIn('status', ['submitted', 'marked'])
@@ -214,6 +230,7 @@ class ExamController extends Controller
         if ($format = $request->get('export')) {
             ActivityLog::record('export', $exam, 'Exported merit list of '.$exam->title);
             $rows = $attempts->map(fn ($a) => [$a->merit_position, $a->attempt_code, $a->candidateName(), $a->candidatePhone(), $a->attempted, $a->correct, $a->wrong, $a->unanswered, $a->gross_marks, $a->negative_marks, $a->written_marks, $a->final_marks, $a->total_marks, $a->percentage, $a->passed === null ? '' : ($a->passed ? 'Pass' : 'Fail'), $a->durationLabel(), dhaka_time($a->submitted_at)]);
+
             return Spreadsheet::download(Str::slug($exam->title).'-merit', ['Merit', 'Attempt ID', 'Candidate', 'Mobile', 'Attempted', 'Correct', 'Wrong', 'Unanswered', 'Gross', 'Negative', 'Written', 'Final', 'Total', 'Percent', 'Result', 'Time', 'Submitted'], $rows, $format === 'xlsx' ? 'xlsx' : 'csv');
         }
 
@@ -225,6 +242,7 @@ class ExamController extends Controller
             'pass' => $attempts->where('passed', true)->count(),
         ];
         $batches = $exam->course ? $exam->course->batches()->pluck('name', 'id') : collect();
+
         return view('admin.exams.results', compact('exam', 'attempts', 'stats', 'batches'));
     }
 
@@ -246,17 +264,19 @@ class ExamController extends Controller
             $marks = isset($vals[2]) && is_numeric($vals[2]) ? (float) $vals[2] : null;
             if (! $phone || $marks === null) {
                 $skipped++;
+
                 continue;
             }
-            $user = \App\Models\User::students()->where('phone', $phone)->first();
+            $user = User::students()->where('phone', $phone)->first();
             if (! $user && $name === '') {
                 $skipped++;
+
                 continue;
             }
-            \App\Models\ExamAttempt::updateOrCreate(
+            ExamAttempt::updateOrCreate(
                 ['exam_id' => $exam->id, 'is_paper' => true, 'user_id' => $user?->id, 'guest_phone' => $user ? null : $phone],
                 [
-                    'attempt_code' => \App\Support\Numbering::attempt(), 'token' => Str::random(48), 'status' => 'marked',
+                    'attempt_code' => Numbering::attempt(), 'token' => Str::random(48), 'status' => 'marked',
                     'guest_name' => $user ? null : $name, 'final_marks' => $marks, 'gross_marks' => $marks, 'written_marks' => 0, 'negative_marks' => 0,
                     'total_marks' => $total, 'percentage' => $total > 0 ? round($marks / $total * 100, 2) : 0,
                     'passed' => $exam->pass_mark ? $marks >= (float) $exam->pass_mark : null,
@@ -285,10 +305,12 @@ class ExamController extends Controller
             $exam->attempts()->with('user')->whereNotNull('user_id')->where('status', 'marked')->get()->each(function ($a) use ($exam) {
                 $a->user?->notify(new StudentNotice('Result published', "Your result for {$exam->title} is out: {$a->final_marks} / {$a->total_marks}".($a->merit_position ? ", merit position {$a->merit_position}" : '').'.', route('exams.result', $a->attempt_code), 'success'));
             });
+
             return back()->with('success', 'Results published. Students have been notified.');
         }
         $exam->forceFill(['result_published_at' => null])->save();
         ActivityLog::record('exam.unpublish', $exam, 'Withdrew results of '.$exam->title);
+
         return back()->with('success', 'Results hidden from students.');
     }
 
@@ -299,6 +321,7 @@ class ExamController extends Controller
             $exam->attempts()->whereKey((int) $attemptId)->update(['merit_position' => $pos === '' ? null : (int) $pos]);
         }
         ActivityLog::record('exam.merit', $exam, 'Manually reviewed merit positions for '.$exam->title);
+
         return back()->with('success', 'Merit positions saved.');
     }
 

@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Otp;
+use App\Services\Sms;
+use App\Support\DeviceLimit;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,6 +25,7 @@ class AuthController extends Controller
     {
         $state = $request->session()->get('auth_flow');
         $step = $state['step'] ?? 'identify';
+
         return view('site.auth.login', ['step' => $step, 'state' => $state ?? []]);
     }
 
@@ -37,14 +41,16 @@ class AuthController extends Controller
         $user = User::where($isEmail ? 'email' : 'phone', $value)->first();
         $flow = ['type' => $isEmail ? 'email' : 'phone', 'value' => $value, 'exists' => (bool) $user];
 
-        if (! $isEmail && \App\Services\Sms::enabled()) {
-            $wait = \App\Services\Otp::send($value);
+        if (! $isEmail && Sms::enabled()) {
+            $wait = Otp::send($value);
             $flow['step'] = 'otp';
             $request->session()->put('auth_flow', $flow);
+
             return redirect()->route('login')->with('status', $wait ? __('Please wait :sec seconds before asking for a new code.', ['sec' => $wait]) : __('We sent a 6-digit code to :phone.', ['phone' => $value]));
         }
         $flow['step'] = $user ? 'password' : 'register';
         $request->session()->put('auth_flow', $flow);
+
         return redirect()->route('login');
     }
 
@@ -53,15 +59,17 @@ class AuthController extends Controller
         $flow = $request->session()->get('auth_flow');
         abort_unless(($flow['step'] ?? null) === 'otp', 419);
         $data = $request->validate(['code' => 'required|digits:6']);
-        if (! \App\Services\Otp::verify($flow['value'], $data['code'])) {
+        if (! Otp::verify($flow['value'], $data['code'])) {
             throw ValidationException::withMessages(['code' => __('The code is wrong or has expired.')]);
         }
         $user = User::where('phone', $flow['value'])->first();
         if ($user) {
             $request->session()->forget('auth_flow');
+
             return $this->finishLogin($request, $user, true);
         }
         $request->session()->put('auth_flow', ['step' => 'name', 'verified' => true] + $flow);
+
         return redirect()->route('login');
     }
 
@@ -69,7 +77,8 @@ class AuthController extends Controller
     {
         $flow = $request->session()->get('auth_flow');
         abort_unless(($flow['step'] ?? null) === 'otp', 419);
-        $wait = \App\Services\Otp::send($flow['value']);
+        $wait = Otp::send($flow['value']);
+
         return redirect()->route('login')->with('status', $wait ? __('Please wait :sec seconds before asking for a new code.', ['sec' => $wait]) : __('We sent a new code to :phone.', ['phone' => $flow['value']]));
     }
 
@@ -80,6 +89,7 @@ class AuthController extends Controller
         $request->merge(['login' => $flow['value']]);
         $response = $this->attemptLogin($request);
         $request->session()->forget('auth_flow');
+
         return $response;
     }
 
@@ -100,6 +110,7 @@ class AuthController extends Controller
         }
         if (User::where('phone', $phone)->exists() || ($flow['type'] === 'email' && User::where('email', $flow['value'])->exists())) {
             $request->session()->forget('auth_flow');
+
             return redirect()->route('login')->with('error', __('An account already exists. Please sign in.'));
         }
         $user = User::create([
@@ -110,12 +121,14 @@ class AuthController extends Controller
         $request->session()->forget('auth_flow');
         Auth::login($user, true);
         $request->session()->regenerate();
+
         return redirect()->intended(route('student.dashboard'))->with('success', __('Welcome, :name!', ['name' => $user->name]));
     }
 
     public function restart(Request $request)
     {
         $request->session()->forget('auth_flow');
+
         return redirect()->route('login');
     }
 
@@ -131,13 +144,16 @@ class AuthController extends Controller
         if ($user->isStaff()) {
             if ($user->hasTwoFactor()) {
                 $request->session()->put('2fa_passed', false);
+
                 return redirect()->route('admin.2fa.challenge');
             }
+
             return redirect()->intended(route('admin.dashboard'));
         }
-        if (\App\Support\DeviceLimit::enforce($user, $request->session()->getId()) > 0) {
+        if (DeviceLimit::enforce($user, $request->session()->getId()) > 0) {
             session()->flash('status', __('You were signed out on your oldest device. One account can stay logged in on :n devices.', ['n' => (int) setting('max_devices', 2)]));
         }
+
         return redirect()->intended(route('student.dashboard'));
     }
 
@@ -147,6 +163,7 @@ class AuthController extends Controller
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'redirect' => $response->getTargetUrl()]);
         }
+
         return $response;
     }
 
@@ -176,13 +193,16 @@ class AuthController extends Controller
         if ($user->isStaff()) {
             if ($user->hasTwoFactor()) {
                 $request->session()->put('2fa_passed', false);
+
                 return redirect()->route('admin.2fa.challenge');
             }
+
             return redirect()->intended(route('admin.dashboard'));
         }
-        if (\App\Support\DeviceLimit::enforce($user, $request->session()->getId()) > 0) {
+        if (DeviceLimit::enforce($user, $request->session()->getId()) > 0) {
             session()->flash('status', 'You were signed out on your oldest device. One account can stay logged in on '.(int) setting('max_devices', 2).' devices.');
         }
+
         return redirect()->intended(route('student.dashboard'));
     }
 
@@ -213,6 +233,7 @@ class AuthController extends Controller
         ]);
         Auth::login($user, true);
         $request->session()->regenerate();
+
         return redirect()->intended(route('student.dashboard'))->with('success', 'Welcome to '.setting('site_name', 'Smart Vision Academy').', '.$user->name.'.');
     }
 
@@ -221,6 +242,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('home');
     }
 
@@ -235,10 +257,11 @@ class AuthController extends Controller
         $data = $request->validate(['phone' => 'required|string|max:20']);
         $phone = bd_phone($data['phone']);
         if ($phone && User::where('phone', $phone)->where('role', 'student')->exists()) {
-            \App\Services\Otp::send($phone);
+            Otp::send($phone);
         }
         // Same screen and message whether or not the number has an account (no discovery).
         $request->session()->put('pwreset', ['phone' => $phone ?: '', 'step' => 'reset']);
+
         return redirect()->route('password.request')->with('status', __('If an account uses that number, a 6-digit code is on its way.'));
     }
 
@@ -251,11 +274,12 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
         ]);
         $user = User::where('phone', $flow['phone'])->where('role', 'student')->first();
-        if (! $user || ! \App\Services\Otp::verify($flow['phone'], $data['code'])) {
+        if (! $user || ! Otp::verify($flow['phone'], $data['code'])) {
             throw ValidationException::withMessages(['code' => __('The code is wrong or has expired.')]);
         }
         $user->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60)])->save();
         $request->session()->forget('pwreset');
+
         return $this->finishLogin($request, $user, true);
     }
 
@@ -263,6 +287,7 @@ class AuthController extends Controller
     {
         $request->validate(['email' => 'required|email']);
         Password::sendResetLink($request->only('email'));
+
         // Same message whether or not the email exists (no account discovery).
         return back()->with('status', 'If an account uses that email, a reset link is on its way. Check your inbox and spam folder.');
     }
@@ -282,6 +307,7 @@ class AuthController extends Controller
             $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60)])->save();
             event(new PasswordReset($user));
         });
+
         return $status === Password::PASSWORD_RESET
             ? redirect()->route('login')->with('status', 'Password changed. You can log in now.')
             : back()->withErrors(['email' => __($status)]);

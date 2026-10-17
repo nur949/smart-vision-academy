@@ -10,6 +10,8 @@ use App\Models\Lesson;
 use App\Models\Notice;
 use App\Models\PaymentMethod;
 use App\Models\Taxonomy;
+use App\Support\Analytics;
+use App\Support\DeviceLimit;
 use App\Support\Notifier;
 use App\Support\Uploader;
 use Illuminate\Http\Request;
@@ -50,7 +52,7 @@ class DashboardController extends Controller
             'orders' => $user->orders()->count(),
         ];
         $todayLive = $upcomingLive->filter(fn ($l) => $l->live_at->copy()->tz('Asia/Dhaka')->isToday())->values();
-        $analytics = \App\Support\Analytics::forUser($user);
+        $analytics = Analytics::forUser($user);
 
         return view('student.dashboard', compact('user', 'enrollments', 'active', 'upcomingLive', 'todayLive', 'exams', 'notices', 'attempts', 'stats', 'analytics'));
     }
@@ -60,6 +62,7 @@ class DashboardController extends Controller
         abort_unless($enrollment->user_id === $request->user()->id, 404);
         $enrollment->load('course');
         $methods = PaymentMethod::for('courses');
+
         return view('student.enrollment', compact('enrollment', 'methods'));
     }
 
@@ -97,6 +100,7 @@ class DashboardController extends Controller
         ])->save();
         ActivityLog::record('enrollment.resubmit', $enrollment, "Student updated payment details for {$enrollment->enrollment_no}");
         Notifier::staff('coaching', 'Payment details updated: '.$enrollment->enrollment_no, ['Enrollment' => $enrollment->enrollment_no, 'Student' => $request->user()->name, 'Transaction ID' => $trx, 'Verify' => route('admin.enrollments.show', $enrollment)]);
+
         return redirect()->route('student.dashboard')->with('success', 'Thank you. Your updated payment details were sent for verification.');
     }
 
@@ -105,6 +109,7 @@ class DashboardController extends Controller
         $attempts = $request->user()->attempts()->with('exam')->latest()->paginate(20);
         $courseIds = $request->user()->activeEnrollments()->pluck('course_id');
         $available = Exam::where('is_active', true)->whereIn('course_id', $courseIds)->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))->withCount('questions')->get();
+
         return view('student.exams', compact('attempts', 'available'));
     }
 
@@ -122,6 +127,7 @@ class DashboardController extends Controller
             })->select('lessons.*', 'modules.course_id')->with('module.course');
         $upcoming = $base()->where('lessons.type', 'live')->where('lessons.live_at', '>=', now()->subHours(2))->orderBy('lessons.live_at')->get();
         $recordings = $base()->where('lessons.type', 'video')->latest('lessons.created_at')->limit(40)->get();
+
         return view('student.classes', compact('active', 'upcoming', 'recordings'));
     }
 
@@ -140,12 +146,14 @@ class DashboardController extends Controller
             ->where(fn ($q) => $q->whereNotNull('lessons.file')->orWhereHas('materials'))
             ->with(['module.course', 'materials'])->select('lessons.*', 'modules.course_id')->get();
         $byCourse = $lessons->groupBy(fn ($l) => $l->module->course->title);
+
         return view('student.materials', compact('byCourse'));
     }
 
     public function orders(Request $request)
     {
         $orders = $request->user()->orders()->with('items')->latest()->paginate(15);
+
         return view('student.orders', compact('orders'));
     }
 
@@ -154,17 +162,19 @@ class DashboardController extends Controller
         $user = $request->user();
         $items = $user->notifications()->paginate(20);
         $user->unreadNotifications->markAsRead();
+
         return view('student.notifications', compact('items'));
     }
 
     public function profile(Request $request)
     {
-        return view('student.profile', ['user' => $request->user(), 'devices' => \App\Support\DeviceLimit::sessions($request->user()), 'currentSession' => $request->session()->getId()]);
+        return view('student.profile', ['user' => $request->user(), 'devices' => DeviceLimit::sessions($request->user()), 'currentSession' => $request->session()->getId()]);
     }
 
     public function logoutDevices(Request $request)
     {
-        $n = \App\Support\DeviceLimit::logoutOthers($request->user(), $request->session()->getId());
+        $n = DeviceLimit::logoutOthers($request->user(), $request->session()->getId());
+
         return back()->with('success', $n ? "Signed out on $n other device(s)." : 'No other devices were signed in.');
     }
 
@@ -193,6 +203,7 @@ class DashboardController extends Controller
             $user->password = Hash::make($data['password']);
         }
         $user->save();
+
         return back()->with('success', 'Profile saved.');
     }
 }
