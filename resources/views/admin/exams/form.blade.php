@@ -25,7 +25,10 @@
                         <div class="col-md-4 mb-3"><label class="form-label">Question type</label>
                             <select name="type" class="form-select">@foreach (\App\Models\Exam::TYPES as $k => $l)<option value="{{ $k }}" @selected($v('type') === $k)>{{ $l }}</option>@endforeach</select>
                         </div>
-                        <div class="col-md-8 mb-3"><label class="form-label">Who can take it</label>
+                        <div class="col-md-4 mb-3"><label class="form-label">Assessment</label>
+                            <select name="category" class="form-select">@foreach (\App\Models\Exam::CATEGORIES as $k => $l)<option value="{{ $k }}" @selected($v('category') === $k)>{{ $l }}</option>@endforeach</select>
+                        </div>
+                        <div class="col-md-4 mb-3 col-12"><label class="form-label">Who can take it</label>
                             <select name="access" class="form-select">@foreach (\App\Models\Exam::ACCESS as $k => $l)<option value="{{ $k }}" @selected($v('access') === $k)>{{ $l }}</option>@endforeach</select>
                         </div>
                     </div>

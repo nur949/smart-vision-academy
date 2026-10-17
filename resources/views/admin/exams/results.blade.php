@@ -23,6 +23,19 @@
 @endsection
 
 @section('content')
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="POST" action="{{ route('admin.exams.paper', $exam) }}" enctype="multipart/form-data" class="row g-2 align-items-end">
+            @csrf
+            <div class="col-md-7">
+                <label class="form-label mb-1">Import paper / offline exam marks</label>
+                <input type="file" name="file" class="form-control" accept=".csv,.txt,.xlsx" required>
+                <div class="form-text">CSV or Excel with columns: mobile, name, marks. Marks are out of {{ num($exam->totalMarks()) }}. Imported marks join the combined merit list; without a time, they rank after timed attempts on a tie.</div>
+            </div>
+            <div class="col-md-3"><button class="btn btn-outline-primary">{!! icon('upload') !!} Import marks</button></div>
+        </form>
+    </div>
+</div>
 <div class="row row-cards mb-3">
     @foreach ([['Candidates', $stats['count'], 'users'], ['Average marks', $stats['avg'], 'chart'], ['Highest', $stats['top'], 'trophy'], ['Passed', $stats['pass'], 'check-circle'], ['Waiting for marks', $stats['pending'], 'pen']] as [$l, $val, $ic])
         <div class="col-6 col-md">

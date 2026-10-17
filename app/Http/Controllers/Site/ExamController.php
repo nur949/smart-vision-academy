@@ -224,10 +224,17 @@ class ExamController extends Controller
     {
         $exam = Exam::where('slug', $slug)->where('is_active', true)->firstOrFail();
         abort_unless($exam->resultsReleased(), 404);
-        $rows = $exam->attempts()->with('user')->whereNotNull('merit_position')->where('status', 'marked')->orderBy('merit_position')->limit(200)->get();
-        $stats = ['count' => $rows->count(), 'top' => $rows->max('final_marks'), 'avg' => $rows->count() ? round($rows->avg('final_marks'), 2) : 0, 'total' => $rows->first()?->total_marks];
+
+        // Combined leaderboard across all branches; branch is an optional filter that
+        // narrows the view while keeping each candidate's position in the full ranking.
+        $all = $exam->attempts()->with('user.branch')->whereNotNull('merit_position')->where('status', 'marked')->orderBy('merit_position')->limit(1000)->get();
+        $branches = \App\Models\Branch::active()->whereIn('id', $all->pluck('user.branch_id')->filter()->unique())->ordered()->get();
+        $branchId = $request->integer('branch') ?: null;
+        $rows = $branchId ? $all->filter(fn ($r) => $r->user?->branch_id === $branchId)->values() : $all;
+
+        $stats = ['count' => $rows->count(), 'top' => $rows->max('final_marks'), 'avg' => $rows->count() ? round($rows->avg('final_marks'), 2) : 0, 'total' => $all->first()?->total_marks];
         $mine = collect(session('attempt_codes', []))->merge($request->user() ? $exam->attempts()->where('user_id', $request->user()->id)->pluck('attempt_code') : [])->all();
-        return view('site.exams.merit', compact('exam', 'rows', 'mine', 'stats'));
+        return view('site.exams.merit', compact('exam', 'rows', 'mine', 'stats', 'branches', 'branchId'));
     }
 
     /* ---------------- helpers ---------------- */

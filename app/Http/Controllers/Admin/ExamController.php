@@ -38,7 +38,7 @@ class ExamController extends Controller
 
     public function create(Request $request)
     {
-        $exam = new Exam(['type' => 'mcq', 'access' => 'public', 'duration_minutes' => 30, 'max_attempts' => 1, 'negative_mark' => 0.25, 'show_explanation' => 'after_result', 'result_mode' => 'instant', 'is_active' => true, 'collect_guest_info' => true]);
+        $exam = new Exam(['type' => 'mcq', 'category' => 'model_test', 'access' => 'public', 'duration_minutes' => 30, 'max_attempts' => 1, 'negative_mark' => 0.25, 'show_explanation' => 'after_result', 'result_mode' => 'instant', 'is_active' => true, 'collect_guest_info' => true]);
         $exam->course_id = $request->get('course_id');
         return view('admin.exams.form', $this->formData($request, $exam));
     }
@@ -90,6 +90,7 @@ class ExamController extends Controller
             'title' => 'required|string|max:200',
             'slug' => 'nullable|string|max:200|regex:/^[a-z0-9\-]*$/',
             'type' => ['required', Rule::in(array_keys(Exam::TYPES))],
+            'category' => ['nullable', Rule::in(array_keys(Exam::CATEGORIES))],
             'access' => ['required', Rule::in(array_keys(Exam::ACCESS))],
             'course_id' => 'nullable|required_if:access,course|exists:courses,id',
             'batch_id' => 'nullable|exists:batches,id',
@@ -225,6 +226,49 @@ class ExamController extends Controller
         ];
         $batches = $exam->course ? $exam->course->batches()->pluck('name', 'id') : collect();
         return view('admin.exams.results', compact('exam', 'attempts', 'stats', 'batches'));
+    }
+
+    /** Import paper-exam marks (CSV/XLSX: mobile, name, marks) into the combined leaderboard. */
+    public function paperImport(Request $request, Exam $exam)
+    {
+        $this->scope($request, $exam);
+        $request->validate(['file' => 'required|file|mimes:csv,txt,xlsx|max:5120']);
+        $file = $request->file('file');
+        $rows = Spreadsheet::read($file->getRealPath(), $file->getClientOriginalExtension());
+        $total = $exam->totalMarks();
+        $added = 0;
+        $skipped = 0;
+        foreach ($rows as $r) {
+            // Read already drops the header and keys rows by column name; take columns by position (mobile, name, marks).
+            $vals = array_values((array) $r);
+            $phone = bd_phone($vals[0] ?? '');
+            $name = trim((string) ($vals[1] ?? ''));
+            $marks = isset($vals[2]) && is_numeric($vals[2]) ? (float) $vals[2] : null;
+            if (! $phone || $marks === null) {
+                $skipped++;
+                continue;
+            }
+            $user = \App\Models\User::students()->where('phone', $phone)->first();
+            if (! $user && $name === '') {
+                $skipped++;
+                continue;
+            }
+            \App\Models\ExamAttempt::updateOrCreate(
+                ['exam_id' => $exam->id, 'is_paper' => true, 'user_id' => $user?->id, 'guest_phone' => $user ? null : $phone],
+                [
+                    'attempt_code' => \App\Support\Numbering::attempt(), 'token' => Str::random(48), 'status' => 'marked',
+                    'guest_name' => $user ? null : $name, 'final_marks' => $marks, 'gross_marks' => $marks, 'written_marks' => 0, 'negative_marks' => 0,
+                    'total_marks' => $total, 'percentage' => $total > 0 ? round($marks / $total * 100, 2) : 0,
+                    'passed' => $exam->pass_mark ? $marks >= (float) $exam->pass_mark : null,
+                    'correct' => 0, 'wrong' => 0, 'unanswered' => 0, 'attempted' => 0, 'submitted_at' => now(), 'duration_seconds' => null,
+                ]
+            );
+            $added++;
+        }
+        $exam->recalculateMerit();
+        ActivityLog::record('exam.paper', $exam, "Imported {$added} paper marks into {$exam->title}");
+
+        return back()->with('success', "Imported {$added} paper marks ({$skipped} skipped). Merit recalculated.");
     }
 
     public function publish(Request $request, Exam $exam)

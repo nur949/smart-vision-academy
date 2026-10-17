@@ -25,7 +25,7 @@
             @forelse ($exams as $x)
                 <tr>
                     <td><a href="{{ route('admin.exams.edit', $x) }}" class="fw-medium text-reset">{{ $x->title }}</a><div class="small text-secondary">{{ $x->course?->title }}</div></td>
-                    <td><span class="badge bg-secondary-lt">{{ \App\Models\Exam::TYPES[$x->type] }}</span></td>
+                    <td><span class="badge bg-secondary-lt">{{ \App\Models\Exam::TYPES[$x->type] }}</span> <span class="badge bg-azure-lt">{{ $x->categoryLabel() }}</span></td>
                     <td class="small">{{ \App\Models\Exam::ACCESS[$x->access] }}</td>
                     <td><span class="badge {{ $x->questions_count ? 'bg-teal-lt' : 'bg-red-lt' }}">{{ $x->questions_count }}</span></td>
                     <td class="small">{{ $x->duration_minutes }} min</td>

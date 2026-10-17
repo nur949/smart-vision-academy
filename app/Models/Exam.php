@@ -9,6 +9,9 @@ class Exam extends Model
 {
     public const TYPES = ['mcq' => 'MCQ', 'written' => 'Written', 'mixed' => 'MCQ + written'];
 
+    /** What kind of assessment this is (separate from the MCQ/written format). */
+    public const CATEGORIES = ['lecture_quiz' => 'Lecture quiz', 'subject_test' => 'Subject / chapter test', 'model_test' => 'Full model test'];
+
     public const ACCESS = ['public' => 'Public / free test', 'login' => 'Any logged-in student', 'course' => 'Course / batch students only'];
 
     public const EXPLANATION = ['never' => 'Never', 'after_submit' => 'Right after submitting', 'after_result' => 'When the result is published'];
@@ -57,6 +60,11 @@ class Exam extends Model
     public function subject()
     {
         return $this->belongsTo(Subject::class);
+    }
+
+    public function categoryLabel(): string
+    {
+        return self::CATEGORIES[$this->category] ?? 'Full model test';
     }
 
     public function totalMarks(): float
@@ -143,8 +151,10 @@ class Exam extends Model
         if ($this->is_practice) {
             return;
         }
+        // Fair tie rule: equal marks and wrongs ranked by shorter time; paper imports
+        // without time data fall after the timed attempts, never ahead of them.
         $attempts = $this->attempts()->whereIn('status', ['submitted', 'marked'])
-            ->orderByDesc('final_marks')->orderBy('wrong')->orderBy('duration_seconds')->orderBy('id')->get();
+            ->orderByDesc('final_marks')->orderBy('wrong')->orderByRaw('duration_seconds IS NULL, duration_seconds asc')->orderBy('id')->get();
 
         $seen = [];
         $pos = 0;

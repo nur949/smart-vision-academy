@@ -56,6 +56,34 @@ class PracticeController extends Controller
         return view('site.practice.index', compact('tree', 'tracks', 'recent'));
     }
 
+    /** Year-wise Question Bank: a separate linked entry grouping the MCQ bank by subject and academic year. */
+    public function bank(Request $request)
+    {
+        $counts = Question::query()->where('type', 'mcq')->where('is_active', true)->whereNotNull('subject_id')
+            ->select('subject_id', 'academic_year_id', DB::raw('COUNT(*) as n'))
+            ->groupBy('subject_id', 'academic_year_id')->get();
+        $subjects = Subject::whereIn('id', $counts->pluck('subject_id')->unique())->get()->keyBy('id');
+        $years = \App\Models\AcademicYear::whereIn('id', $counts->pluck('academic_year_id')->filter()->unique())->get()->keyBy('id');
+
+        $tree = [];
+        foreach ($counts as $r) {
+            $s = $subjects->get($r->subject_id);
+            if (! $s) {
+                continue;
+            }
+            $tree[$s->id]['id'] = $s->id;
+            $tree[$s->id]['name'] = $s->label();
+            $tree[$s->id]['total'] = ($tree[$s->id]['total'] ?? 0) + $r->n;
+            $yearName = $r->academic_year_id ? ($years->get($r->academic_year_id)?->name ?? '') : '';
+            if ($yearName !== '') {
+                $tree[$s->id]['years'][$yearName] = ($tree[$s->id]['years'][$yearName] ?? 0) + $r->n;
+            }
+        }
+        usort($tree, fn ($a, $b) => strcmp($a['name'], $b['name']));
+
+        return view('site.practice.bank', compact('tree'));
+    }
+
     public function start(Request $request)
     {
         $data = $request->validate([

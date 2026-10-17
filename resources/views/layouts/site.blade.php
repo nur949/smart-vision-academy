@@ -134,6 +134,7 @@
                         <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }}</a>
                     @endauth
                     <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
+                    <a href="{{ route('practice.bank') }}">{!! icon('book-open') !!} {{ __('Question Bank') }}</a>
                     <a href="{{ route('courses.fees') }}">{!! icon('tag') !!} {{ __('Course fees') }}</a>
                     <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free resources') }}</a>
                     <a href="{{ route('orders.track') }}">{!! icon('truck') !!} {{ __('Track an order') }}</a>
@@ -233,6 +234,7 @@
             <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
             <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notice') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
             <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
+                    <a href="{{ route('practice.bank') }}">{!! icon('book-open') !!} {{ __('Question Bank') }}</a>
             <a href="{{ route('courses.fees') }}">{!! icon('tag') !!} {{ __('Course fees') }}</a>
             <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free resources') }}</a>
             <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Career and higher education') }}</a>

@@ -62,6 +62,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
             Route::post('exams/{exam}/questions', [Admin\ExamController::class, 'attach'])->name('exams.attach');
             Route::post('exams/{exam}/questions/update', [Admin\ExamController::class, 'updateQuestions'])->name('exams.questions.update');
             Route::get('exams/{exam}/results', [Admin\ExamController::class, 'results'])->name('exams.results');
+            Route::post('exams/{exam}/paper-import', [Admin\ExamController::class, 'paperImport'])->name('exams.paper');
             Route::post('exams/{exam}/publish', [Admin\ExamController::class, 'publish'])->name('exams.publish');
             Route::post('exams/{exam}/merit', [Admin\ExamController::class, 'merit'])->name('exams.merit');
             Route::get('attempts', [Admin\AttemptController::class, 'index'])->name('attempts.index');
@@ -238,6 +239,7 @@ Route::get('track-order', [Site\ShopController::class, 'track'])->name('orders.t
 Route::get('order/{order}/invoice', [Site\ShopController::class, 'invoice'])->name('orders.invoice')->middleware('throttle:30,1');
 
 Route::get('practice', [Site\PracticeController::class, 'index'])->name('practice.index');
+Route::get('question-bank', [Site\PracticeController::class, 'bank'])->name('practice.bank');
 Route::post('practice', [Site\PracticeController::class, 'start'])->name('practice.start')->middleware(['auth', 'throttle:10,1']);
 Route::get('tests', [Site\ExamController::class, 'index'])->name('exams.index');
 Route::get('tests/{slug}', [Site\ExamController::class, 'show'])->name('exams.show');
