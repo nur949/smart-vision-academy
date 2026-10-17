@@ -280,3 +280,10 @@
 .stu-body .ll-mat-ic.m-pdf, .stu-body .ll-mat-ic.m-doc { background: #fdecec; color: #c0392b; }
 .stu-body .ll-mat-ic.m-link { background: var(--tint-b); color: var(--navy); }
 .stu-body .ll-mat-ic.m-quiz { background: var(--lav); color: var(--lav-ink); }
+
+/* Subject grouping on course content (Course > Subject > Module > Lecture). */
+.stu-body .lc-subject { margin-bottom: 18px; }
+.stu-body .lc-subject-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--teal-soft); border: 1px solid #cdeae5; border-radius: 10px 10px 0 0; }
+.stu-body .lc-subject-head h3 { margin: 0; font-size: 1rem; color: var(--navy); }
+.stu-body .lc-subject-head span { font-size: .82rem; font-weight: 600; color: var(--teal); }
+.stu-body .lc-subject .lc-acc { border: 1px solid #cdeae5; border-top: 0; border-radius: 0 0 10px 10px; padding: 10px; }

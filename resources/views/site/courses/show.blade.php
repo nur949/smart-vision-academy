@@ -84,18 +84,25 @@
                 <div class="tc-block">
                     <h2>{{ __('Course content') }}</h2>
                     <p class="tc-sub">{{ __(':m sections · :l lectures', ['m' => num($course->modules->count()), 'l' => num($lessonTotal)]) }}</p>
-                    <div class="tc-acc">
-                        @foreach ($course->modules as $mi => $m)
-                            <details @if ($mi === 0) open @endif>
-                                <summary><span class="t">{{ $m->subject?->name ? $m->subject->name.': ' : '' }}{{ $m->title }}</span><span class="c">{{ __(':count lectures', ['count' => num($m->lessons->count())]) }}</span>{!! icon('chevron-down', 'icon caret') !!}</summary>
-                                <ol>
-                                    @foreach ($m->lessons as $l)
-                                        <li>{!! icon($l->typeIcon()) !!}<span>{{ $l->title }}</span>@if ($l->is_preview && $l->video_url)<b class="pv">{{ __('Preview') }}</b>@else{!! icon('lock', 'icon lk') !!}@endif</li>
-                                    @endforeach
-                                </ol>
-                            </details>
-                        @endforeach
-                    </div>
+                    @php $bySubject = $course->modules->groupBy(fn ($m) => $m->subject?->label() ?? __('General')); @endphp
+                    @foreach ($bySubject as $subjectName => $subModules)
+                        @php $subLectures = $subModules->flatMap->lessons->whereIn('type', ['video', 'live'])->count(); @endphp
+                        <div class="tc-subject">
+                            <div class="tc-subject-head"><h3>{{ $subjectName }}</h3><span>{{ __(':n lectures', ['n' => num($subLectures)]) }}</span></div>
+                            <div class="tc-acc">
+                                @foreach ($subModules as $m)
+                                    <details @if ($loop->parent->first && $loop->first) open @endif>
+                                        <summary><span class="t">{{ $m->title }}</span><span class="c">{{ __(':count lectures', ['count' => num($m->lessons->count())]) }}</span>{!! icon('chevron-down', 'icon caret') !!}</summary>
+                                        <ol>
+                                            @foreach ($m->lessons as $l)
+                                                <li>{!! icon($l->typeIcon()) !!}<span>{{ $l->title }}</span>@if ($l->is_preview && $l->video_url)<b class="pv">{{ __('Preview') }}</b>@else{!! icon('lock', 'icon lk') !!}@endif</li>
+                                            @endforeach
+                                        </ol>
+                                    </details>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             @endif
 

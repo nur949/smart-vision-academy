@@ -108,6 +108,41 @@ class DashboardController extends Controller
         return view('student.exams', compact('attempts', 'available'));
     }
 
+    /** All live classes (today/upcoming) and recordings across the student's active courses. */
+    public function classes(Request $request)
+    {
+        $active = $request->user()->enrollments()->with('course')->get()->filter->grantsAccess();
+        $base = fn () => Lesson::query()->available()
+            ->join('modules', 'modules.id', '=', 'lessons.module_id')
+            ->where(function ($w) use ($active) {
+                foreach ($active as $e) {
+                    $w->orWhere(fn ($x) => $x->where('modules.course_id', $e->course_id)->where(fn ($b) => $b->whereNull('modules.batch_id')->orWhere('modules.batch_id', $e->batch_id)));
+                }
+                $w->orWhereRaw('1 = 0');
+            })->select('lessons.*', 'modules.course_id')->with('module.course');
+        $upcoming = $base()->where('lessons.type', 'live')->where('lessons.live_at', '>=', now()->subHours(2))->orderBy('lessons.live_at')->get();
+        $recordings = $base()->where('lessons.type', 'video')->latest('lessons.created_at')->limit(40)->get();
+        return view('student.classes', compact('active', 'upcoming', 'recordings'));
+    }
+
+    /** Downloadable lecture sheets and materials across the student's active courses. */
+    public function materials(Request $request)
+    {
+        $active = $request->user()->enrollments()->with('course')->get()->filter->grantsAccess();
+        $lessons = Lesson::query()->available()
+            ->join('modules', 'modules.id', '=', 'lessons.module_id')
+            ->where(function ($w) use ($active) {
+                foreach ($active as $e) {
+                    $w->orWhere(fn ($x) => $x->where('modules.course_id', $e->course_id)->where(fn ($b) => $b->whereNull('modules.batch_id')->orWhere('modules.batch_id', $e->batch_id)));
+                }
+                $w->orWhereRaw('1 = 0');
+            })
+            ->where(fn ($q) => $q->whereNotNull('lessons.file')->orWhereHas('materials'))
+            ->with(['module.course', 'materials'])->select('lessons.*', 'modules.course_id')->get();
+        $byCourse = $lessons->groupBy(fn ($l) => $l->module->course->title);
+        return view('student.materials', compact('byCourse'));
+    }
+
     public function orders(Request $request)
     {
         $orders = $request->user()->orders()->with('items')->latest()->paginate(15);

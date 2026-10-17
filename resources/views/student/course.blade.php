@@ -49,13 +49,18 @@
     @if ($modules->isEmpty())
         <p class="lc-empty">{{ __('Lessons will appear here when your instructor publishes them.') }}</p>
     @else
-        <div class="lc-acc">
-            @foreach ($modules as $m)
+        @php $bySubject = $modules->groupBy(fn ($m) => $m->subject?->label() ?? __('General')); @endphp
+        @foreach ($bySubject as $subjectName => $subModules)
+        @php $subLectures = $subModules->flatMap->lessons->whereIn('type', ['video', 'live'])->count(); @endphp
+        <div class="lc-subject">
+            <div class="lc-subject-head"><h3>{{ $subjectName }}</h3><span>{{ __(':n lectures', ['n' => num($subLectures)]) }}</span></div>
+            <div class="lc-acc">
+            @foreach ($subModules as $m)
                 @php $mDone = $m->lessons->filter(fn ($l) => $progress[$l->id]->completed_at ?? null)->count(); $mTotal = $m->lessons->count(); @endphp
-                <details @if ($m->lessons->contains(fn ($l) => $next && $l->id === $next->id) || ($loop->first && ! $next)) open @endif>
+                <details @if ($m->lessons->contains(fn ($l) => $next && $l->id === $next->id) || ($loop->parent->first && $loop->first && ! $next)) open @endif>
                     <summary>
                         <span class="lc-acc-ic">{!! icon($mTotal && $mDone === $mTotal ? 'check-circle' : 'book-open') !!}</span>
-                        <span class="lc-acc-t"><strong>{{ $m->subject?->name ? $m->subject->name.': ' : '' }}{{ $m->title }}</strong><small>{{ __(':done of :total done', ['done' => num($mDone), 'total' => num($mTotal)]) }}</small></span>
+                        <span class="lc-acc-t"><strong>{{ $m->title }}</strong><small>{{ __(':done of :total done', ['done' => num($mDone), 'total' => num($mTotal)]) }}</small></span>
                         {!! icon('chevron-down', 'icon caret') !!}
                     </summary>
                     <div class="lc-lectures">
@@ -86,7 +91,9 @@
                     </div>
                 </details>
             @endforeach
+            </div>
         </div>
+        @endforeach
     @endif
 </section>
 

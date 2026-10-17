@@ -28,6 +28,8 @@
     $nav = [
         ['student.dashboard', ['student.dashboard'], 'home', __('Dashboard')],
         ['student.courses', ['student.courses*', 'student.lessons.*', 'student.enrollments.*'], 'graduation', __('My courses')],
+        ['student.classes', ['student.classes'], 'live', __('Classes')],
+        ['student.materials', ['student.materials'], 'file-text', __('Materials')],
         ['student.exams', ['student.exams'], 'trophy', __('Exams and results')],
         ['student.orders', ['student.orders'], 'cart', __('Book orders')],
         ['student.notifications', ['student.notifications'], 'bell', __('Notifications')],

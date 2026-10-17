@@ -1026,3 +1026,10 @@ body.lang-bn .hv h1 { line-height: 1.2; }
 .tc-acc li .pv { color: var(--teal); background: var(--teal-soft); }
 /* Lavender information cards helper (benefit/info blocks) */
 .tc-info-lav { background: var(--lav); border: 1px solid var(--lav-2); border-radius: 12px; padding: 14px 16px; color: var(--lav-ink); }
+
+/* Subject grouping on public course details. */
+.tc-subject { margin-bottom: 16px; }
+.tc-subject-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--teal-soft); border: 1px solid #cdeae5; border-radius: 10px 10px 0 0; }
+.tc-subject-head h3 { margin: 0; font-size: 1rem; color: var(--navy); }
+.tc-subject-head span { font-size: .82rem; font-weight: 600; color: var(--teal); }
+.tc-subject .tc-acc { border: 1px solid #cdeae5; border-top: 0; border-radius: 0 0 10px 10px; padding: 8px; }

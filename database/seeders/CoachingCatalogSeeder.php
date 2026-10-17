@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Module;
+use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -63,12 +64,23 @@ class CoachingCatalogSeeder extends Seeder
             return;
         }
 
+        // Subject pairs per category, so course content shows Course > Subject > Module > Lecture.
+        $subjectNames = [
+            'admission-care' => ['Anatomy and Physiology', 'General Knowledge'],
+            'job-care' => ['General Knowledge', 'English'],
+            'academic-care' => ['Fundamentals of Nursing', 'Medical-Surgical Nursing'],
+            'licensing-care' => ['Medical-Surgical Nursing', 'Pharmacology'],
+            'english-nurses-midwives' => ['English', 'Bangla'],
+        ];
+        $subjects = Subject::pluck('id', 'name');
+
         $sort = 100;
         foreach (self::CATALOG as $catSlug => $courses) {
             $category = Category::where('type', 'course')->where('slug', $catSlug)->first();
             if (! $category) {
                 continue;
             }
+            $pair = collect($subjectNames[$catSlug] ?? [])->map(fn ($n) => $subjects[$n] ?? null)->filter()->values();
             foreach ($courses as [$title, $code, $fee, $discount, $mode, $classes, $exams]) {
                 $course = Course::firstOrCreate(['slug' => Str::slug($title)], [
                     'title' => $title,
@@ -96,16 +108,16 @@ class CoachingCatalogSeeder extends Seeder
 
                 if ($course->wasRecentlyCreated && $course->modules()->doesntExist()) {
                     Batch::create(['course_id' => $course->id, 'name' => 'November 2026 Evening Batch', 'code' => $code.'-N26', 'instructor_id' => $instructor->id, 'start_date' => now()->addDays(20)->toDateString(), 'end_date' => now()->addMonths(5)->toDateString(), 'schedule' => 'Sat, Mon, Wed 8:00 PM to 9:30 PM', 'seats' => 80]);
-                    $this->sampleContent($course);
+                    $this->sampleContent($course, $pair);
                 }
             }
         }
     }
 
-    private function sampleContent(Course $course): void
+    private function sampleContent(Course $course, $subjectIds): void
     {
         foreach (['Orientation and exam strategy', 'Core concepts'] as $m => $mt) {
-            $module = Module::create(['course_id' => $course->id, 'title' => 'Module '.($m + 1).': '.$mt, 'sort_order' => $m]);
+            $module = Module::create(['course_id' => $course->id, 'title' => 'Chapter '.($m + 1).': '.$mt, 'subject_id' => $subjectIds[$m] ?? $subjectIds->first() ?? null, 'sort_order' => $m]);
             $lessons = [
                 ['Live class: '.$mt, 'live', now()->addDays(2 + $m * 2)->setTime(20, 0)],
                 ['Recorded lecture: '.$mt, 'video', null],

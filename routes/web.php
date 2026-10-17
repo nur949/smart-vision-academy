@@ -162,6 +162,8 @@ Route::prefix('my')->name('student.')->middleware(['auth', 'student'])->group(fu
     Route::post('courses/{enrollment}/discussion', [Student\LearningController::class, 'post'])->name('discussion.post')->middleware('throttle:10,1');
     Route::get('enrollments/{enrollment}/edit', [Student\DashboardController::class, 'editEnrollment'])->name('enrollments.edit');
     Route::put('enrollments/{enrollment}', [Student\DashboardController::class, 'updateEnrollment'])->name('enrollments.update');
+    Route::get('classes', [Student\DashboardController::class, 'classes'])->name('classes');
+    Route::get('materials', [Student\DashboardController::class, 'materials'])->name('materials');
     Route::get('exams', [Student\DashboardController::class, 'exams'])->name('exams');
     Route::get('orders', [Student\DashboardController::class, 'orders'])->name('orders');
     Route::get('notifications', [Student\DashboardController::class, 'notifications'])->name('notifications');
