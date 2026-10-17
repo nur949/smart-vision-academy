@@ -9,8 +9,26 @@
 <form method="POST" action="{{ route('admin.enrollments.store') }}" class="card" style="max-width:720px">
     @csrf
     <div class="card-body">
-        <p class="text-secondary">For walk-in or cash admissions. The student must already have an account.</p>
-        <div class="mb-3"><label class="form-label">Student email or mobile <span class="text-danger">*</span></label><input class="form-control" name="student" value="{{ old('student') }}" required></div>
+        <p class="text-secondary">For walk-in, offline or cash admissions. If no account exists for the mobile or email, a new student account is created with the name below.</p>
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Student email or mobile <span class="text-danger">*</span></label><input class="form-control" name="student" value="{{ old('student') }}" required></div>
+            <div class="col-md-6 mb-3"><label class="form-label">Student name <span class="text-secondary">(for a new account)</span></label><input class="form-control" name="student_name" value="{{ old('student_name') }}"></div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Branch</label>
+                <select name="branch_id" class="form-select">
+                    <option value="">No branch</option>
+                    @foreach ($branches as $br)<option value="{{ $br->id }}" @selected(old('branch_id') == $br->id)>{{ $br->name }}</option>@endforeach
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Mode</label>
+                <select name="mode" class="form-select">
+                    @foreach (\App\Models\Taxonomy::COURSE_MODES as $k => $v)<option value="{{ $k }}" @selected(old('mode', 'offline') === $k)>{{ $v }}</option>@endforeach
+                </select>
+            </div>
+        </div>
         <div class="mb-3">
             <label class="form-label">Course <span class="text-danger">*</span></label>
             <select name="course_id" class="form-select" required>

@@ -44,6 +44,23 @@
                 <div class="field"><label for="bnmc_reg_date">BNMC registration date</label><input type="date" class="input" id="bnmc_reg_date" name="bnmc_reg_date" value="{{ old('bnmc_reg_date') }}"></div>
             </div>
             <div class="field"><label for="address">Address</label><textarea class="textarea" id="address" name="address" rows="2" style="min-height:70px">{{ old('address', $user->address) }}</textarea></div>
+            @php $modeOpts = $course->mode === 'hybrid' ? ['online' => 'Online', 'offline' => 'Offline (campus)'] : [$course->mode => \App\Models\Taxonomy::COURSE_MODES[$course->mode] ?? 'Online']; @endphp
+            <div class="field">
+                <label for="mode">How will you attend? <span class="req">*</span></label>
+                <select class="select" id="mode" name="mode" required>
+                    @foreach ($modeOpts as $k => $v)<option value="{{ $k }}" @selected(old('mode', array_key_first($modeOpts)) === $k)>{{ $v }}</option>@endforeach
+                </select>
+            </div>
+            @if ($branches->isNotEmpty())
+                <div class="field">
+                    <label for="branch_id">Branch / campus</label>
+                    <select class="select" id="branch_id" name="branch_id">
+                        <option value="">Any branch</option>
+                        @foreach ($branches as $br)<option value="{{ $br->id }}" @selected(old('branch_id') == $br->id)>{{ $br->label() }}</option>@endforeach
+                    </select>
+                    <div class="hint">Choose your campus for offline classes.</div>
+                </div>
+            @endif
             @if ($course->openBatches->isNotEmpty())
                 <div class="field">
                     <label for="batch_id">Preferred batch</label>

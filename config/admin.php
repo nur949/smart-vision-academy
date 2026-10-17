@@ -64,7 +64,7 @@ return [
             ['QR codes', 'admin.qr.index', 'qr', 'resources'],
         ],
         'Content' => ['notices', 'pages', 'career-posts', 'trainings', 'training-registrations', 'consultancy', 'sliders', 'stats', 'team', 'testimonials', 'partners', 'faqs'],
-        'Academic setup' => ['programmes', 'academic-years', 'subjects', 'categories', 'payment-methods'],
+        'Academic setup' => ['programmes', 'academic-years', 'subjects', 'categories', 'branches', 'payment-methods'],
         'Governance' => [
             ['Reports', 'admin.reports', 'bar-chart', 'reports'],
             ['Staff and roles', 'admin.users.index', 'users', 'users'],
@@ -191,6 +191,7 @@ return [
                 'code' => ['type' => 'text', 'label' => 'Batch code', 'col' => 4],
                 'name' => ['type' => 'text', 'label' => 'Batch name', 'rules' => 'required|max:120', 'help' => 'For example: January 2027 Evening Batch'],
                 'instructor_id' => $instructor + ['col' => 6],
+                'branch_id' => ['type' => 'belongs', 'label' => 'Branch', 'model' => Models\Branch::class, 'display' => 'name', 'order_by' => 'name', 'col' => 6],
                 'seats' => ['type' => 'number', 'label' => 'Seats', 'col' => 6],
                 'start_date' => ['type' => 'date', 'label' => 'Start date', 'col' => 6],
                 'end_date' => ['type' => 'date', 'label' => 'End date', 'col' => 6],
@@ -928,6 +929,28 @@ return [
             ],
         ],
 
+        'branches' => [
+            'model' => Models\Branch::class, 'perm' => 'taxonomy',
+            'title' => 'Branches', 'singular' => 'Branch', 'icon' => 'map-pin',
+            'search' => ['name', 'name_bn', 'phone'],
+            'order' => ['sort_order', 'asc'],
+            'export' => true,
+            'columns' => [
+                'name' => ['label' => 'Branch'],
+                'phone' => ['label' => 'Phone'],
+                'enrollments' => ['label' => 'Students', 'type' => 'count', 'relation' => 'enrollments'],
+                'is_active' => ['label' => 'Active', 'type' => 'toggle'],
+            ],
+            'fields' => [
+                'name' => ['type' => 'text', 'label' => 'Branch name (English)', 'rules' => 'required|max:120', 'col' => 6],
+                'name_bn' => ['type' => 'text', 'label' => 'Branch name (Bangla)', 'col' => 6],
+                'slug' => ['type' => 'slug', 'label' => 'URL', 'source' => 'name'],
+                'phone' => ['type' => 'text', 'label' => 'Phone', 'col' => 6],
+                'sort_order' => $order,
+                'address' => ['type' => 'text', 'label' => 'Address'],
+                'is_active' => $active,
+            ],
+        ],
         'categories' => [
             'model' => Models\Category::class, 'perm' => 'taxonomy',
             'title' => 'Categories', 'singular' => 'Category', 'icon' => 'grid',

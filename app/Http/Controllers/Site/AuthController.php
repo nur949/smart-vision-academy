@@ -224,9 +224,39 @@ class AuthController extends Controller
         return redirect()->route('home');
     }
 
-    public function showForgot()
+    public function showForgot(Request $request)
     {
-        return view('site.auth.forgot');
+        return view('site.auth.forgot', ['pwreset' => $request->session()->get('pwreset')]);
+    }
+
+    /** Password recovery by mobile OTP for phone-based accounts. */
+    public function sendPhoneReset(Request $request)
+    {
+        $data = $request->validate(['phone' => 'required|string|max:20']);
+        $phone = bd_phone($data['phone']);
+        if ($phone && User::where('phone', $phone)->where('role', 'student')->exists()) {
+            \App\Services\Otp::send($phone);
+        }
+        // Same screen and message whether or not the number has an account (no discovery).
+        $request->session()->put('pwreset', ['phone' => $phone ?: '', 'step' => 'reset']);
+        return redirect()->route('password.request')->with('status', __('If an account uses that number, a 6-digit code is on its way.'));
+    }
+
+    public function phoneReset(Request $request)
+    {
+        $flow = $request->session()->get('pwreset');
+        abort_unless(($flow['step'] ?? null) === 'reset', 419);
+        $data = $request->validate([
+            'code' => 'required|digits:6',
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
+        ]);
+        $user = User::where('phone', $flow['phone'])->where('role', 'student')->first();
+        if (! $user || ! \App\Services\Otp::verify($flow['phone'], $data['code'])) {
+            throw ValidationException::withMessages(['code' => __('The code is wrong or has expired.')]);
+        }
+        $user->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60)])->save();
+        $request->session()->forget('pwreset');
+        return $this->finishLogin($request, $user, true);
     }
 
     public function sendReset(Request $request)

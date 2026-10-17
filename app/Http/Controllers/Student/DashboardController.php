@@ -25,7 +25,7 @@ class DashboardController extends Controller
         if ($user->isStaff()) {
             return redirect()->route('admin.dashboard');
         }
-        $enrollments = $user->enrollments()->with(['course.category', 'batch'])->latest()->get();
+        $enrollments = $user->enrollments()->with(['course.category', 'batch', 'branch'])->latest()->get();
         $active = $enrollments->filter->grantsAccess();
 
         $upcomingLive = Lesson::query()->available()->where('lessons.type', 'live')->where('lessons.live_at', '>=', now()->subHours(2))

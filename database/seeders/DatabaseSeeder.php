@@ -84,6 +84,8 @@ class DatabaseSeeder extends Seeder
         $ssl::seed();
         // The five coaching categories' named courses from the Oct 2026 feedback.
         $this->call(CoachingCatalogSeeder::class);
+        // Branches (campuses) + spread existing batches/enrollments/students across them.
+        $this->call(BranchSeeder::class);
     }
 
     /**

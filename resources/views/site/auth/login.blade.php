@@ -43,6 +43,7 @@
                 @if ($step === 'otp')
                     <h2>{{ __('Enter the code') }}</h2>
                     <p class="ta-sub">{{ __('We sent a 6-digit code to your phone. It expires in :min minutes.', ['min' => num(5)]) }}</p>
+                    @if (session('otp_dev'))<div class="alert alert-info">{{ __('Staging code') }}: <strong>{{ session('otp_dev') }}</strong></div>@endif
                     <form method="POST" action="{{ route('auth.otp') }}">
                         @csrf
                         <label for="code">{{ __('6-digit code') }}</label>

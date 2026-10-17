@@ -41,6 +41,22 @@ class Enrollment extends Model
         return $this->belongsTo(Batch::class);
     }
 
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    /** Delivery mode chosen at admission (online/offline), kept in the admission form. */
+    public function mode(): ?string
+    {
+        return $this->admission['mode'] ?? $this->course?->mode;
+    }
+
+    public function modeLabel(): string
+    {
+        return ['online' => 'Online', 'offline' => 'Offline', 'hybrid' => 'Online + offline'][$this->mode()] ?? 'Online';
+    }
+
     public function verifier()
     {
         return $this->belongsTo(User::class, 'verified_by');

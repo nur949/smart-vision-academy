@@ -62,6 +62,8 @@ class Admissions
             'address' => 'nullable|string|max:500',
             'guardian_phone' => 'nullable|string|max:20',
             'batch_id' => ['nullable', Rule::exists('batches', 'id')->where('course_id', $course->id)->where('is_active', true)],
+            'mode' => ['nullable', Rule::in(array_keys(Taxonomy::COURSE_MODES))],
+            'branch_id' => ['nullable', Rule::exists('branches', 'id')->where('is_active', true)],
             'note' => 'nullable|string|max:1000',
             'payment_method' => [$free ? 'nullable' : 'required', Rule::in($methods->pluck('code'))],
             'sender_number' => [($method?->needs_transaction && ! $free) ? 'required' : 'nullable', 'string', 'max:30'],
@@ -77,6 +79,10 @@ class Admissions
         $phone = bd_phone($data['phone']);
         if (! $phone) {
             throw ValidationException::withMessages(['phone' => 'Enter a valid Bangladeshi mobile number, for example 01712345678.']);
+        }
+        $mode = $data['mode'] ?? $course->mode;
+        if ($mode === 'offline' && empty($data['branch_id'])) {
+            throw ValidationException::withMessages(['branch_id' => 'Please choose a branch for offline (campus) classes.']);
         }
         $trx = isset($data['transaction_id']) ? strtoupper($data['transaction_id']) : null;
         if ($trx && \App\Support\TrxGuard::inUse($trx)) {
@@ -95,9 +101,10 @@ class Admissions
         $enrollment = Enrollment::create([
             'enrollment_no' => Numbering::enrollment(),
             'user_id' => $user->id, 'course_id' => $course->id, 'batch_id' => $data['batch_id'] ?? null,
+            'branch_id' => $data['branch_id'] ?? null,
             'status' => $online ? 'unpaid' : 'pending',
             'admission' => collect($data)->only(['father_name', 'institution', 'programme', 'session', 'bnmc_reg_no', 'bnmc_reg_date', 'district', 'address', 'guardian_phone', 'note'])
-                ->map(fn ($v) => is_string($v) ? clean_dashes($v) : $v)->filter()->all() + ['phone' => $phone],
+                ->map(fn ($v) => is_string($v) ? clean_dashes($v) : $v)->filter()->all() + ['phone' => $phone, 'mode' => $mode],
             'amount' => $free ? 0 : round((float) $data['amount'], 2),
             'payment_method' => $free ? 'free' : $data['payment_method'],
             'sender_number' => $data['sender_number'] ?? null,

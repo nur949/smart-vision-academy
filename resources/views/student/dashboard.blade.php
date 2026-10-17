@@ -72,9 +72,9 @@
             <span class="ld-course-media">@if ($e->course->thumbnail)<img src="{{ media($e->course->thumbnail) }}" alt="">@else{!! icon('graduation') !!}@endif</span>
             <span class="ld-course-body">
                 <strong>{{ $e->course->title }}</strong>
-                <small>{{ $e->batch?->name ?? __('All batches') }}</small>
+                <small>{{ $e->modeLabel() }} · {{ $e->batch?->name ?? __('All batches') }}@if ($e->branch) · {{ $e->branch->label() }}@endif</small>
                 <span class="lc-bar ld-bar"><span style="width:{{ $p }}%"></span></span>
-                <small>{{ __(':p% complete', ['p' => num($p)]) }}</small>
+                <small>{{ __(':p% complete', ['p' => num($p)]) }}@if ($e->access_ends_at) · {{ __('Access until :d', ['d' => local_date($e->access_ends_at, 'd M Y')]) }}@endif</small>
             </span>
             <span class="tbtn tbtn-red tbtn-sm">{!! icon('play') !!} {{ __('Continue') }}</span>
         </a>

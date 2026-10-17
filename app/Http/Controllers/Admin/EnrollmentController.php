@@ -66,7 +66,8 @@ class EnrollmentController extends Controller
     public function create(Request $request)
     {
         $courses = Course::forStaff($request->user())->active()->with('batches')->orderBy('title')->get();
-        return view('admin.enrollments.create', compact('courses'));
+        $branches = \App\Models\Branch::active()->ordered()->get();
+        return view('admin.enrollments.create', compact('courses', 'branches'));
     }
 
     /** Manual (offline / walk-in) enrollment by staff. */
@@ -74,24 +75,47 @@ class EnrollmentController extends Controller
     {
         $data = $request->validate([
             'student' => 'required|string|max:120',
+            'student_name' => 'nullable|string|max:120',
             'course_id' => 'required|exists:courses,id',
             'batch_id' => 'nullable|exists:batches,id',
+            'branch_id' => 'nullable|exists:branches,id',
+            'mode' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Models\Taxonomy::COURSE_MODES))],
             'amount' => 'nullable|numeric|min:0',
             'payment_method' => 'nullable|string|max:30',
             'transaction_id' => 'nullable|string|max:80',
             'approve' => 'nullable|boolean',
         ]);
         $phone = bd_phone($data['student']);
+        $isEmail = (bool) filter_var($data['student'], FILTER_VALIDATE_EMAIL);
         $student = User::students()->where(fn ($q) => $q->where('email', $data['student'])->when($phone, fn ($w) => $w->orWhere('phone', $phone)))->first();
         if (! $student) {
-            return back()->withInput()->withErrors(['student' => 'No student account found with that email or mobile. Ask the student to register first, or create the account under Students.']);
+            if (! $phone && ! $isEmail) {
+                return back()->withInput()->withErrors(['student' => 'Enter a valid mobile number or email.']);
+            }
+            if (empty($data['student_name'])) {
+                return back()->withInput()->withErrors(['student_name' => 'No account found. Enter the learner\'s name to create a new student account.']);
+            }
+            if ($phone && User::where('phone', $phone)->exists()) {
+                return back()->withInput()->withErrors(['student' => 'That mobile number already belongs to another account.']);
+            }
+            $student = User::create([
+                'name' => clean_dashes($data['student_name']),
+                'phone' => $phone ?: null,
+                'email' => $isEmail ? \Illuminate\Support\Str::lower($data['student']) : null,
+                'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(32)),
+                'role' => 'student', 'status' => 'active', 'branch_id' => $data['branch_id'] ?? null,
+            ]);
+            ActivityLog::record('student.create', $student, "Offline student {$student->name} created during manual enrollment");
+        } elseif (! $student->branch_id && ! empty($data['branch_id'])) {
+            $student->update(['branch_id' => $data['branch_id']]);
         }
         $course = Course::findOrFail($data['course_id']);
         $e = Enrollment::create([
             'enrollment_no' => Numbering::enrollment(), 'user_id' => $student->id, 'course_id' => $course->id,
-            'batch_id' => $data['batch_id'] ?? null, 'status' => 'pending', 'amount' => $data['amount'] ?? $course->price(),
+            'batch_id' => $data['batch_id'] ?? null, 'branch_id' => $data['branch_id'] ?? null,
+            'status' => 'pending', 'amount' => $data['amount'] ?? $course->price(),
             'payment_method' => $data['payment_method'] ?? 'cash', 'transaction_id' => $data['transaction_id'] ?? null, 'paid_at' => now(),
-            'admission' => ['source' => 'Added by staff'],
+            'admission' => ['source' => 'Added by staff', 'mode' => $data['mode'] ?? 'offline'],
         ]);
         ActivityLog::record('enrollment.create', $e, "Manual enrollment {$e->enrollment_no} added for {$student->name}");
         if ($request->boolean('approve')) {

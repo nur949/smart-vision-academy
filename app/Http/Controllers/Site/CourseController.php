@@ -125,7 +125,8 @@ class CourseController extends Controller
             return redirect()->route('courses.show', $slug)->with('error', 'Admission for this course is closed right now.');
         }
         $methods = PaymentMethod::for('courses');
-        return view('site.courses.enroll', compact('course', 'user', 'methods'));
+        $branches = \App\Models\Branch::active()->ordered()->get();
+        return view('site.courses.enroll', compact('course', 'user', 'methods', 'branches'));
     }
 
     public function submitEnroll(Request $request, string $slug)

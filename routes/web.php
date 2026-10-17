@@ -143,6 +143,8 @@ Route::middleware('guest')->group(function () {
     Route::post('register', [Site\AuthController::class, 'register'])->name('register.submit')->middleware('throttle:6,1');
     Route::get('forgot-password', [Site\AuthController::class, 'showForgot'])->name('password.request');
     Route::post('forgot-password', [Site\AuthController::class, 'sendReset'])->name('password.email')->middleware('throttle:5,1');
+    Route::post('forgot-password/phone', [Site\AuthController::class, 'sendPhoneReset'])->name('password.phone')->middleware('throttle:5,1');
+    Route::post('forgot-password/phone/reset', [Site\AuthController::class, 'phoneReset'])->name('password.phone.reset')->middleware('throttle:6,1');
     Route::get('reset-password/{token}', [Site\AuthController::class, 'showReset'])->name('password.reset');
     Route::post('reset-password', [Site\AuthController::class, 'reset'])->name('password.update')->middleware('throttle:6,1');
 });

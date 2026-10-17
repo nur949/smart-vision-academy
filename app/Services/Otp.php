@@ -32,6 +32,10 @@ class Otp
             'ip' => request()->ip(), 'created_at' => now(), 'updated_at' => now(),
         ]);
         Sms::send($phone, setting('site_name', 'Smart Vision Academy').': '.__('Your login code is :code. It expires in :min minutes.', ['code' => $code, 'min' => self::TTL_MINUTES]));
+        // On the log driver (staging) the SMS only reaches the log; surface the code so testers can proceed.
+        if (Sms::driver() === 'log' && app()->environment('local', 'testing')) {
+            session()->flash('otp_dev', $code);
+        }
         return 0;
     }
 
