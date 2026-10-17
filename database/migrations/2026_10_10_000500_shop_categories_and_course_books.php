@@ -70,7 +70,7 @@ return new class extends Migration
                 'slug' => $pslug, 'title' => $title, 'category_id' => $ids[$cat], 'book_type' => $type, 'author' => $author,
                 'price' => $price, 'discount_price' => $discount, 'stock' => 200, 'language' => 'Bangla',
                 'excerpt' => $excerpt, 'description' => '<p>'.e($excerpt).'</p>', 'highlights' => $highlights,
-                'sku' => strtoupper(str_replace('-', '', substr($pslug, 0, 10))).rand(10, 99), 'is_active' => true, 'sort_order' => 50,
+                'sku' => 'SVP-'.strtoupper(substr(md5($pslug), 0, 8)), 'is_active' => true, 'sort_order' => 50,
             ]);
         }
 
