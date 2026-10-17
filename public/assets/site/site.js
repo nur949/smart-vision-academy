@@ -1,0 +1,232 @@
+/* Smart Vision Academy website behaviour (no build step). */
+(function () {
+  'use strict';
+  var csrf = (document.querySelector('meta[name=csrf-token]') || {}).content;
+
+  // Header shadow on scroll.
+  var header = document.querySelector('[data-header]');
+  function onScroll() { if (header) header.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Mobile drawer.
+  var drawer = document.querySelector('[data-drawer]');
+  function setDrawer(open) {
+    if (!drawer) return;
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.classList.toggle('no-scroll', open);
+  }
+  document.querySelectorAll('[data-drawer-open]').forEach(function (b) { b.addEventListener('click', function () { setDrawer(true); }); });
+  document.querySelectorAll('[data-drawer-close]').forEach(function (b) { b.addEventListener('click', function () { setDrawer(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+
+  // Toast.
+  var toastEl = document.querySelector('[data-toast]');
+  var toastTimer;
+  window.svaToast = function (html) {
+    if (!toastEl) return;
+    toastEl.innerHTML = html;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3600);
+  };
+
+  // Add to cart without leaving the page.
+  document.addEventListener('submit', function (e) {
+    var form = e.target.closest('form[data-add-to-cart]');
+    if (!form) return;
+    e.preventDefault();
+    var btn = form.querySelector('button[type=submit], button:not([type])');
+    if (btn) btn.disabled = true;
+    fetch(form.action, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: new FormData(form) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) { window.svaToast(res.d.message || 'Could not add this book.'); return; }
+        document.querySelectorAll('[data-cart-count]').forEach(function (c) { c.textContent = res.d.count; c.hidden = !res.d.count; });
+        window.svaToast('Added to cart. <a href="' + res.d.cart_url + '">View cart</a>');
+        if (form.dataset.goto === 'checkout') window.location = res.d.checkout_url;
+      })
+      .catch(function () { form.submit(); })
+      .finally(function () { if (btn) btn.disabled = false; });
+  });
+
+  // Quantity steppers.
+  document.querySelectorAll('[data-qty]').forEach(function (wrap) {
+    var input = wrap.querySelector('input');
+    wrap.querySelectorAll('[data-step]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = parseInt(input.value || '1', 10) + parseInt(b.dataset.step, 10);
+        var max = parseInt(input.max || '99', 10);
+        input.value = Math.max(parseInt(input.min || '0', 10), Math.min(max, v));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+  });
+  // Auto-submit filters (delegated, so it keeps working after AJAX swaps the list).
+  document.addEventListener('change', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-autosubmit]') : null;
+    if (!el || !el.form) return;
+    if (el.form.requestSubmit) el.form.requestSubmit(); else el.form.submit();
+  });
+
+  // Filter panel on small screens.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-filter-toggle]') : null;
+    if (!b) return;
+    var p = document.querySelector(b.dataset.filterToggle);
+    if (p) p.classList.toggle('open');
+  });
+
+  // Payment method details.
+  document.querySelectorAll('[data-pay-group]').forEach(function (group) {
+    var sync = function () {
+      var checked = group.querySelector('input[type=radio]:checked');
+      var code = checked ? checked.value : '';
+      document.querySelectorAll('[data-pay-detail]').forEach(function (d) { d.hidden = d.dataset.payDetail !== code; });
+      document.querySelectorAll('[data-pay-needs]').forEach(function (el) {
+        var needs = checked && checked.dataset.needsTrx === '1';
+        el.hidden = !needs;
+        el.querySelectorAll('input').forEach(function (i) { if (i.dataset.required === '1') i.required = needs; });
+      });
+    };
+    group.addEventListener('change', sync);
+    sync();
+  });
+
+  // Copy buttons.
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(function () { window.svaToast('Copied: ' + b.dataset.copy); });
+    });
+  });
+
+  // Print buttons.
+  document.querySelectorAll('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+
+  // Confirm forms.
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+
+  // Block copy inside protected lessons.
+  document.querySelectorAll('.no-copy').forEach(function (el) {
+    ['contextmenu', 'copy', 'cut', 'dragstart'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); }); });
+  });
+
+  // Card carousels: native horizontal scroll (swipe), arrows page by one view.
+  document.querySelectorAll('[data-carousel]').forEach(function (car) {
+    var track = car.querySelector('[data-track]');
+    var prev = car.querySelector('[data-prev]');
+    var next = car.querySelector('[data-next]');
+    if (!track) return;
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft >= max;
+      car.classList.toggle('no-scroll', max <= 0);
+    }
+    function go(dir) { track.scrollBy({ left: dir * track.clientWidth * 0.9, behavior: 'smooth' }); }
+    if (prev) prev.addEventListener('click', function () { go(-1); });
+    if (next) next.addEventListener('click', function () { go(1); });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+
+  // Fading slider (home banner, reviews). Auto-advances unless reduced motion.
+  document.querySelectorAll('[data-slider]').forEach(function (sl) {
+    var slides = sl.querySelectorAll('[data-slide]');
+    var dots = sl.querySelectorAll('[data-dot]');
+    if (slides.length < 2) return;
+    var cur = 0, timer = null;
+    var delay = parseInt(sl.dataset.auto || '6000', 10);
+    function show(i) {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === cur); s.setAttribute('aria-hidden', k === cur ? 'false' : 'true'); });
+      dots.forEach(function (d, k) { d.classList.toggle('is-active', k === cur); });
+    }
+    function start() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      stop(); timer = setInterval(function () { show(cur + 1); }, delay);
+    }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    dots.forEach(function (d) { d.addEventListener('click', function () { show(parseInt(d.dataset.dot, 10)); start(); }); });
+    var p = sl.querySelector('[data-prev]'), n = sl.querySelector('[data-next]');
+    if (p) p.addEventListener('click', function () { show(cur - 1); start(); });
+    if (n) n.addEventListener('click', function () { show(cur + 1); start(); });
+    sl.addEventListener('mouseenter', stop);
+    sl.addEventListener('mouseleave', start);
+    var x0 = null;
+    sl.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    sl.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); start(); }
+      x0 = null;
+    });
+    start();
+  });
+
+  // Tabs.
+  document.querySelectorAll('[data-tabs]').forEach(function (wrap) {
+    var tabs = wrap.querySelectorAll('[data-tab]');
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+        wrap.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab; });
+      });
+    });
+  });
+
+  // Animations. Scroll reveals move y only, run once, start at "top bottom",
+  // one trigger per element, so content is never left hidden.
+  if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+    var heroBits = document.querySelectorAll('[data-hero-in]');
+    if (heroBits.length) {
+      gsap.from(heroBits, { opacity: 0, y: 26, duration: .8, ease: 'power3.out', stagger: .08 });
+    }
+    var floats = document.querySelectorAll('.float-card');
+    floats.forEach(function (f, i) {
+      gsap.to(f, { y: i % 2 ? 10 : -10, duration: 3 + i * .4, ease: 'sine.inOut', repeat: -1, yoyo: true });
+    });
+
+    if (window.ScrollTrigger) {
+      gsap.utils.toArray('[data-reveal]').forEach(function (el) {
+        gsap.from(el, { y: 36, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top bottom', once: true } });
+      });
+      gsap.utils.toArray('[data-reveal-stagger]').forEach(function (wrap) {
+        Array.prototype.forEach.call(wrap.children, function (child, i) {
+          gsap.from(child, { y: 40, duration: .7, delay: (i % 4) * .06, ease: 'power3.out', scrollTrigger: { trigger: child, start: 'top bottom', once: true } });
+        });
+      });
+      gsap.utils.toArray('[data-count]').forEach(function (el) {
+        var target = parseFloat(el.dataset.count);
+        if (isNaN(target)) return;
+        var suffix = el.dataset.suffix || '';
+        var obj = { v: 0 };
+        ScrollTrigger.create({ trigger: el, start: 'top bottom', once: true, onEnter: function () {
+          gsap.to(obj, { v: target, duration: 1.6, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(obj.v).toLocaleString('en-US') + suffix; } });
+        } });
+      });
+    }
+  }
+})();
+
+// Course page tab bar: highlight the section in view.
+(function () {
+  var tabs = document.querySelectorAll('.cd-tabs a');
+  if (!tabs.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  tabs.forEach(function (t) { var el = document.querySelector(t.getAttribute('href')); if (el) map[el.id] = t; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      tabs.forEach(function (t) { t.classList.remove('is-active'); });
+      if (map[e.target.id]) map[e.target.id].classList.add('is-active');
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  Object.keys(map).forEach(function (id) { io.observe(document.getElementById(id)); });
+})();

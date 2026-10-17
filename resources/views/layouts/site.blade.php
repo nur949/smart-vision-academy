@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @php
+        $siteName = setting('site_name', 'Smart Vision Academy');
+        $pageTitle = trim($__env->yieldContent('title'));
+        $fullTitle = $pageTitle ? $pageTitle.' | '.$siteName : (setting('seo_title') ?: $siteName.' | '.setting('site_tagline', 'Nursing coaching, exams and publications'));
+        $metaDesc = trim($__env->yieldContent('description')) ?: setting('seo_description', 'Nursing admission, BNMC licensing and recruitment coaching, online model tests and nursing books from Smart Vision Academy.');
+        $ogImage = trim($__env->yieldContent('og_image')) ?: (media(setting('og_image')) ?: logo_url());
+        $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
+    @endphp
+    <title>{{ $fullTitle }}</title>
+    <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDesc), 300) }}">
+    @if (setting('seo_keywords'))<meta name="keywords" content="{{ setting('seo_keywords') }}">@endif
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="{{ $fullTitle }}">
+    <meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDesc), 300) }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#ffffff">
+    @if (setting('gsc_verification'))<meta name="google-site-verification" content="{{ setting('gsc_verification') }}">@endif
+    @if (icon_url())
+        <link rel="icon" type="image/png" href="{{ icon_url() }}">
+        <link rel="apple-touch-icon" href="{{ icon_url() }}">
+    @else
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    @endif
+    <link rel="manifest" href="{{ route('manifest') }}">
+    @stack('robots')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anek+Bangla:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/site/site.css') }}?v={{ filemtime(public_path('assets/site/site.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/home.css') }}?v={{ filemtime(public_path('assets/site/home.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/navbar.css') }}?v={{ filemtime(public_path('assets/site/navbar.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/theme.css') }}?v={{ filemtime(public_path('assets/site/theme.css')) }}">
+    @stack('head')
+    @if ($ga = setting('ga_id'))
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>
+        <script nonce="{{ $cspNonce ?? '' }}">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ $ga }}');</script>
+    @endif
+    @if ($px = setting('fb_pixel_id'))
+        <script nonce="{{ $cspNonce ?? '' }}">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{{ preg_replace('/\D/', '', $px) }}');fbq('track','PageView');</script>
+    @endif
+    <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $siteName, 'url' => url('/'), 'logo' => logo_url(), 'email' => setting('email'), 'telephone' => setting('phone'), 'address' => setting('address')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+</head>
+<body class="@yield('body_class') lang-{{ app()->getLocale() }}">
+<a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
+
+@php
+    $me = auth()->user();
+    $meFirst = $me ? (\Illuminate\Support\Str::before($me->name, ' ') ?: $me->name) : null;
+    $meUnread = $me ? $me->unreadNotifications()->count() : 0;
+    $latestNotice = \App\Models\Notice::current()->max('created_at');
+    $noticeSeen = $me?->notices_seen_at ?? request()->cookie('notices_seen');
+    $noticeDot = $latestNotice && (! $noticeSeen || \Illuminate\Support\Carbon::parse($latestNotice)->gt(\Illuminate\Support\Carbon::parse($noticeSeen)));
+    $otherLocale = is_bn() ? 'en' : 'bn';
+@endphp
+
+<header class="site-header tn" data-header>
+    <div class="container tn-inner">
+        <a href="{{ route('home') }}" class="brand" aria-label="{{ $siteName }}">
+            @if (logo_url())
+                <img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="924" height="264">
+            @else
+                <span class="brand-mark" aria-hidden="true"><span></span></span>
+                <span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>
+            @endif
+        </a>
+
+        <div class="tn-search" x-data="navSearch" @click.outside="close" @keydown.escape="close">
+            <form action="{{ route('search') }}" method="GET" role="search" class="tn-search-box" @keydown="onKey">
+                {!! icon('search') !!}
+                <input type="search" name="q" x-ref="input" @input="onInput" @focus="openPanel" placeholder="{{ __('Search courses...') }}" autocomplete="off" aria-label="{{ __('Search courses...') }}">
+            </form>
+            <div class="tn-results" x-show="showPanel" x-cloak @keydown="onKey">
+                <div class="nb-loading" x-show="loading">{{ __('Searching...') }}</div>
+                <template x-for="g in groups" :key="g.label">
+                    <div class="nb-group">
+                        <div class="nb-group-title" x-text="g.label"></div>
+                        <template x-for="it in g.items" :key="it.url">
+                            <a :href="it.url" class="nb-sug" data-sug><span class="ph"><img :src="it.img" alt="" x-show="it.img"></span><span class="tx"><strong x-text="it.title"></strong><small x-text="it.meta"></small></span></a>
+                        </template>
+                    </div>
+                </template>
+                <div class="nb-empty" x-show="showEmpty">{{ __('No match. Try another word.') }}</div>
+                <a :href="allUrl" class="nb-all" x-show="hasResults" data-sug>{{ __('See all results') }} {!! icon('arrow-right') !!}</a>
+            </div>
+        </div>
+
+        <nav class="tn-nav" aria-label="{{ __('Main menu') }}">
+            @auth
+                @unless ($me->isStaff())
+                    <div class="nav-item has-drop">
+                        <a href="{{ route('student.dashboard') }}" class="nav-link {{ request()->routeIs('student.*') ? 'active' : '' }}">{{ __('Dashboard') }} {!! icon('chevron-down', 'icon caret') !!}</a>
+                        <div class="drop">
+                            <a href="{{ route('student.dashboard') }}">{!! icon('home') !!} {{ __('My dashboard') }}</a>
+                            <a href="{{ route('student.courses') }}">{!! icon('graduation') !!} {{ __('My courses') }}</a>
+                            <a href="{{ route('student.exams') }}">{!! icon('trophy') !!} {{ __('Exams and results') }}</a>
+                            <a href="{{ route('student.orders') }}">{!! icon('cart') !!} {{ __('My orders') }}</a>
+                        </div>
+                    </div>
+                @endunless
+            @endauth
+            <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}">{{ __('All courses') }}</a>
+            <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Shop') }}</a>
+            @auth
+                <a href="{{ route('practice.index') }}" class="nav-link {{ request()->routeIs('practice.*') ? 'active' : '' }}">{{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
+            @else
+                <a href="{{ route('notices.index') }}" class="nav-link {{ request()->routeIs('notices.*') ? 'active' : '' }}">{{ __('Notice') }}@if ($noticeDot)<i class="tn-dot" aria-label="{{ __('New notice') }}"></i>@endif</a>
+                <a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}">{{ __('Contact') }}</a>
+            @endauth
+            <div class="nav-item has-drop">
+                <button type="button" class="nav-link">{{ __('More') }} {!! icon('chevron-down', 'icon caret') !!}</button>
+                <div class="drop">
+                    @auth
+                        <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notice') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
+                        <a href="{{ route('contact') }}">{!! icon('phone') !!} {{ __('Contact') }}</a>
+                    @else
+                        <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }}</a>
+                    @endauth
+                    <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
+                    <a href="{{ route('courses.fees') }}">{!! icon('tag') !!} {{ __('Course fees') }}</a>
+                    <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free resources') }}</a>
+                    <a href="{{ route('orders.track') }}">{!! icon('truck') !!} {{ __('Track an order') }}</a>
+                    <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Career and higher education') }}</a>
+                    <a href="{{ route('trainings.index') }}">{!! icon('award') !!} {{ __('Professional training') }}</a>
+                    <a href="{{ route('about') }}">{!! icon('building') !!} {{ __('About us') }}</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="tn-actions">
+            <a href="{{ route('locale', $otherLocale) }}" class="tn-lang" title="{{ $otherLocale === 'en' ? 'Switch to English' : 'বাংলায় দেখুন' }}">{{ $otherLocale === 'en' ? 'EN' : 'বাং' }}</a>
+
+            <div class="nb-pop-wrap" x-data="miniCart" data-cart-initial="{{ cart_count() }}" @keydown.escape.window="close" @click.outside="close">
+                <button type="button" class="icon-btn cart-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Cart') }}">{!! icon('cart') !!}<span class="cart-count" data-cart-count x-text="count" x-show="hasCount" @if (! cart_count()) hidden @endif>{{ cart_count() }}</span></button>
+                <div class="nb-pop nb-cart" x-show="open" x-transition.origin.top.right x-cloak>
+                    <div class="nb-pop-head"><strong>{{ __('Your cart') }}</strong><a href="{{ route('cart') }}">{{ __('Open cart') }}</a></div>
+                    <div class="nb-loading" x-show="loading">{{ __('Loading...') }}</div>
+                    <div class="nb-empty" x-show="isEmpty">{!! icon('cart') !!}<span>{{ __('Your cart is empty.') }}</span><a href="{{ route('books.index') }}" class="btn btn-sm btn-accent">{{ __('Visit the shop') }}</a></div>
+                    <template x-for="it in items" :key="it.id">
+                        <div class="nb-cart-row">
+                            <a :href="it.url" class="ph"><img :src="it.img" alt="" x-show="it.img"></a>
+                            <div class="tx"><a :href="it.url" x-text="it.title"></a><small><span x-text="it.qty"></span> × <span x-text="it.price"></span></small></div>
+                            <button type="button" class="rm" :data-id="it.id" @click="remove" aria-label="{{ __('Remove') }}">{!! icon('x') !!}</button>
+                        </div>
+                    </template>
+                    <div class="nb-cart-foot" x-show="hasCount">
+                        <div><span>{{ __('Subtotal') }}</span><strong x-text="subtotal"></strong></div>
+                        <a href="{{ route('checkout') }}" class="btn btn-accent btn-block">{{ __('Checkout') }} {!! icon('arrow-right') !!}</a>
+                    </div>
+                </div>
+            </div>
+
+            @auth
+                <div class="nb-pop-wrap" x-data="notifBell" data-unread="{{ $meUnread }}" @keydown.escape.window="close" @click.outside="close">
+                    <button type="button" class="icon-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Notifications') }}">{!! icon('bell') !!}<span class="cart-count" x-show="hasUnread" x-text="unread" @if (! $meUnread) hidden @endif>{{ num($meUnread) }}</span></button>
+                    <div class="nb-pop nb-notif" x-show="open" x-transition.origin.top.right x-cloak>
+                        <div class="nb-pop-head"><strong>{{ __('Notifications') }}</strong><a href="{{ route('student.notifications') }}">{{ __('View all') }}</a></div>
+                        <div class="nb-empty" x-show="isEmpty">{!! icon('bell') !!}<span>{{ __('No notifications yet.') }}</span></div>
+                        <template x-for="n in items">
+                            <a :href="n.url" class="nb-notif-row"><strong x-text="n.title"></strong><span x-text="n.message"></span><small x-text="n.at"></small></a>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
+                    <button type="button" class="nb-me" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('My account') }}">
+                        <span class="av">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
+                    </button>
+                    <div class="nb-pop nb-user" x-show="open" x-transition.origin.top.right x-cloak>
+                        <div class="nb-user-head">
+                            <span class="av">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
+                            <div><strong>{{ $me->name }}</strong><small>{{ $me->phone ?: $me->email }}</small></div>
+                        </div>
+                        @if ($me->isStaff())
+                            <a href="{{ route('admin.dashboard') }}" class="nb-item">{!! icon('grid') !!} {{ __('Admin panel') }}</a>
+                            <a href="{{ route('admin.profile') }}" class="nb-item">{!! icon('user') !!} {{ __('Profile and security') }}</a>
+                        @else
+                            <a href="{{ route('student.dashboard') }}" class="nb-item">{!! icon('home') !!} {{ __('My dashboard') }}</a>
+                            <a href="{{ route('student.courses') }}" class="nb-item">{!! icon('graduation') !!} {{ __('My courses') }}</a>
+                            <a href="{{ route('student.exams') }}" class="nb-item">{!! icon('trophy') !!} {{ __('Exams and results') }}</a>
+                            <a href="{{ route('student.orders') }}" class="nb-item">{!! icon('cart') !!} {{ __('My orders') }}</a>
+                            <a href="{{ route('student.notifications') }}" class="nb-item">{!! icon('bell') !!} {{ __('Notifications') }} @if ($meUnread)<b>{{ num($meUnread) }}</b>@endif</a>
+                            <a href="{{ route('student.profile') }}" class="nb-item">{!! icon('user') !!} {{ __('Profile') }}</a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}" class="nb-out">@csrf<button class="nb-item">{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
+                    </div>
+                </div>
+            @else
+                <a href="{{ route('login') }}" class="tn-login">{{ __('Log in') }}</a>
+            @endauth
+            <button type="button" class="icon-btn menu-btn" data-drawer-open aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
+        </div>
+    </div>
+</header>
+
+<div class="drawer" data-drawer aria-hidden="true">
+    <div class="drawer-backdrop" data-drawer-close></div>
+    <aside class="drawer-panel" role="dialog" aria-label="{{ __('Menu') }}">
+        <div class="drawer-head">
+            @if (logo_url())<img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="924" height="264" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
+            <button type="button" class="icon-btn" data-drawer-close aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
+        </div>
+        <form action="{{ route('search') }}" method="GET" class="drawer-search">{!! icon('search') !!}<input type="search" name="q" placeholder="{{ __('Search courses...') }}" aria-label="{{ __('Search courses...') }}"></form>
+        <nav class="drawer-nav">
+            @auth
+                @unless ($me->isStaff())<a href="{{ route('student.dashboard') }}">{!! icon('home') !!} {{ __('Dashboard') }}</a>@endunless
+            @endauth
+            <details>
+                <summary>{!! icon('graduation') !!} {{ __('All courses') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
+                <a href="{{ route('courses.index') }}" class="sub">{{ __('All courses') }}</a>
+                @foreach ($navCategories as $group)
+                    <a href="{{ route('courses.index', ['category' => $group->slug]) }}" class="sub">{{ $group->label() }}</a>
+                @endforeach
+            </details>
+            <a href="{{ route('books.index') }}">{!! icon('book') !!} {{ __('Shop') }}</a>
+            <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
+            <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notice') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
+            <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
+            <a href="{{ route('courses.fees') }}">{!! icon('tag') !!} {{ __('Course fees') }}</a>
+            <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free resources') }}</a>
+            <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Career and higher education') }}</a>
+            <a href="{{ route('about') }}">{!! icon('building') !!} {{ __('About us') }}</a>
+            <a href="{{ route('contact') }}">{!! icon('phone') !!} {{ __('Contact') }}</a>
+            <a href="{{ route('locale', $otherLocale) }}">{!! icon('globe') !!} {{ $otherLocale === 'en' ? 'English' : 'বাংলা' }}</a>
+        </nav>
+        <div class="drawer-foot">
+            @auth
+                <a href="{{ $me->isStaff() ? route('admin.dashboard') : route('student.dashboard') }}" class="btn btn-primary btn-block">{!! icon('graduation') !!} {{ __('Dashboard') }}</a>
+            @else
+                <a href="{{ route('login') }}" class="btn btn-primary btn-block">{{ __('Log in') }}</a>
+            @endauth
+        </div>
+    </aside>
+</div>
+
+<main id="main">
+    @if (session('success') || session('error') || session('status'))
+        <div class="container">
+            <div class="flash {{ session('error') ? 'flash-error' : 'flash-ok' }}" role="status">
+                {!! icon(session('error') ? 'alert' : 'check-circle') !!}
+                <span>{{ session('success') ?? session('error') ?? session('status') }}</span>
+            </div>
+        </div>
+    @endif
+    @yield('content')
+</main>
+
+<footer class="site-footer tf">
+    <div class="container">
+        <div class="tf-grid">
+            <div class="tf-about">
+                <a href="{{ route('home') }}" class="brand">
+                    @if (logo_url())<img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="924" height="264" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
+                </a>
+                <p>{{ __('Nursing admission and health job preparation, everything in one platform.') }}</p>
+                {{-- App badges appear only once a real store link is set in Site settings. --}}
+                @if (setting('app_android_url') || setting('app_ios_url'))
+                    <div class="tf-apps">
+                        @if (setting('app_android_url'))<a href="{{ setting('app_android_url') }}" target="_blank" rel="noopener" class="tf-app">{!! icon('smartphone') !!}<span><small>{{ __('Get it on') }}</small><b>Google Play</b></span></a>@endif
+                        @if (setting('app_ios_url'))<a href="{{ setting('app_ios_url') }}" target="_blank" rel="noopener" class="tf-app">{!! icon('smartphone') !!}<span><small>{{ __('Download on the') }}</small><b>App Store</b></span></a>@endif
+                    </div>
+                @endif
+            </div>
+            <div>
+                <h3>{{ __('Company') }}</h3>
+                <a href="{{ route('about') }}">{{ __('About us') }}</a>
+                <a href="{{ route('notices.index') }}">{{ __('Notice') }}</a>
+                <a href="{{ route('career') }}">{{ __('Career and higher education') }}</a>
+                <a href="{{ route('research') }}">{{ __('Research and consultancy') }}</a>
+                <a href="{{ route('contact') }}">{{ __('Contact') }}</a>
+            </div>
+            <div>
+                <h3>{{ __('Others') }}</h3>
+                <a href="{{ route('courses.index') }}">{{ __('All courses') }}</a>
+                <a href="{{ route('practice.index') }}">{{ __('MCQ Practice') }}</a>
+                <a href="{{ route('books.index') }}">{{ __('Shop') }}</a>
+                <a href="{{ route('resources.index') }}">{{ __('Free resources') }}</a>
+                <a href="{{ route('orders.track') }}">{{ __('Track an order') }}</a>
+                @foreach ($footerPages as $p)<a href="{{ route('page', $p->slug) }}">{{ __($p->title) }}</a>@endforeach
+            </div>
+            <div class="tf-contact">
+                <h3>{{ __('Contact us') }}</h3>
+                @if (setting('phone'))<p>{!! icon('phone') !!} <a href="tel:{{ preg_replace('/[^\d+]/', '', setting('phone')) }}">{{ setting('phone') }}</a></p>@endif
+                @if (setting('email'))<p>{!! icon('mail') !!} <a href="mailto:{{ setting('email') }}">{{ setting('email') }}</a></p>@endif
+                @if (setting('address'))<p>{!! icon('map-pin') !!} <span>{{ setting('address') }}</span></p>@endif
+                <div class="socials">
+                    @foreach (['facebook' => 'facebook', 'youtube' => 'youtube', 'linkedin' => 'linkedin'] as $key => $ic)
+                        @if (setting($key))<a href="{{ setting($key) }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($key) }}">{!! icon($ic) !!}</a>@endif
+                    @endforeach
+                    @if (setting('whatsapp'))<a href="https://wa.me/{{ preg_replace('/\D/', '', setting('whatsapp')) }}" target="_blank" rel="noopener" aria-label="WhatsApp">{!! icon('whatsapp') !!}</a>@endif
+                </div>
+            </div>
+        </div>
+        <div class="footer-pay">
+            <span class="lbl">{{ __('Pay with') }}</span>
+            <div class="pay-logos">
+                @foreach ($footerPayments as $pm)
+                    <span class="pm" title="{{ $pm->name }}">@if ($pm->logo)<img src="{{ media($pm->logo) }}" alt="{{ $pm->name }}" width="72" height="36" loading="lazy">@else{{ $pm->name }}@endif</span>
+                @endforeach
+                @if (setting('cod_enabled'))<span class="pm" title="{{ __('Cash on delivery') }}"><img src="{{ asset('uploads/seed/payments/cod.svg') }}" alt="{{ __('Cash on delivery') }}" width="72" height="36" loading="lazy"></span>@endif
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <span>&copy; {{ num(now()->year) }} {{ $siteName }}. {{ __('All rights reserved.') }}</span>
+            <span>Developed by <a href="https://faraitltd.com" target="_blank" rel="noopener">Fara IT Fusion Ltd.</a></span>
+        </div>
+    </div>
+</footer>
+
+<div class="tn-float">
+    @if (setting('phone'))<a href="tel:{{ preg_replace('/[^\d+]/', '', setting('phone')) }}" class="tn-float-call" aria-label="{{ __('Call us') }}">{!! icon('phone') !!}</a>@endif
+    @if (setting('whatsapp'))<a href="https://wa.me/{{ preg_replace('/\D/', '', setting('whatsapp')) }}" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp">{!! icon('whatsapp') !!}</a>@endif
+</div>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="{{ asset('assets/site/site.js') }}?v={{ filemtime(public_path('assets/site/site.js')) }}"></script>
+<script src="{{ asset('assets/site/app.js') }}?v={{ filemtime(public_path('assets/site/app.js')) }}" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.14.8/dist/cdn.min.js" defer></script>
+@stack('scripts')
+</body>
+</html>

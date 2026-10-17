@@ -1,0 +1,51 @@
+@extends('layouts.site')
+@section('title', $category ? $category->label() : __('All courses'))
+@section('description', __('Nursing admission, licensing, recruitment and academic courses with live classes, lecture sheets and model tests.'))
+
+@section('content')
+<section class="tl-head">
+    <div class="container">
+        <nav class="tl-crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> {!! icon('chevron-right') !!} <span>{{ __('All courses') }}</span></nav>
+        <h1>{{ $category ? $category->label() : __('All courses') }}</h1>
+        <p>{{ $category?->description ?: __('Choose a course for your exam. Every course has live classes, recordings, lecture sheets and tests.') }}</p>
+    </div>
+</section>
+
+<section class="tl-body" id="list-region" x-data="ajaxRegion" :class="busyClass">
+    <div class="container">
+        <nav class="tl-chips" aria-label="{{ __('Course categories') }}">
+            <a href="{{ request()->fullUrlWithQuery(['category' => null, 'page' => null]) }}" class="{{ ! $category ? 'active' : '' }}">{{ __('All') }} <b>{{ num($allCount) }}</b></a>
+            @foreach ($groups as $g)
+                <a href="{{ request()->fullUrlWithQuery(['category' => $g->slug, 'page' => null]) }}" class="{{ $category?->id === $g->id ? 'active' : '' }}">{{ $g->label() }} <b>{{ num($g->courses_count) }}</b></a>
+            @endforeach
+        </nav>
+
+        <div class="tl-tools">
+            <form class="tl-search" method="GET" role="search">
+                @foreach (request()->except(['q', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+                {!! icon('search') !!}
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search courses...') }}" aria-label="{{ __('Search courses...') }}">
+            </form>
+            <span class="tl-count">{{ __(':count courses', ['count' => num($courses->total())]) }}</span>
+            <form method="GET" class="tl-sort">
+                @foreach (request()->except(['sort', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+                <select name="sort" class="select" data-autosubmit aria-label="{{ __('Sort') }}">
+                    <option value="">{{ __('Recommended') }}</option>
+                    <option value="newest" @selected(request('sort') === 'newest')>{{ __('Newest') }}</option>
+                    <option value="price_low" @selected(request('sort') === 'price_low')>{{ __('Price: low to high') }}</option>
+                    <option value="price_high" @selected(request('sort') === 'price_high')>{{ __('Price: high to low') }}</option>
+                </select>
+            </form>
+        </div>
+
+        @if ($courses->count())
+            <div class="tl-grid">
+                @foreach ($courses as $course)@include('site.partials.course-card', ['course' => $course])@endforeach
+            </div>
+            {{ $courses->links() }}
+        @else
+            <div class="empty">{!! icon('search') !!}<h3>{{ __('No courses here yet') }}</h3><p>{{ __('New batches are added regularly.') }} <a href="{{ route('courses.index') }}">{{ __('See all courses') }}</a></p></div>
+        @endif
+    </div>
+</section>
+@endsection

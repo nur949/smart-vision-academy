@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#ffffff">
+    <title>@yield('title', __('My Learning')) | {{ setting('site_name', 'Smart Vision Academy') }}</title>
+    @if (icon_url())
+        <link rel="icon" type="image/png" href="{{ icon_url() }}">
+        <link rel="apple-touch-icon" href="{{ icon_url() }}">
+    @else
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    @endif
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anek+Bangla:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/site/site.css') }}?v={{ filemtime(public_path('assets/site/site.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/student.css') }}?v={{ filemtime(public_path('assets/site/student.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/lms.css') }}?v={{ filemtime(public_path('assets/site/lms.css')) }}">
+    @stack('head')
+</head>
+<body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}">
+@php
+    $me = auth()->user();
+    $unread = $me->unreadNotifications()->count();
+    $nav = [
+        ['student.dashboard', ['student.dashboard'], 'home', __('Dashboard')],
+        ['student.courses', ['student.courses*', 'student.lessons.*', 'student.enrollments.*'], 'graduation', __('My courses')],
+        ['student.exams', ['student.exams'], 'trophy', __('Exams and results')],
+        ['student.orders', ['student.orders'], 'cart', __('Book orders')],
+        ['student.notifications', ['student.notifications'], 'bell', __('Notifications')],
+        ['student.profile', ['student.profile'], 'user', __('Profile and password')],
+    ];
+@endphp
+<div class="stu">
+    <aside class="stu-side" aria-label="My account">
+        <div class="stu-brand">
+            <a href="{{ route('home') }}">
+                @if (logo_url())<img src="{{ logo_url() }}" alt="{{ setting('site_name') }}" class="brand-logo-full">@else<span class="brand-mark" aria-hidden="true"><span></span></span><span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>{{ __('My Learning') }}</small></span>@endif
+            </a>
+            <button type="button" class="stu-icon-btn stu-close" data-side-close aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
+        </div>
+        <div class="stu-me">
+            <span class="av">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
+            <div><strong>{{ $me->name }}</strong><small>{{ $me->phone ?: $me->email }}</small></div>
+        </div>
+        <nav class="stu-nav">
+            <div class="stu-sec">{{ __('Learning') }}</div>
+            @foreach ($nav as [$route, $match, $ic, $label])
+                <a href="{{ route($route) }}" class="stu-link {{ request()->routeIs(...$match) ? 'active' : '' }}">{!! icon($ic) !!}<span>{{ $label }}</span>@if ($route === 'student.notifications' && $unread)<b class="stu-badge">{{ $unread }}</b>@endif</a>
+            @endforeach
+            <div class="stu-sec">{{ __('Explore') }}</div>
+            @if (Route::has('practice.index'))<a href="{{ route('practice.index') }}" class="stu-link {{ request()->routeIs('practice.*') ? 'active' : '' }}">{!! icon('clipboard-check') !!}<span>{{ __('MCQ practice') }}</span><b class="stu-free">{{ __('Free') }}</b></a>@endif
+            <a href="{{ route('courses.index') }}" class="stu-link">{!! icon('search') !!}<span>{{ __('All courses') }}</span></a>
+            <a href="{{ route('exams.index') }}" class="stu-link">{!! icon('timer') !!}<span>{{ __('Free model tests') }}</span></a>
+            <a href="{{ route('books.index') }}" class="stu-link">{!! icon('book') !!}<span>{{ __('Shop') }}</span></a>
+            <a href="{{ route('resources.index') }}" class="stu-link">{!! icon('file-text') !!}<span>{{ __('Free resources') }}</span></a>
+        </nav>
+        <form method="POST" action="{{ route('logout') }}" class="stu-logout">@csrf<button>{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
+    </aside>
+    <div class="stu-backdrop" data-side-close></div>
+
+    <div class="stu-main">
+        <header class="stu-top">
+            <button type="button" class="stu-icon-btn stu-burger" data-side-open aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
+            <form action="{{ route('courses.index') }}" class="stu-search" role="search">
+                {!! icon('search') !!}
+                <input type="search" name="q" placeholder="{{ __('Search courses') }}" aria-label="{{ __('Search courses') }}">
+            </form>
+            <div class="stu-top-right">
+                <a href="{{ route('locale', is_bn() ? 'en' : 'bn') }}" class="stu-lang" title="{{ is_bn() ? 'English' : 'বাংলা' }}">{{ is_bn() ? 'EN' : 'বাং' }}</a>
+                <a href="{{ route('home') }}" class="stu-icon-btn stu-hide-sm" title="{{ __('Website') }}">{!! icon('globe') !!}</a>
+                <a href="{{ route('cart') }}" class="stu-icon-btn" title="{{ __('Cart') }}" aria-label="{{ __('Cart') }}">{!! icon('cart') !!}@if (cart_count())<b class="dot">{{ cart_count() }}</b>@endif</a>
+                <a href="{{ route('student.notifications') }}" class="stu-icon-btn" title="{{ __('Notifications') }}" aria-label="{{ __('Notifications') }}">{!! icon('bell') !!}@if ($unread)<b class="dot">{{ $unread }}</b>@endif</a>
+                <a href="{{ route('student.profile') }}" class="stu-avatar" title="{{ __('Profile') }}">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</a>
+            </div>
+        </header>
+
+        <main class="stu-content">
+            @if (session('success') || session('error') || session('status'))
+                <div class="flash {{ session('error') ? 'flash-error' : 'flash-ok' }}" role="status">
+                    {!! icon(session('error') ? 'alert' : 'check-circle') !!}
+                    <span>{{ session('success') ?? session('error') ?? session('status') }}</span>
+                </div>
+            @endif
+            @yield('dash')
+        </main>
+
+        <footer class="stu-foot">
+            <span>&copy; {{ now()->year }} {{ setting('site_name') }}</span>
+            <span>{{ __('Developed by') }} <a href="https://faraitltd.com" target="_blank" rel="noopener">Fara IT Fusion Ltd.</a></span>
+        </footer>
+    </div>
+</div>
+
+<nav class="stu-tabbar" aria-label="{{ __('Quick menu') }}">
+    <a href="{{ route('student.dashboard') }}" class="{{ request()->routeIs('student.dashboard') ? 'active' : '' }}">{!! icon('home') !!}<span>{{ __('Home') }}</span></a>
+    <a href="{{ route('student.courses') }}" class="{{ request()->routeIs('student.courses*', 'student.lessons.*') ? 'active' : '' }}">{!! icon('graduation') !!}<span>{{ __('Courses') }}</span></a>
+    <a href="{{ route('student.exams') }}" class="{{ request()->routeIs('student.exams') ? 'active' : '' }}">{!! icon('trophy') !!}<span>{{ __('Results') }}</span></a>
+    <a href="{{ route('student.orders') }}" class="{{ request()->routeIs('student.orders') ? 'active' : '' }}">{!! icon('cart') !!}<span>{{ __('Orders') }}</span></a>
+    <button type="button" data-side-open>{!! icon('menu') !!}<span>{{ __('More') }}</span></button>
+</nav>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<script src="{{ asset('assets/site/site.js') }}?v={{ filemtime(public_path('assets/site/site.js')) }}"></script>
+<script nonce="{{ $cspNonce ?? '' }}">
+    document.querySelectorAll('[data-side-open]').forEach(b => b.addEventListener('click', () => document.body.classList.add('side-open')));
+    document.querySelectorAll('[data-side-close]').forEach(b => b.addEventListener('click', () => document.body.classList.remove('side-open')));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('side-open'); });
+</script>
+<script src="{{ asset('assets/site/app.js') }}?v={{ filemtime(public_path('assets/site/app.js')) }}" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.14.8/dist/cdn.min.js" defer></script>
+@stack('scripts')
+</body>
+</html>

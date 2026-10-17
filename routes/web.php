@@ -1,0 +1,269 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\Site;
+use App\Http\Controllers\Student;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Admin panel
+|--------------------------------------------------------------------------
+*/
+Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
+    Route::get('login', [Admin\AuthController::class, 'show'])->name('login');
+    Route::post('login', [Admin\AuthController::class, 'login'])->name('login.submit')->middleware('throttle:10,1');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('two-factor', [Admin\AuthController::class, 'challenge'])->name('2fa.challenge');
+        Route::post('two-factor', [Admin\AuthController::class, 'verifyChallenge'])->name('2fa.verify')->middleware('throttle:10,1');
+        Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
+    });
+
+    Route::middleware(['auth', 'staff'])->group(function () {
+        Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::get('search', [Admin\SystemController::class, 'search'])->name('search');
+        Route::get('file', [Admin\PaymentController::class, 'file'])->name('file');
+
+        Route::get('profile', [Admin\ProfileController::class, 'edit'])->name('profile');
+        Route::put('profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
+        Route::post('profile/two-factor', [Admin\ProfileController::class, 'enableTwoFactor'])->name('2fa.enable');
+        Route::delete('profile/two-factor', [Admin\ProfileController::class, 'disableTwoFactor'])->name('2fa.disable');
+
+        Route::middleware('perm:payments')->group(function () {
+            Route::get('payments', [Admin\PaymentController::class, 'index'])->name('payments');
+            Route::post('payments/order/{order}', [Admin\PaymentController::class, 'verifyOrder'])->name('payments.order');
+            Route::post('payments/training/{registration}', [Admin\PaymentController::class, 'verifyTraining'])->name('payments.training');
+        });
+
+        Route::middleware('perm:students')->group(function () {
+            Route::get('broadcast', [Admin\BroadcastController::class, 'form'])->name('broadcast');
+            Route::post('broadcast', [Admin\BroadcastController::class, 'send'])->name('broadcast.send')->middleware('throttle:6,1');
+            Route::resource('students', Admin\StudentController::class)->except('destroy')->parameters(['students' => 'student']);
+        });
+
+        Route::middleware('perm:enrollments')->group(function () {
+            Route::get('enrollments', [Admin\EnrollmentController::class, 'index'])->name('enrollments.index');
+            Route::get('enrollments/create', [Admin\EnrollmentController::class, 'create'])->name('enrollments.create');
+            Route::post('enrollments', [Admin\EnrollmentController::class, 'store'])->name('enrollments.store');
+            Route::get('enrollments/{enrollment}', [Admin\EnrollmentController::class, 'show'])->name('enrollments.show');
+            Route::post('enrollments/{enrollment}/action', [Admin\EnrollmentController::class, 'action'])->name('enrollments.action');
+        });
+
+        Route::middleware('perm:questions')->group(function () {
+            Route::get('questions/import', [Admin\QuestionImportController::class, 'form'])->name('questions.import');
+            Route::post('questions/import', [Admin\QuestionImportController::class, 'import'])->name('questions.import.store');
+            Route::get('questions/template', [Admin\QuestionImportController::class, 'template'])->name('questions.template');
+        });
+
+        Route::middleware('perm:exams')->group(function () {
+            Route::resource('exams', Admin\ExamController::class)->except('show');
+            Route::get('exams/{exam}/questions', [Admin\ExamController::class, 'questions'])->name('exams.questions');
+            Route::post('exams/{exam}/questions', [Admin\ExamController::class, 'attach'])->name('exams.attach');
+            Route::post('exams/{exam}/questions/update', [Admin\ExamController::class, 'updateQuestions'])->name('exams.questions.update');
+            Route::get('exams/{exam}/results', [Admin\ExamController::class, 'results'])->name('exams.results');
+            Route::post('exams/{exam}/publish', [Admin\ExamController::class, 'publish'])->name('exams.publish');
+            Route::post('exams/{exam}/merit', [Admin\ExamController::class, 'merit'])->name('exams.merit');
+            Route::get('attempts', [Admin\AttemptController::class, 'index'])->name('attempts.index');
+            Route::get('attempts/{attempt}', [Admin\AttemptController::class, 'show'])->name('attempts.show');
+            Route::post('attempts/{attempt}/mark', [Admin\AttemptController::class, 'mark'])->name('attempts.mark');
+        });
+
+        Route::middleware('perm:orders')->group(function () {
+            Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+            Route::put('orders/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
+            Route::get('orders/{order}/invoice', [Admin\OrderController::class, 'invoice'])->name('orders.invoice');
+        });
+
+        Route::middleware('perm:books')->group(function () {
+            Route::get('stock', [Admin\StockController::class, 'index'])->name('stock.index');
+            Route::post('stock', [Admin\StockController::class, 'adjust'])->name('stock.adjust');
+        });
+
+        Route::middleware('perm:resources')->group(function () {
+            Route::resource('qr', Admin\QrController::class)->except('show')->parameters(['qr' => 'qr']);
+            Route::get('qr/{qr}/download/{format}', [Admin\QrController::class, 'download'])->name('qr.download')->whereIn('format', ['png', 'svg']);
+            Route::get('qr/{qr}/preview', [Admin\QrController::class, 'preview'])->name('qr.preview');
+        });
+
+        Route::get('import/{type}', [Admin\BulkImportController::class, 'form'])->name('import');
+        Route::post('import/{type}', [Admin\BulkImportController::class, 'import'])->name('import.store');
+        Route::get('import/{type}/template', [Admin\BulkImportController::class, 'template'])->name('import.template');
+
+        Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports')->middleware('perm:reports');
+
+        Route::middleware('perm:settings')->group(function () {
+            Route::get('settings/{group?}', [Admin\SettingController::class, 'edit'])->name('settings');
+            Route::put('settings/{group}', [Admin\SettingController::class, 'update'])->name('settings.update');
+            Route::post('settings-mail-test', [Admin\SettingController::class, 'testMail'])->name('settings.mail-test')->middleware('throttle:5,1');
+        });
+
+        Route::middleware('perm:users')->group(function () {
+            Route::resource('users', Admin\UserController::class)->except('show');
+            Route::post('users-matrix', [Admin\UserController::class, 'saveMatrix'])->name('users.matrix');
+        });
+
+        Route::get('activity', [Admin\SystemController::class, 'activity'])->name('activity')->middleware('perm:activity');
+
+        Route::middleware('perm:backups')->group(function () {
+            Route::get('backups', [Admin\SystemController::class, 'backups'])->name('backups.index');
+            Route::post('backups', [Admin\SystemController::class, 'createBackup'])->name('backups.store')->middleware('throttle:6,1');
+            Route::get('backups/{backup}/download', [Admin\SystemController::class, 'downloadBackup'])->name('backups.download');
+            Route::post('backups/{backup}/restore', [Admin\SystemController::class, 'restoreBackup'])->name('backups.restore');
+            Route::delete('backups/{backup}', [Admin\SystemController::class, 'deleteBackup'])->name('backups.destroy');
+        });
+
+        // Generic content resources (permission checked per resource).
+        Route::get('r/{resource}', [Admin\ResourceController::class, 'index'])->name('resource.index');
+        Route::get('r/{resource}/create', [Admin\ResourceController::class, 'create'])->name('resource.create');
+        Route::post('r/{resource}', [Admin\ResourceController::class, 'store'])->name('resource.store');
+        Route::get('r/{resource}/{id}/edit', [Admin\ResourceController::class, 'edit'])->name('resource.edit');
+        Route::put('r/{resource}/{id}', [Admin\ResourceController::class, 'update'])->name('resource.update');
+        Route::delete('r/{resource}/{id}', [Admin\ResourceController::class, 'destroy'])->name('resource.destroy');
+        Route::post('r/{resource}/{id}/toggle', [Admin\ResourceController::class, 'toggle'])->name('resource.toggle');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Student and customer accounts
+|--------------------------------------------------------------------------
+*/
+Route::middleware('guest')->group(function () {
+    Route::get('login', [Site\AuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [Site\AuthController::class, 'login'])->name('login.submit')->middleware('throttle:10,1');
+    Route::post('auth/identify', [Site\AuthController::class, 'identify'])->name('auth.identify')->middleware('throttle:15,1');
+    Route::post('auth/otp', [Site\AuthController::class, 'verifyOtp'])->name('auth.otp')->middleware('throttle:10,1');
+    Route::post('auth/otp/resend', [Site\AuthController::class, 'resendOtp'])->name('auth.otp.resend')->middleware('throttle:5,1');
+    Route::post('auth/password', [Site\AuthController::class, 'password'])->name('auth.password')->middleware('throttle:10,1');
+    Route::post('auth/complete', [Site\AuthController::class, 'complete'])->name('auth.complete')->middleware('throttle:6,1');
+    Route::get('auth/restart', [Site\AuthController::class, 'restart'])->name('auth.restart');
+    Route::get('register', [Site\AuthController::class, 'showRegister'])->name('register');
+    Route::post('register', [Site\AuthController::class, 'register'])->name('register.submit')->middleware('throttle:6,1');
+    Route::get('forgot-password', [Site\AuthController::class, 'showForgot'])->name('password.request');
+    Route::post('forgot-password', [Site\AuthController::class, 'sendReset'])->name('password.email')->middleware('throttle:5,1');
+    Route::get('reset-password/{token}', [Site\AuthController::class, 'showReset'])->name('password.reset');
+    Route::post('reset-password', [Site\AuthController::class, 'reset'])->name('password.update')->middleware('throttle:6,1');
+});
+Route::post('logout', [Site\AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+Route::prefix('my')->name('student.')->middleware(['auth', 'student'])->group(function () {
+    Route::get('/', [Student\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('courses', [Student\LearningController::class, 'index'])->name('courses');
+    Route::get('courses/{enrollment}', [Student\LearningController::class, 'course'])->name('courses.show');
+    Route::get('lessons/{lesson}', [Student\LearningController::class, 'lesson'])->name('lessons.show');
+    Route::post('lessons/{lesson}/complete', [Student\LearningController::class, 'complete'])->name('lessons.complete');
+    Route::get('lessons/{lesson}/file', [Student\LearningController::class, 'file'])->name('lessons.file');
+    Route::post('lessons/{lesson}/position', [Student\LearningController::class, 'position'])->name('lessons.position')->middleware('throttle:30,1');
+    Route::get('materials/{material}', [Student\LearningController::class, 'material'])->name('materials.show');
+    Route::post('courses/{enrollment}/discussion', [Student\LearningController::class, 'post'])->name('discussion.post')->middleware('throttle:10,1');
+    Route::get('enrollments/{enrollment}/edit', [Student\DashboardController::class, 'editEnrollment'])->name('enrollments.edit');
+    Route::put('enrollments/{enrollment}', [Student\DashboardController::class, 'updateEnrollment'])->name('enrollments.update');
+    Route::get('exams', [Student\DashboardController::class, 'exams'])->name('exams');
+    Route::get('orders', [Student\DashboardController::class, 'orders'])->name('orders');
+    Route::get('notifications', [Student\DashboardController::class, 'notifications'])->name('notifications');
+    Route::get('profile', [Student\DashboardController::class, 'profile'])->name('profile');
+    Route::put('profile', [Student\DashboardController::class, 'updateProfile'])->name('profile.update');
+    Route::post('profile/devices/logout', [Student\DashboardController::class, 'logoutDevices'])->name('profile.devices.logout');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Website
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [Site\HomeController::class, 'home'])->name('home');
+Route::get('locale/{locale}', function (string $locale) {
+    abort_unless(in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED, true), 404);
+    if ($u = auth()->user()) {
+        $u->forceFill(['locale' => $locale])->save();
+    }
+    $back = url()->previous();
+    $to = str_starts_with($back, url('/')) ? $back : route('home');
+    return redirect($to)->withCookie(cookie()->forever('locale', $locale, null, null, null, false));
+})->name('locale');
+Route::get('manifest.webmanifest', function () {
+    $icon = icon_url() ?: asset('favicon.svg');
+    return response()->json([
+        'name' => setting('site_name', 'Smart Vision Academy'), 'short_name' => setting('site_short_name', 'Smart Vision'),
+        'start_url' => '/my', 'scope' => '/', 'display' => 'standalone', 'background_color' => '#ffffff', 'theme_color' => '#13235f',
+        'icons' => [['src' => $icon, 'sizes' => '192x192 512x512', 'type' => str_ends_with($icon, '.svg') ? 'image/svg+xml' : 'image/png', 'purpose' => 'any']],
+    ])->header('Content-Type', 'application/manifest+json')->header('Cache-Control', 'public, max-age=86400');
+})->name('manifest');
+Route::get('about', [Site\PageController::class, 'about'])->name('about');
+Route::get('search', [Site\HomeController::class, 'search'])->name('search');
+Route::get('nav/suggest', [Site\NavController::class, 'suggest'])->name('nav.suggest')->middleware('throttle:90,1');
+Route::get('nav/cart', [Site\NavController::class, 'cart'])->name('nav.cart');
+Route::post('nav/cart/remove', [Site\NavController::class, 'cartRemove'])->name('nav.cart.remove')->middleware('throttle:60,1');
+Route::middleware('auth')->group(function () {
+    Route::get('nav/notifications', [Site\NavController::class, 'notifications'])->name('nav.notifications');
+    Route::post('nav/notifications/read', [Site\NavController::class, 'notificationsRead'])->name('nav.notifications.read');
+});
+
+Route::get('coaching', fn (\Illuminate\Http\Request $r) => redirect('/all-course'.($r->getQueryString() ? '?'.$r->getQueryString() : ''), 301));
+Route::get('all-course', [Site\CourseController::class, 'index'])->name('courses.index');
+Route::get('course/{slug}', fn (string $slug) => redirect()->route('courses.show', $slug, 301));
+Route::get('shop', [Site\ShopController::class, 'index'])->name('books.index');
+Route::get('book/{slug}', fn (string $slug) => redirect()->route('books.show', $slug, 301));
+Route::get('faq', [Site\PageController::class, 'faq'])->name('faq');
+Route::get('course-fees', [Site\CourseController::class, 'fees'])->name('courses.fees');
+Route::get('courses/{slug}', [Site\CourseController::class, 'show'])->name('courses.show');
+Route::post('courses/{slug}/review', [Site\CourseController::class, 'review'])->name('courses.review')->middleware(['auth', 'throttle:5,1']);
+Route::get('courses/{slug}/enroll', [Site\CourseController::class, 'enroll'])->name('courses.enroll')->middleware('auth');
+Route::post('courses/{slug}/enroll', [Site\CourseController::class, 'submitEnroll'])->name('courses.enroll.submit')->middleware(['auth', 'throttle:6,1']);
+
+Route::get('publications', fn (\Illuminate\Http\Request $r) => redirect('/shop'.($r->getQueryString() ? '?'.$r->getQueryString() : ''), 301));
+Route::get('books/{slug}', [Site\ShopController::class, 'show'])->name('books.show');
+Route::get('cart', [Site\ShopController::class, 'cart'])->name('cart');
+// Online payment (SSLCommerz). Callbacks come from the gateway: CSRF exempt, no session.
+Route::post('payment/sslcommerz/success', [Site\PaymentController::class, 'success'])->name('payment.ssl.success');
+Route::post('payment/sslcommerz/fail', [Site\PaymentController::class, 'fail'])->name('payment.ssl.fail');
+Route::post('payment/sslcommerz/cancel', [Site\PaymentController::class, 'cancel'])->name('payment.ssl.cancel');
+Route::post('payment/sslcommerz/ipn', [Site\PaymentController::class, 'ipn'])->name('payment.ssl.ipn');
+Route::get('payment/done/{payment}', [Site\PaymentController::class, 'done'])->name('payment.done')->middleware('signed');
+Route::get('pay/order/{order}', [Site\PaymentController::class, 'order'])->name('payment.order')->middleware('throttle:10,1');
+Route::get('pay/enrollment/{enrollment}', [Site\PaymentController::class, 'enrollment'])->name('payment.enrollment')->middleware(['auth', 'throttle:10,1']);
+Route::post('cart/add', [Site\ShopController::class, 'add'])->name('cart.add')->middleware('throttle:60,1');
+Route::post('cart/update', [Site\ShopController::class, 'update'])->name('cart.update');
+Route::get('checkout', [Site\ShopController::class, 'checkout'])->name('checkout');
+Route::post('checkout', [Site\ShopController::class, 'placeOrder'])->name('checkout.place')->middleware('throttle:8,1');
+Route::post('checkout/coupon', [Site\ShopController::class, 'coupon'])->name('checkout.coupon')->middleware('throttle:15,1');
+Route::get('order/{order}/thank-you', [Site\ShopController::class, 'thanks'])->name('orders.thanks');
+Route::get('track-order', [Site\ShopController::class, 'track'])->name('orders.track')->middleware('throttle:30,1');
+Route::get('order/{order}/invoice', [Site\ShopController::class, 'invoice'])->name('orders.invoice')->middleware('throttle:30,1');
+
+Route::get('practice', [Site\PracticeController::class, 'index'])->name('practice.index');
+Route::post('practice', [Site\PracticeController::class, 'start'])->name('practice.start')->middleware(['auth', 'throttle:10,1']);
+Route::get('tests', [Site\ExamController::class, 'index'])->name('exams.index');
+Route::get('tests/{slug}', [Site\ExamController::class, 'show'])->name('exams.show');
+Route::post('tests/{slug}/start', [Site\ExamController::class, 'start'])->name('exams.start')->middleware('throttle:12,1');
+Route::get('tests/{slug}/merit', [Site\ExamController::class, 'merit'])->name('exams.merit');
+Route::get('attempt/{token}', [Site\ExamController::class, 'take'])->name('exams.take');
+Route::post('attempt/{token}/answer', [Site\ExamController::class, 'answer'])->name('exams.answer')->middleware('throttle:240,1');
+Route::post('attempt/{token}/tab', [Site\ExamController::class, 'tabSwitch'])->name('exams.tab')->middleware('throttle:60,1');
+Route::post('attempt/{token}/submit', [Site\ExamController::class, 'submit'])->name('exams.submit');
+Route::get('result/{code}', [Site\ExamController::class, 'result'])->name('exams.result');
+Route::get('result', [Site\ExamController::class, 'lookup'])->name('exams.lookup')->middleware('throttle:30,1');
+
+Route::get('free-resources', [Site\ResourceController::class, 'index'])->name('resources.index');
+Route::get('free-resources/{slug}', [Site\ResourceController::class, 'show'])->name('resources.show');
+Route::get('free-resources/{slug}/file', [Site\ResourceController::class, 'file'])->name('resources.file');
+Route::get('q/{code}', [Site\ResourceController::class, 'qr'])->name('qr.go')->middleware('throttle:120,1');
+
+Route::get('career', [Site\PageController::class, 'career'])->name('career');
+Route::get('career/{slug}', [Site\PageController::class, 'careerPost'])->name('career.show');
+Route::get('training', [Site\TrainingController::class, 'index'])->name('trainings.index');
+Route::get('training/{slug}', [Site\TrainingController::class, 'show'])->name('trainings.show');
+Route::get('training/{slug}/resources', [Site\TrainingController::class, 'resources'])->name('trainings.resources')->middleware('throttle:20,1');
+Route::post('training/{slug}/register', [Site\TrainingController::class, 'register'])->name('trainings.register')->middleware('throttle:6,1');
+Route::get('research-consultancy', [Site\PageController::class, 'research'])->name('research');
+Route::get('notices', [Site\PageController::class, 'notices'])->name('notices.index');
+Route::get('notices/{slug}', [Site\PageController::class, 'notice'])->name('notices.show');
+Route::get('contact', [Site\PageController::class, 'contact'])->name('contact');
+Route::post('inquiry', [Site\PageController::class, 'inquiry'])->name('inquiry')->middleware('throttle:6,1');
+Route::get('sitemap.xml', [Site\PageController::class, 'sitemap'])->name('sitemap');
+Route::get('robots.txt', [Site\PageController::class, 'robots'])->name('robots');
+
+// CMS pages (privacy, terms, refund policy). Keep last.
+Route::get('{slug}', [Site\PageController::class, 'page'])->where('slug', '[a-z0-9\-]+')->name('page');
