@@ -117,7 +117,7 @@
                     @endforeach
                 </div>
             </div>
-            <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Shop') }}</a>
+            <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
             @auth
                 <a href="{{ route('practice.index') }}" class="nav-link {{ request()->routeIs('practice.*') ? 'active' : '' }}">{{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
             @else
@@ -153,7 +153,7 @@
                 <div class="nb-pop nb-cart" x-show="open" x-transition.origin.top.right x-cloak>
                     <div class="nb-pop-head"><strong>{{ __('Your cart') }}</strong><a href="{{ route('cart') }}">{{ __('Open cart') }}</a></div>
                     <div class="nb-loading" x-show="loading">{{ __('Loading...') }}</div>
-                    <div class="nb-empty" x-show="isEmpty">{!! icon('cart') !!}<span>{{ __('Your cart is empty.') }}</span><a href="{{ route('books.index') }}" class="btn btn-sm btn-accent">{{ __('Visit the shop') }}</a></div>
+                    <div class="nb-empty" x-show="isEmpty">{!! icon('cart') !!}<span>{{ __('Your cart is empty.') }}</span><a href="{{ route('books.index') }}" class="btn btn-sm btn-accent">{{ __('Visit Publications') }}</a></div>
                     <template x-for="it in items" :key="it.id">
                         <div class="nb-cart-row">
                             <a :href="it.url" class="ph"><img :src="it.img" alt="" x-show="it.img"></a>
@@ -230,7 +230,7 @@
                     <a href="{{ route('courses.index', ['category' => $group->slug]) }}" class="sub">{{ $group->label() }}</a>
                 @endforeach
             </details>
-            <a href="{{ route('books.index') }}">{!! icon('book') !!} {{ __('Shop') }}</a>
+            <a href="{{ route('books.index') }}">{!! icon('book') !!} {{ __('Publications') }}</a>
             <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
             <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notice') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
             <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
@@ -292,7 +292,7 @@
                 <h3>{{ __('Others') }}</h3>
                 <a href="{{ route('courses.index') }}">{{ __('All courses') }}</a>
                 <a href="{{ route('practice.index') }}">{{ __('MCQ Practice') }}</a>
-                <a href="{{ route('books.index') }}">{{ __('Shop') }}</a>
+                <a href="{{ route('books.index') }}">{{ __('Publications') }}</a>
                 <a href="{{ route('resources.index') }}">{{ __('Free resources') }}</a>
                 <a href="{{ route('orders.track') }}">{{ __('Track an order') }}</a>
                 @foreach ($footerPages as $p)<a href="{{ route('page', $p->slug) }}">{{ __($p->title) }}</a>@endforeach

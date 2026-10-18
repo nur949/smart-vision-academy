@@ -21,6 +21,12 @@ class Book extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** Every category a book appears in; the primary category_id is kept in this pivot too. */
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class, 'book_category');
+    }
+
     public function programme()
     {
         return $this->belongsTo(Programme::class);

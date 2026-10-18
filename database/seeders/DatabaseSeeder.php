@@ -86,6 +86,8 @@ class DatabaseSeeder extends Seeder
         $this->call(CoachingCatalogSeeder::class);
         // Branches (campuses) + spread existing batches/enrollments/students across them.
         $this->call(BranchSeeder::class);
+        // Publications: representative books across the five book categories.
+        $this->call(BooksCatalogSeeder::class);
     }
 
     /**

@@ -9,9 +9,12 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Programme;
+use App\Models\Subject;
+use App\Models\Taxonomy;
 use App\Services\Cart;
 use App\Services\Orders;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ShopController extends Controller
 {
@@ -20,7 +23,8 @@ class ShopController extends Controller
         $query = Book::active()->with('category');
         $category = $request->filled('category') ? Category::ofType('book')->where('slug', $request->get('category'))->first() : null;
         if ($category) {
-            $query->whereIn('category_id', $category->familyIds());
+            $familyIds = collect($category->familyIds())->all();
+            $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $familyIds));
         }
         $programme = $request->filled('programme') ? Programme::where('slug', $request->get('programme'))->first() : null;
         if ($programme) {
@@ -32,14 +36,14 @@ class ShopController extends Controller
         if ($request->filled('subject')) {
             $query->where('subject_id', (int) $request->get('subject'));
         }
-        if ($t = $request->get('type')) {
+        if (($t = $request->get('type')) && isset(Taxonomy::BOOK_TYPES[$t])) {
             $query->where('book_type', $t);
         }
         if ($request->boolean('in_stock')) {
             $query->where('stock', '>', 0);
         }
         if ($q = trim((string) $request->get('q'))) {
-            $query->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('author', 'like', "%$q%")->orWhere('isbn', 'like', "%$q%")->orWhere('subtitle', 'like', "%$q%"));
+            $query->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('author', 'like', "%$q%")->orWhere('editor', 'like', "%$q%")->orWhere('isbn', 'like', "%$q%")->orWhere('subtitle', 'like', "%$q%"));
         }
         match ($request->get('sort')) {
             'price_low' => $query->orderByRaw('COALESCE(discount_price, price) asc'),
@@ -49,17 +53,49 @@ class ShopController extends Controller
             default => $query->orderByDesc('is_featured')->ordered(),
         };
         $books = $query->paginate(15)->withQueryString();
-        $groups = Category::active()->ofType('book')->whereNull('parent_id')->withCount(['books' => fn ($b) => $b->where('is_active', true)])->ordered()->get();
+
+        // Hide empty categories: a main shows only when it or a descendant holds an active book.
+        $catIdsWithBooks = DB::table('book_category')->join('books', 'books.id', '=', 'book_category.book_id')
+            ->where('books.is_active', true)->distinct()->pluck('book_category.category_id');
+        $groups = Category::active()->ofType('book')->whereNull('parent_id')
+            ->with(['children' => fn ($q) => $q->active()->ordered()])->ordered()->get()
+            ->filter(fn ($m) => collect($m->familyIds())->intersect($catIdsWithBooks)->isNotEmpty())->values();
+
         $allCount = Book::active()->count();
-        return view('site.shop.index', compact('books', 'groups', 'allCount', 'category', 'programme'));
+        $bookTypes = Taxonomy::BOOK_TYPES;
+        $programmes = Programme::active()->with(['years' => fn ($q) => $q->ordered(), 'subjects' => fn ($q) => $q->active()])->ordered()->get();
+        $subjects = Subject::active()->ordered()->get();
+
+        return view('site.shop.index', compact('books', 'groups', 'allCount', 'category', 'programme', 'bookTypes', 'programmes', 'subjects'));
     }
 
     public function show(string $slug)
     {
-        $book = Book::active()->where('slug', $slug)->with(['category.parent', 'programme', 'year', 'subject', 'course', 'resources'])->firstOrFail();
-        $related = Book::active()->where('id', '!=', $book->id)->where(fn ($q) => $q->where('category_id', $book->category_id)->orWhere('programme_id', $book->programme_id))->limit(5)->get();
+        $book = Book::active()->where('slug', $slug)->with(['category.parent', 'categories', 'programme', 'year', 'subject', 'course', 'resources'])->firstOrFail();
+        $related = $this->relatedBooks($book);
         $courses = \App\Models\Course::active()->where('bundled_book_id', $book->id)->limit(3)->get();
         return view('site.shop.show', compact('book', 'related', 'courses'));
+    }
+
+    /** Related books: same category/exam/programme/subject, OMR sheets paired with exam prep, in stock, admin curation first. */
+    protected function relatedBooks(Book $book)
+    {
+        $catIds = $book->categories->pluck('id')->push($book->category_id)->filter()->unique()->all();
+        $related = Book::active()->where('stock', '>', 0)->where('id', '!=', $book->id)
+            ->where(function ($q) use ($book, $catIds) {
+                $q->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $catIds))
+                    ->orWhere('programme_id', $book->programme_id)
+                    ->orWhere('subject_id', $book->subject_id);
+            })
+            ->orderByDesc('is_featured')->limit(6)->get();
+
+        // Pair OMR sheets with exam-preparation books (guide/question bank/model test).
+        if (in_array($book->book_type, ['guide', 'question_bank', 'model_test'], true)) {
+            $omr = Book::active()->where('stock', '>', 0)->where('book_type', 'omr')->limit(2)->get();
+            $related = $related->merge($omr)->unique('id');
+        }
+
+        return $related->reject(fn ($b) => $b->id === $book->id)->take(6)->values();
     }
 
     public function add(Request $request)

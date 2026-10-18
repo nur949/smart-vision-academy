@@ -1033,3 +1033,45 @@ body.lang-bn .hv h1 { line-height: 1.2; }
 .tc-subject-head h3 { margin: 0; font-size: 1rem; color: var(--navy); }
 .tc-subject-head span { font-size: .82rem; font-weight: 600; color: var(--teal); }
 .tc-subject .tc-acc { border: 1px solid #cdeae5; border-top: 0; border-radius: 0 0 10px 10px; padding: 8px; }
+
+/* =====================================================================
+   Publications feedback (Oct 2026): catalog banner, left filter panel,
+   subcategory chips and book-card meta/stock states.
+   ===================================================================== */
+.pub-banner { background: linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; padding: 22px 0; }
+.pub-banner h1 { color: #fff; margin: 6px 0 2px; font-size: clamp(1.5rem, 3vw, 2rem); }
+.pub-banner p { color: rgba(255,255,255,.78); margin: 0; }
+.pub-banner .tl-crumbs.light a, .pub-banner .tl-crumbs.light span { color: rgba(255,255,255,.75); }
+.pub-banner .tl-crumbs.light a:hover { color: #fff; }
+
+.tl-subchips { margin-top: -4px; }
+.tl-subchips a { font-size: .85rem; background: var(--teal-soft); border-color: #cdeae5; color: var(--navy); }
+.tl-subchips a.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+.tp-layout { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
+.tp-filters { position: sticky; top: calc(var(--header-h, 72px) + 10px); }
+.tp-filters details { background: var(--lav); border: 1px solid var(--lav-2); border-radius: 12px; padding: 4px 14px 14px; }
+.tp-filters summary { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--navy); padding: 12px 0; cursor: pointer; list-style: none; }
+.tp-filters summary::-webkit-details-marker { display: none; }
+.tp-filters summary .icon { width: 18px; height: 18px; }
+.tp-filter-form { display: flex; flex-direction: column; gap: 12px; }
+.tp-fld { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--t-text); }
+.tp-fld .select { width: 100%; }
+.tp-stock { font-size: .9rem; }
+.tp-clear { font-size: .82rem; color: var(--t-red); }
+
+.book-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: .74rem; color: var(--t-muted); margin: 2px 0 4px; }
+.book-meta .book-type { background: var(--tint-b); color: var(--navy); padding: 1px 7px; border-radius: 20px; font-weight: 600; }
+.book-stock { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; font-weight: 600; margin-bottom: 6px; }
+.book-stock .icon { width: 14px; height: 14px; }
+.book-stock.in { color: var(--teal); }
+.book-stock.low { color: #b7791f; }
+.book-stock.out { color: var(--t-red); }
+.book-details-link { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--navy); margin-top: 6px; }
+.book-details-link .icon { width: 14px; height: 14px; }
+
+@media (max-width: 860px) {
+  .tp-layout { grid-template-columns: minmax(0, 1fr); }
+  .tp-filters { position: static; }
+  .tp-filters details:not([open]) summary { margin-bottom: 0; }
+}

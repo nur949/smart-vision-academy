@@ -10,9 +10,9 @@ class Taxonomy
     public const COURSE_MODES = ['online' => 'Online', 'offline' => 'Offline (campus)', 'hybrid' => 'Hybrid'];
 
     public const BOOK_TYPES = [
-        'guide' => 'Exam guide', 'question_bank' => 'Question bank', 'model_test' => 'Model test',
-        'textbook' => 'Textbook', 'lecture_sheet' => 'Lecture sheet', 'career' => 'Career guide',
-        'omr' => 'OMR sheet', 'reference' => 'Reference book', 'other' => 'Other',
+        'textbook' => 'Textbook', 'guide' => 'Guide', 'question_bank' => 'Question Bank', 'model_test' => 'Model Test',
+        'practical_record' => 'Practical / Clinical Record Book', 'lecture_sheet' => 'Lecture Sheet',
+        'reference' => 'Reference', 'omr' => 'OMR Sheet',
     ];
 
     public const RESOURCE_TYPES = [
