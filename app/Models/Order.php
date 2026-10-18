@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
@@ -68,17 +69,28 @@ class Order extends Model
         ])->all();
     }
 
-    /** Take ordered quantities out of stock once (on confirm). */
+    /** Take ordered quantities out of stock once (on confirm), with a row lock so concurrent orders cannot oversell. */
     public function deductStock(): void
     {
-        if ($this->stock_deducted) {
-            return;
-        }
-        foreach ($this->items as $item) {
-            $item->book?->adjustStock(-$item->quantity, 'order', $this->id, 'Order '.$this->order_no);
-            $item->book?->increment('sold_count', $item->quantity);
-        }
-        $this->forceFill(['stock_deducted' => true])->save();
+        DB::transaction(function () {
+            $locked = static::whereKey($this->id)->lockForUpdate()->first();
+            if (! $locked || $locked->stock_deducted) {
+                return;
+            }
+            foreach ($this->items as $item) {
+                $book = $item->book()->lockForUpdate()->first();
+                if (! $book) {
+                    continue;
+                }
+                // Never drive stock negative unless the book accepts pre-orders (backorder).
+                $deduct = $book->allow_preorder ? $item->quantity : min($item->quantity, max(0, (int) $book->stock));
+                if ($deduct !== 0) {
+                    $book->adjustStock(-$deduct, 'order', $this->id, 'Order '.$this->order_no);
+                }
+                $book->increment('sold_count', $item->quantity);
+            }
+            $this->forceFill(['stock_deducted' => true])->save();
+        });
     }
 
     /** Put quantities back when a confirmed order is cancelled or returned. */

@@ -158,7 +158,9 @@ class ShopController extends Controller
         $methods = PaymentMethod::for('books');
         $user = $request->user();
         $codAllowed = (string) setting('cod_enabled', '1') === '1';
-        return view('site.shop.checkout', compact('summary', 'methods', 'user', 'zone', 'codAllowed'));
+        $checkoutToken = (string) \Illuminate\Support\Str::uuid();
+        session(['checkout_token' => $checkoutToken]);
+        return view('site.shop.checkout', compact('summary', 'methods', 'user', 'zone', 'codAllowed', 'checkoutToken'));
     }
 
     public function placeOrder(Request $request)
@@ -166,6 +168,11 @@ class ShopController extends Controller
         if (! Cart::items()) {
             return redirect()->route('books.index')->with('error', 'Your cart is empty.');
         }
+        // One-time token so a double-click or back-and-resubmit cannot place the order twice.
+        if (! $request->input('checkout_token') || $request->input('checkout_token') !== session('checkout_token')) {
+            return redirect()->route('books.index')->with('error', 'This order was already submitted. Please check your order history or track your order.');
+        }
+        session()->forget('checkout_token');
         $order = Orders::place(Cart::items(), $request->except('payment_proof'), $request->user(), $request->file('payment_proof'));
         Cart::clear();
         session(['orders_seen' => array_merge(session('orders_seen', []), [$order->order_no])]);

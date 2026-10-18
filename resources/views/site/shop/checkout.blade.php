@@ -9,6 +9,7 @@
     <div class="container cart-layout">
         <form method="POST" action="{{ route('checkout.place') }}" enctype="multipart/form-data" class="form-card" id="checkout-form">
             @csrf
+            <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
             @include('site.partials.errors')
             @guest<div class="alert alert-info">{{ __('Have an account?') }} <a href="{{ route('login') }}">{{ __('Log in') }}</a> {{ __('to keep this order in your history. Or continue as a guest.') }}</div>@endguest
 

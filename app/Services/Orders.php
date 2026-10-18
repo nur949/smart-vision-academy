@@ -24,6 +24,19 @@ class Orders
         return (string) setting('cod_enabled', '1') === '1' && ($zone !== 'outside' || (string) setting('cod_outside_dhaka', '1') === '1');
     }
 
+    /** Districts billed at the inside-Dhaka rate; editable in settings (comma-separated). */
+    public static function insideDhakaDistricts(): array
+    {
+        $raw = trim((string) setting('inside_dhaka_districts', 'Dhaka'));
+        return array_values(array_filter(array_map('trim', explode(',', $raw)))) ?: ['Dhaka'];
+    }
+
+    /** The delivery zone is decided by the district, never by the client. */
+    public static function zoneForDistrict(string $district): string
+    {
+        return in_array($district, self::insideDhakaDistricts(), true) ? 'inside' : 'outside';
+    }
+
     /**
      * @param  array  $items  [book_id => qty]
      */
@@ -50,6 +63,11 @@ class Orders
         $phone = bd_phone($data['phone']);
         if (! $phone) {
             throw ValidationException::withMessages(['phone' => 'Enter a valid Bangladeshi mobile number.']);
+        }
+        // The zone follows the approved service area for the district, not the client's choice.
+        $data['delivery_zone'] = self::zoneForDistrict($data['district']);
+        if ($data['payment_method'] === 'cod' && ! self::codAllowed($data['delivery_zone'])) {
+            throw ValidationException::withMessages(['payment_method' => 'Cash on delivery is not available for this district. Please choose another payment method.']);
         }
         $summary = Cart::summary($data['delivery_zone'], $items, $input['coupon_code'] ?? null);
         if (! $summary['lines']) {

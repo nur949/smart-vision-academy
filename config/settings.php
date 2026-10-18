@@ -184,6 +184,7 @@ return [
         'fields' => [
             'delivery_inside' => ['type' => 'number', 'label' => 'Delivery charge inside Dhaka (Tk)', 'default' => 70],
             'delivery_outside' => ['type' => 'number', 'label' => 'Delivery charge outside Dhaka (Tk)', 'default' => 130],
+            'inside_dhaka_districts' => ['type' => 'text', 'label' => 'Inside-Dhaka districts', 'default' => 'Dhaka', 'help' => 'Comma-separated. These districts are charged the inside-Dhaka rate; all others are outside.'],
             'free_delivery_over' => ['type' => 'number', 'label' => 'Free delivery for orders over (Tk)', 'help' => 'Leave empty for no free delivery.'],
             'cod_enabled' => ['type' => 'toggle', 'label' => 'Allow cash on delivery', 'default' => true],
             'cod_outside_dhaka' => ['type' => 'toggle', 'label' => 'Allow cash on delivery outside Dhaka', 'default' => true],
