@@ -102,7 +102,7 @@ class ShopController extends Controller
     {
         $data = $request->validate(['book_id' => 'required|integer', 'qty' => 'nullable|integer|min:1|max:20']);
         $book = Book::active()->find($data['book_id']);
-        if (! $book || $book->stock <= 0) {
+        if (! $book || ! $book->orderable()) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'Sorry, this book is out of stock.'], 422)
                 : back()->with('error', 'Sorry, this book is out of stock.');

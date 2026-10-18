@@ -96,6 +96,21 @@
                 </select>
                 @break
 
+            @case('multiselect')
+                @php
+                    $q = $field['model']::query()->orderBy($field['order_by'] ?? 'id');
+                    if (! empty($field['scope'])) { $q->where($field['scope'][0], $field['scope'][1]); }
+                    $opts = $q->limit(2000)->get()->mapWithKeys(fn ($m) => [$m->id => $m->{$field['display']}]);
+                    $selected = (isset($item) && $item->exists) ? $item->{$field['relation'] ?? $name}->pluck('id')->map(fn ($v) => (string) $v)->all() : [];
+                @endphp
+                <select class="form-select" id="{{ $id }}" name="{{ $name }}[]" multiple size="8">
+                    @foreach ($opts as $val => $label)
+                        <option value="{{ $val }}" @selected(in_array((string) $val, $selected, true))>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <div class="form-hint">Hold Ctrl or Cmd to select several.</div>
+                @break
+
             @case('icon')
                 <div class="icon-picker">
                     <input type="radio" name="{{ $name }}" value="" id="{{ $id }}_none" @checked(! $value)>

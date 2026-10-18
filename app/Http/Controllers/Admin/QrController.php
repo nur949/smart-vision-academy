@@ -120,12 +120,14 @@ class QrController extends Controller
             'target_url' => 'nullable|required_if:target_type,url|url:http,https|max:500',
             'book_id' => 'nullable|exists:books,id',
             'note' => 'nullable|string|max:255',
+            'access_level' => ['nullable', Rule::in(['inherit', 'public', 'login', 'restricted'])],
         ]);
         $data['target_id'] = $data['target_type'] === 'url' ? null : (int) $request->input('target_'.$data['target_type']);
         if ($data['target_type'] !== 'url' && ! $data['target_id']) {
             throw \Illuminate\Validation\ValidationException::withMessages(['target_id' => 'Choose where this QR code should lead.']);
         }
         $data['target_url'] = $data['target_type'] === 'url' ? $data['target_url'] : null;
+        $data['access_level'] = $data['access_level'] ?? 'inherit';
         $data['is_active'] = $request->boolean('is_active');
         $data['title'] = clean_dashes($data['title']);
         $qr->fill($data)->save();

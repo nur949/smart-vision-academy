@@ -12,7 +12,8 @@ class Book extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'is_active' => 'boolean', 'is_featured' => 'boolean', 'highlights' => 'array',
+        'is_active' => 'boolean', 'is_featured' => 'boolean', 'allow_preorder' => 'boolean',
+        'highlights' => 'array', 'related_ids' => 'array',
         'price' => 'decimal:2', 'discount_price' => 'decimal:2',
     ];
 
@@ -60,6 +61,28 @@ class Book extends Model
     public function movements()
     {
         return $this->hasMany(StockMovement::class)->latest();
+    }
+
+    public function corrections()
+    {
+        return $this->hasMany(BookCorrection::class)->where('is_active', true)->orderByDesc('published_at')->orderBy('sort_order');
+    }
+
+    /** Savings amount when discounted. */
+    public function savings(): float
+    {
+        return $this->hasDiscount() ? (float) $this->price - $this->price() : 0.0;
+    }
+
+    /** Can be ordered: in stock, or out of stock with pre-order enabled. */
+    public function orderable(): bool
+    {
+        return $this->stock > 0 || $this->allow_preorder;
+    }
+
+    public function isPreorder(): bool
+    {
+        return $this->stock <= 0 && $this->allow_preorder;
     }
 
     public function price(): float

@@ -210,6 +210,7 @@ class ResourceController extends Controller
                 case 'list':
                 case 'keyvalue':
                 case 'info':
+                case 'multiselect':
                     continue 2;
                 case 'slug':
                     $rules[$name] = 'nullable|max:200|regex:/^[a-z0-9\-]*$/';
@@ -246,6 +247,7 @@ class ResourceController extends Controller
         }
         $request->validate($rules);
 
+        $syncs = [];
         foreach ($res['fields'] as $name => $field) {
             if (($lock = $field['lock'] ?? null) && $item->exists && $item->{$lock}) {
                 continue;
@@ -255,6 +257,9 @@ class ResourceController extends Controller
             }
             switch ($field['type']) {
                 case 'info':
+                    break;
+                case 'multiselect':
+                    $syncs[$field['relation'] ?? $name] = array_filter(array_map('intval', (array) $request->input($name, [])));
                     break;
                 case 'toggle':
                     $item->{$name} = $request->boolean($name);
@@ -336,6 +341,10 @@ class ResourceController extends Controller
         }
 
         $item->save();
+
+        foreach ($syncs as $relation => $ids) {
+            $item->{$relation}()->sync($ids);
+        }
 
         if (method_exists($item, 'afterAdminSave')) {
             $item->afterAdminSave($request);

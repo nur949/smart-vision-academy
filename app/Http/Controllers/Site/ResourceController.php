@@ -66,6 +66,17 @@ class ResourceController extends Controller
         if (! $qr || ! $qr->is_active || ! ($dest = $qr->destination())) {
             return response()->view('site.qr-missing', ['qr' => $qr], 404);
         }
+        // Per-QR access gate, independent of the target. QR is never a substitute for paid-course access.
+        $level = $qr->access_level ?? 'inherit';
+        if (in_array($level, ['login', 'restricted'], true) && ! $request->user()) {
+            return redirect()->guest(route('login'))->with('status', __('Please sign in to open this resource.'));
+        }
+        if ($level === 'restricted') {
+            $target = $qr->target();
+            if ($target instanceof \App\Models\Resource && $target->accessError($request->user())) {
+                return response()->view('site.qr-missing', ['qr' => $qr, 'restricted' => true], 403);
+            }
+        }
         $qr->increment('scan_count');
         $qr->forceFill(['last_scanned_at' => now()])->saveQuietly();
         QrScan::create([

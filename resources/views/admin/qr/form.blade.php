@@ -31,6 +31,15 @@
                 @endforeach
                 <div class="mb-3" data-show-when="target_type=url"><label class="form-label">Web address</label><input class="form-control" name="target_url" value="{{ old('target_url', $qr->target_url) }}" placeholder="https://"></div>
                 <div class="mb-3"><label class="form-label">Internal note</label><input class="form-control" name="note" value="{{ old('note', $qr->note) }}" placeholder="For example: page 112, 2nd edition"></div>
+                <div class="mb-3">
+                    <label class="form-label">Access</label>
+                    <select name="access_level" class="form-select">
+                        @foreach (['inherit' => 'Follow the destination', 'public' => 'Public (anyone)', 'login' => 'Logged-in users only', 'restricted' => 'Restricted (enrolled only)'] as $k => $l)
+                            <option value="{{ $k }}" @selected(old('access_level', $qr->access_level ?? 'inherit') === $k)>{{ $l }}</option>
+                        @endforeach
+                    </select>
+                    <div class="form-hint">QR access never replaces paid-course access.</div>
+                </div>
                 <label class="form-check"><input type="hidden" name="is_active" value="0"><input type="checkbox" class="form-check-input" name="is_active" value="1" @checked(old('is_active', $qr->is_active))><span class="form-check-label">Active</span></label>
             </div>
             <div class="card-footer d-flex gap-2">
