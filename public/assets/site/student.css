@@ -2,7 +2,7 @@
 .stu-body {
   --side-w: 260px; --top-h: 64px;
   --s-red: #b51d21; --s-red-soft: #fdeeee; --s-navy: #13235f; --s-ink: #111827; --s-muted: #6b7280; --s-line: #e7e9ee; --s-bg: #f5f6f8;
-  --font: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Plus Jakarta Sans", "Bornomala", system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--s-bg); font-size: 15px;
 }
 .stu-body h1, .stu-body h2, .stu-body h3 { letter-spacing: 0; }
