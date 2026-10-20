@@ -33,23 +33,33 @@ class Taxonomy
 
     public const CAREER_TYPES = [
         'pathway' => 'Study pathway', 'scholarship' => 'Scholarship', 'opportunity' => 'Opportunity',
-        'cv' => 'CV and interview', 'guide' => 'Guide',
+        'cv' => 'CV and interview', 'guide' => 'Guide', 'research' => 'Research',
     ];
 
     public const DEPARTMENTS = [
         'general' => 'General inquiry', 'coaching' => 'Admission and courses', 'publications' => 'Books and orders',
         'support' => 'Student support', 'career' => 'Career counselling', 'training' => 'Professional training',
-        'research' => 'Research and consultancy',
+        'research' => 'Research and consultancy', 'accounts' => 'Payments and invoices',
     ];
 
     /** Department => settings key holding its routing address. */
     public const DEPARTMENT_EMAIL = [
         'general' => 'email_info', 'coaching' => 'email_coaching', 'publications' => 'email_publications',
-        'support' => 'email_support', 'career' => 'email_coaching', 'training' => 'email_coaching',
-        'research' => 'email_info',
+        'support' => 'email_support', 'career' => 'email_career', 'training' => 'email_training',
+        'research' => 'email_research', 'accounts' => 'email_accounts',
     ];
 
-    public const INQUIRY_STATUSES = ['new' => 'New', 'in_progress' => 'In progress', 'resolved' => 'Resolved', 'spam' => 'Spam'];
+    public const INQUIRY_STATUSES = ['new' => 'New', 'contacted' => 'Contacted', 'in_progress' => 'In progress', 'closed' => 'Closed', 'spam' => 'Spam'];
+
+    public const TRAINING_CATEGORIES = ['clinical' => 'Clinical and Patient Care Skills', 'research' => 'Research and Data Skills', 'teaching' => 'Teaching and Leadership', 'digital' => 'Digital and Workplace Skills'];
+
+    public const TRAINING_MODES = ['online' => 'Online', 'offline' => 'Offline (campus)', 'hybrid' => 'Hybrid'];
+
+    public const PURPOSES = ['admission' => 'Admission', 'jobs' => 'Jobs', 'academic' => 'Academic', 'licensing' => 'Licensing', 'career' => 'Career', 'research' => 'Research'];
+
+    public const SERVICE_GROUPS = ['career' => 'Career Guidance', 'higher_education' => 'Higher Education', 'research' => 'Research and Consultancy'];
+
+    public const NEWS_TYPES = ['news' => 'News', 'video' => 'Videos and vlogs', 'event' => 'Events', 'social' => 'Social activities'];
 
     public const LESSON_TYPES = [
         'video' => 'Recorded video', 'live' => 'Live class', 'pdf' => 'PDF / lecture sheet', 'note' => 'Text note',

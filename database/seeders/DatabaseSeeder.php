@@ -90,6 +90,8 @@ class DatabaseSeeder extends Seeder
         $this->call(BooksCatalogSeeder::class);
         // Question Bank & Practice: categories, institutions, posts, papers, model tests.
         $this->call(QuestionBankSeeder::class);
+        // Career & Research, Training and More pages.
+        $this->call(CareerTrainingSeeder::class);
     }
 
     /**

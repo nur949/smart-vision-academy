@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class TrainingRegistration extends Model
 {
-    public const STATUSES = ['pending' => 'Pending', 'approved' => 'Approved', 'attended' => 'Attended', 'rejected' => 'Rejected', 'cancelled' => 'Cancelled'];
+    public const STATUSES = ['pending' => 'Pending verification', 'correction' => 'Correction needed', 'approved' => 'Approved', 'attended' => 'Attended', 'rejected' => 'Rejected', 'cancelled' => 'Cancelled', 'interested' => 'Interest noted'];
 
     protected $guarded = ['id'];
 
-    protected $casts = ['amount' => 'decimal:2'];
+    protected $casts = ['amount' => 'decimal:2', 'certificate_issued_at' => 'datetime'];
 
     public function training()
     {
