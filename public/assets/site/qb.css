@@ -103,3 +103,19 @@
   .qb-opts { grid-template-columns: 1fr; padding-left: 0; }
   .qb-q-foot, .qb-answer { padding-left: 0; margin-left: 0; }
 }
+
+/* Fast practice */
+.qb-fast-sub { background: #fff; border: 1px solid var(--t-line); border-radius: 12px; padding: 4px 14px; }
+.qb-fast-sub summary { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; cursor: pointer; font-weight: 600; color: var(--navy); list-style: none; }
+.qb-fast-sub summary::-webkit-details-marker { display: none; }
+.qb-fast-sub summary span { font-size: .8rem; color: var(--teal); }
+.qb-fast-topic { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px dashed var(--t-line); color: var(--t-text); font-size: .9rem; }
+.qb-fast-topic b { color: var(--teal); }
+.qb-fast-opts { grid-template-columns: 1fr; }
+.qb-fast-opt { width: 100%; text-align: left; background: #fff; border: 1px solid var(--t-line); border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.qb-fast-opt:hover:not(:disabled) { border-color: var(--teal); }
+.qb-fast-opt.right { background: #e7f7ee; border-color: #9fdfbb; color: #15803d; font-weight: 600; }
+.qb-fast-opt.wrong { background: #fdecec; border-color: #f3b4b4; color: #c0392b; }
+.qb-fast-fb { margin: 10px 0 0 38px; padding: 10px 12px; background: var(--teal-soft); border: 1px solid #cdeae5; border-radius: 10px; font-size: .9rem; }
+.qb-fast-fb .ok { color: #15803d; } .qb-fast-fb .no { color: #c0392b; }
+.qb-fast-end { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }

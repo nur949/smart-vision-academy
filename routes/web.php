@@ -246,12 +246,18 @@ Route::prefix('question-bank')->name('qb.')->group(function () {
     Route::get('posts', [Site\QbController::class, 'posts'])->name('posts');
     Route::get('subjects', [Site\QbController::class, 'subjects'])->name('subjects');
     Route::get('subjects/{id}', [Site\QbController::class, 'subject'])->whereNumber('id')->name('subject');
+    Route::get('practice/fast', [Site\QbController::class, 'fast'])->name('fast');
+    Route::get('practice/fast/run', [Site\QbController::class, 'fastRun'])->name('fast.run');
+    Route::post('practice/answer/{question}', [Site\QbController::class, 'fastAnswer'])->name('fast.answer')->middleware('throttle:240,1');
     Route::get('paper/{slug}', [Site\QbController::class, 'paper'])->name('paper');
     Route::get('paper/{slug}/source', [Site\QbController::class, 'source'])->name('paper.source');
     Route::post('paper/{slug}/start', [Site\QbController::class, 'startPaper'])->name('paper.start')->middleware('throttle:12,1');
     Route::middleware('auth')->group(function () {
         Route::post('bookmark/{question}', [Site\QbController::class, 'bookmark'])->name('bookmark')->middleware('throttle:120,1');
         Route::post('read/{question}', [Site\QbController::class, 'read'])->name('read')->middleware('throttle:240,1');
+        Route::get('my/progress', [Site\QbController::class, 'myProgress'])->name('progress');
+        Route::get('my/bookmarks', [Site\QbController::class, 'myBookmarks'])->name('bookmarks');
+        Route::get('my/mistakes', [Site\QbController::class, 'myMistakes'])->name('mistakes');
     });
     Route::post('report/{question}', [Site\QbController::class, 'report'])->name('report')->middleware('throttle:20,1');
 });

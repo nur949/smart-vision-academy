@@ -198,6 +198,138 @@ class QbController extends Controller
         return view('site.qb.subject', compact('subject', 'questions', 'bookmarks', 'reads', 'topics'));
     }
 
+    /** Fast Practice picker: subjects and topics, no timer. */
+    public function fast(Request $request)
+    {
+        $rows = DB::table('questions')->where('is_active', true)->where('type', 'mcq')->whereNotNull('subject_id')
+            ->select('subject_id', 'topic', DB::raw('COUNT(*) as n'))->groupBy('subject_id', 'topic')->get();
+        $subjects = Subject::whereIn('id', $rows->pluck('subject_id')->unique())->orderBy('name')->get()->keyBy('id');
+        $tree = [];
+        foreach ($rows as $r) {
+            if (! $subjects->get($r->subject_id)) {
+                continue;
+            }
+            $tree[$r->subject_id]['subject'] = $subjects->get($r->subject_id);
+            $tree[$r->subject_id]['total'] = ($tree[$r->subject_id]['total'] ?? 0) + $r->n;
+            $tree[$r->subject_id]['topics'][$r->topic ?: __('General')] = $r->n;
+        }
+        usort($tree, fn ($a, $b) => strcmp($a['subject']->label(), $b['subject']->label()));
+
+        return view('site.qb.fast', compact('tree'));
+    }
+
+    /** Fast Practice run: questions for a subject/topic, immediate feedback, resume from unanswered. */
+    public function fastRun(Request $request)
+    {
+        $subjectId = (int) $request->get('subject');
+        $topic = $request->get('topic');
+        $subject = Subject::findOrFail($subjectId);
+        $user = $request->user();
+
+        $base = Question::where('is_active', true)->where('type', 'mcq')->where('subject_id', $subjectId)
+            ->when($topic !== null && $topic !== '', fn ($q) => $q->where('topic', $topic));
+        $answered = $user ? DB::table('qb_practice_answers')->where('user_id', $user->id)
+            ->whereIn('question_id', (clone $base)->pluck('id'))->pluck('question_id')->all() : [];
+        // Resume: unanswered first, then the rest.
+        $questions = (clone $base)->orderByRaw('FIELD(id, '.(($answered ?: [0]) ? implode(',', $answered ?: [0]) : '0').') asc')->orderBy('id')->limit(40)->get();
+        $total = (clone $base)->count();
+        $done = count($answered);
+
+        return view('site.qb.fast-run', compact('subject', 'topic', 'questions', 'total', 'done'));
+    }
+
+    /** Record one Fast Practice answer; returns correctness, explanation and the correct option. */
+    public function fastAnswer(Request $request, Question $question)
+    {
+        $data = $request->validate(['selected' => 'required|integer|min:0|max:5']);
+        $correct = (int) $data['selected'] === (int) $question->correct_option;
+        $user = $request->user();
+        if ($user) {
+            $row = \App\Models\QbPracticeAnswer::firstOrNew(['user_id' => $user->id, 'question_id' => $question->id]);
+            $row->selected_option = (int) $data['selected'];
+            $row->is_correct = $correct;
+            $row->attempts = ($row->attempts ?? 0) + 1;
+            $row->correct_count = ($row->correct_count ?? 0) + ($correct ? 1 : 0);
+            $row->save();
+            DB::table('qb_reads')->updateOrInsert(['user_id' => $user->id, 'question_id' => $question->id], ['created_at' => now()]);
+            \App\Models\QbStudyLog::track($user->id, 20, 1, $correct ? 1 : 0);
+        }
+
+        return response()->json([
+            'correct' => $correct,
+            'answer' => (int) $question->correct_option,
+            'explanation' => $question->explanation,
+        ]);
+    }
+
+    /** Personal QB progress: reading completion and answer accuracy kept as separate measures. */
+    public function myProgress(Request $request)
+    {
+        $user = $request->user();
+        $totalQ = Question::where('is_active', true)->where('type', 'mcq')->count();
+        $read = DB::table('qb_reads')->where('user_id', $user->id)->count();
+        $pa = DB::table('qb_practice_answers')->where('user_id', $user->id);
+        $answered = (clone $pa)->count();
+        $correct = (clone $pa)->where('is_correct', true)->count();
+        $bookmarks = DB::table('qb_bookmarks')->where('user_id', $user->id)->count();
+        $mistakes = (clone $pa)->where('is_correct', false)->count();
+
+        // Per-subject reading vs accuracy.
+        $subjects = DB::table('questions')->where('is_active', true)->where('type', 'mcq')->whereNotNull('subject_id')
+            ->select('subject_id', DB::raw('COUNT(*) as total'))->groupBy('subject_id')->get()->keyBy('subject_id');
+        $readBy = DB::table('qb_reads')->join('questions', 'questions.id', '=', 'qb_reads.question_id')
+            ->where('qb_reads.user_id', $user->id)->select('questions.subject_id', DB::raw('COUNT(*) as n'))->groupBy('questions.subject_id')->pluck('n', 'subject_id');
+        $accBy = DB::table('qb_practice_answers')->join('questions', 'questions.id', '=', 'qb_practice_answers.question_id')
+            ->where('qb_practice_answers.user_id', $user->id)
+            ->select('questions.subject_id', DB::raw('COUNT(*) as a'), DB::raw('SUM(qb_practice_answers.is_correct) as c'))->groupBy('questions.subject_id')->get()->keyBy('subject_id');
+        $subjNames = Subject::whereIn('id', $subjects->keys())->pluck('name', 'id');
+        $rows = $subjects->map(function ($s, $id) use ($subjNames, $readBy, $accBy) {
+            $acc = $accBy->get($id);
+
+            return [
+                'name' => $subjNames[$id] ?? '', 'total' => $s->total,
+                'read_pct' => $s->total ? round(($readBy[$id] ?? 0) / $s->total * 100) : 0,
+                'answered' => $acc->a ?? 0, 'accuracy' => ($acc && $acc->a) ? round($acc->c / $acc->a * 100) : null,
+            ];
+        })->filter(fn ($r) => $r['name'])->sortByDesc('read_pct')->values();
+
+        $recent = DB::table('qb_practice_answers')->join('questions', 'questions.id', '=', 'qb_practice_answers.question_id')
+            ->where('qb_practice_answers.user_id', $user->id)->whereNotNull('questions.subject_id')
+            ->select('questions.subject_id', DB::raw('MAX(qb_practice_answers.updated_at) as last'))
+            ->groupBy('questions.subject_id')->orderByDesc('last')->limit(4)->get()
+            ->map(fn ($r) => ['subject' => $subjNames[$r->subject_id] ?? '', 'id' => $r->subject_id])->filter(fn ($r) => $r['subject']);
+
+        $stats = [
+            'reading' => $totalQ ? round($read / $totalQ * 100) : 0, 'read' => $read, 'total' => $totalQ,
+            'accuracy' => $answered ? round($correct / $answered * 100) : null, 'answered' => $answered,
+            'bookmarks' => $bookmarks, 'mistakes' => $mistakes,
+        ];
+
+        return view('site.qb.progress', compact('stats', 'rows', 'recent'));
+    }
+
+    public function myBookmarks(Request $request)
+    {
+        $user = $request->user();
+        $ids = DB::table('qb_bookmarks')->where('user_id', $user->id)->orderByDesc('created_at')->pluck('question_id');
+        $questions = Question::whereIn('id', $ids)->where('is_active', true)->with(['papers' => fn ($q) => $q->where('papers.is_active', true)])->get()->sortBy(fn ($q) => $ids->search($q->id))->values();
+        $bookmarks = $ids->all();
+        $reads = DB::table('qb_reads')->where('user_id', $user->id)->whereIn('question_id', $ids)->pluck('question_id')->all();
+
+        return view('site.qb.bookmarks', compact('questions', 'bookmarks', 'reads'));
+    }
+
+    public function myMistakes(Request $request)
+    {
+        $user = $request->user();
+        $ids = DB::table('qb_practice_answers')->where('user_id', $user->id)->where('is_correct', false)->orderByDesc('updated_at')->pluck('question_id');
+        $questions = Question::whereIn('id', $ids)->where('is_active', true)->with(['papers' => fn ($q) => $q->where('papers.is_active', true)])->get()->sortBy(fn ($q) => $ids->search($q->id))->values();
+        $bookmarks = DB::table('qb_bookmarks')->where('user_id', $user->id)->whereIn('question_id', $ids)->pluck('question_id')->all();
+        $reads = DB::table('qb_reads')->where('user_id', $user->id)->whereIn('question_id', $ids)->pluck('question_id')->all();
+
+        return view('site.qb.mistakes', compact('questions', 'bookmarks', 'reads'));
+    }
+
     public function source(Request $request, string $slug)
     {
         $paper = Paper::listed()->where('slug', $slug)->firstOrFail();

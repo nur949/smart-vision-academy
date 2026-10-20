@@ -23,9 +23,18 @@
             <a href="{{ route('qb.institutions') }}" class="qb-tile t-b">{!! icon('building') !!}<strong>{{ __('By institution') }}</strong><small>{{ __('BPSC, DGNM, councils, colleges') }}</small></a>
             <a href="{{ route('qb.posts') }}" class="qb-tile t-c">{!! icon('briefcase') !!}<strong>{{ __('By post') }}</strong><small>{{ __('Nurse, Midwife and more') }}</small></a>
             <a href="{{ route('qb.subjects') }}" class="qb-tile t-d">{!! icon('book-open') !!}<strong>{{ __('By subject') }}</strong><small>{{ __('Topic-wise questions') }}</small></a>
-            <a href="{{ route('practice.index') }}" class="qb-tile t-e">{!! icon('timer') !!}<strong>{{ __('Practice and mock test') }}</strong><small>{{ __('Fast practice or custom test') }}</small></a>
+            <a href="{{ route('qb.fast') }}" class="qb-tile t-e">{!! icon('timer') !!}<strong>{{ __('Fast practice') }}</strong><small>{{ __('Answer with instant feedback, no timer') }}</small></a>
+            <a href="{{ route('practice.index') }}" class="qb-tile t-c">{!! icon('clipboard-check') !!}<strong>{{ __('Custom mock test') }}</strong><small>{{ __('Pick topics, time and negative marking') }}</small></a>
             <a href="{{ route('exams.index') }}" class="qb-tile t-f">{!! icon('trophy') !!}<strong>{{ __('Model tests') }}</strong><small>{{ __('Prepared and scheduled exams') }}</small></a>
         </div>
+
+        @auth
+            <div class="qb-hub-tiles">
+                <a href="{{ route('qb.progress') }}" class="qb-tile t-b">{!! icon('bar-chart') !!}<strong>{{ __('My progress') }}</strong><small>{{ __('Reading and accuracy') }}</small></a>
+                <a href="{{ route('qb.bookmarks') }}" class="qb-tile t-d">{!! icon('star') !!}<strong>{{ __('Bookmarks') }}</strong><small>{{ __('Saved questions') }}</small></a>
+                <a href="{{ route('qb.mistakes') }}" class="qb-tile t-a">{!! icon('refresh') !!}<strong>{{ __('Wrong questions') }}</strong><small>{{ __('Revise what you missed') }}</small></a>
+            </div>
+        @endauth
 
         @foreach ($groups as $group => $cats)
             <div class="qb-group">

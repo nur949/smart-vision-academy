@@ -87,4 +87,24 @@
       form.hidden = true; document.querySelector('.qb-modal-ok').hidden = false;
     }).catch(function () {});
   });
+
+  // Fast practice: tap option -> instant feedback.
+  document.querySelectorAll("[data-fast]").forEach(function (card) {
+    var done = false;
+    card.querySelectorAll(".qb-fast-opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (done) return; done = true;
+        post(card.dataset.fast, { selected: parseInt(btn.dataset.opt, 10) }).then(function (r) { return r.json(); }).then(function (d) {
+          card.querySelectorAll(".qb-fast-opt").forEach(function (b) {
+            if (parseInt(b.dataset.opt, 10) === d.answer) b.classList.add("right");
+            else if (b === btn) b.classList.add("wrong");
+            b.disabled = true;
+          });
+          var fb = card.querySelector(".qb-fast-fb");
+          fb.innerHTML = (d.correct ? "<b class='ok'>Correct.</b> " : "<b class='no'>Not correct.</b> ") + (d.explanation || "");
+          fb.hidden = false;
+        }).catch(function () { done = false; });
+      });
+    });
+  });
 })();
