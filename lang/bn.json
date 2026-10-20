@@ -724,5 +724,6 @@
     "Amount must be at least Tk 10 for online payment.": "অনলাইন পেমেন্টে কমপক্ষে ১০ টাকা হতে হবে।",
     "You cancelled the payment. You can try again any time.": "তুমি পেমেন্ট বাতিল করেছ। যেকোনো সময় আবার চেষ্টা করতে পারো।",
     ":n live classes": ":nটি লাইভ ক্লাস",
-    ":n exams and quizzes": ":nটি পরীক্ষা ও কুইজ"
+    ":n exams and quizzes": ":nটি পরীক্ষা ও কুইজ",
+    "See all": "সব দেখো"
 }

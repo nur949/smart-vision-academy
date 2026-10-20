@@ -163,8 +163,10 @@
 @if ($related->isNotEmpty())
     <section class="tsec tsec-grey">
         <div class="container">
-            <div class="thead"><h2>{{ __('You may also need') }}</h2><a href="{{ route('books.index') }}" class="ld-link">{{ __('All books') }} {!! icon('arrow-right') !!}</a></div>
-            <div class="ts-grid">@foreach ($related as $b)@include('site.partials.book-card', ['book' => $b])@endforeach</div>
+            <div class="bk-panel">
+                <div class="thead"><h2>{{ __('You may also need') }}</h2><a href="{{ route('books.index') }}" class="bk-all">{{ __('See all') }}</a></div>
+                <div class="ts-grid">@foreach ($related as $b)@include('site.partials.book-card', ['book' => $b])@endforeach</div>
+            </div>
         </div>
     </section>
 @endif

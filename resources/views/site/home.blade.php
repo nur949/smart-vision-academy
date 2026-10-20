@@ -223,8 +223,10 @@
 @if (section_on('home_books_show') && $books->isNotEmpty())
     <section class="tsec tsec-grey">
         <div class="container">
-            <div class="hm-head"><h2>{{ __('Books from our shop') }}</h2><a href="{{ route('books.index') }}">{{ __('Visit the shop') }}</a></div>
-            @include('site.partials.carousel', ['items' => $books, 'type' => 'book'])
+            <div class="bk-panel">
+                <div class="hm-head"><h2>{{ __('Books from our shop') }}</h2><a href="{{ route('books.index') }}" class="bk-all">{{ __('See all') }}</a></div>
+                @include('site.partials.carousel', ['items' => $books, 'type' => 'book'])
+            </div>
         </div>
     </section>
 @endif
