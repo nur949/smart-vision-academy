@@ -10,7 +10,7 @@ class Exam extends Model
     public const TYPES = ['mcq' => 'MCQ', 'written' => 'Written', 'mixed' => 'MCQ + written'];
 
     /** What kind of assessment this is (separate from the MCQ/written format). */
-    public const CATEGORIES = ['lecture_quiz' => 'Lecture quiz', 'subject_test' => 'Subject / chapter test', 'model_test' => 'Full model test'];
+    public const CATEGORIES = ['lecture_quiz' => 'Lecture quiz', 'subject_test' => 'Subject / chapter test', 'model_test' => 'Full model test', 'paper' => 'Past paper exam'];
 
     public const ACCESS = ['public' => 'Public / free test', 'login' => 'Any logged-in student', 'course' => 'Course / batch students only'];
 
@@ -139,7 +139,7 @@ class Exam extends Model
 
     public function scopeListed(Builder $q): Builder
     {
-        return $q->where('is_active', true)->where('is_practice', false)->where(fn ($w) => $w->whereNull('ends_at')->orWhere('ends_at', '>', now()->subDays(30)));
+        return $q->where('is_active', true)->where('is_practice', false)->where('category', '!=', 'paper')->where(fn ($w) => $w->whereNull('ends_at')->orWhere('ends_at', '>', now()->subDays(30)));
     }
 
     /**

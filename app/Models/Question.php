@@ -18,9 +18,12 @@ class Question extends Model
     /** Practice tracks (exam the student is preparing for). */
     public const TRACKS = ['admission' => 'Nursing admission', 'nursing_exam' => 'Nursing exams and licensing', 'midwifery' => 'Midwifery', 'govt_job' => 'Government jobs'];
 
+    /** Where the question came from; licensing practice items must not pose as verified past papers. */
+    public const ORIGINS = ['previous' => 'Previous question', 'reconstructed' => 'Reconstructed question', 'model' => 'Model question'];
+
     protected $guarded = ['id'];
 
-    protected $casts = ['options' => 'array', 'is_active' => 'boolean', 'marks' => 'decimal:2'];
+    protected $casts = ['options' => 'array', 'is_active' => 'boolean', 'marks' => 'decimal:2', 'fact_date' => 'date', 'explanation_reviewed' => 'boolean'];
 
     public function subject()
     {
@@ -30,6 +33,22 @@ class Question extends Model
     public function exams()
     {
         return $this->belongsToMany(Exam::class)->withPivot('marks', 'sort_order');
+    }
+
+    /** Every paper this question appeared in (one record, many sources). */
+    public function papers()
+    {
+        return $this->belongsToMany(Paper::class)->withPivot('number', 'section', 'marks');
+    }
+
+    public function reports()
+    {
+        return $this->hasMany(QuestionReport::class);
+    }
+
+    public function originLabel(): string
+    {
+        return self::ORIGINS[$this->origin] ?? 'Model question';
     }
 
     public function creator()
