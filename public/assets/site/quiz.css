@@ -98,7 +98,7 @@ body.lang-bn { --font: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-ser
 .qz-side-head { margin-bottom: 12px; }
 .qz-side-head strong { display: block; color: var(--ink); }
 .qz-side-head small { color: var(--muted); font-size: .8rem; }
-.qz-pal { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 340px; overflow-y: auto; }
+.qz-pal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-height: 340px; overflow-y: auto; }
 .qz-pal a { display: grid; place-items: center; height: 36px; border-radius: 8px; border: 1px solid var(--line); color: var(--text); font-weight: 700; font-size: .85rem; text-decoration: none; }
 .qz-pal a.answered { background: var(--purple); border-color: var(--purple); color: #fff; }
 .qz-pal a.current { outline: 2px solid var(--red); outline-offset: 1px; }
@@ -112,7 +112,7 @@ body.lang-bn { --font: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-ser
 .qz-modal-box h2 { margin: 0 0 6px; font-size: 1.25rem; color: var(--ink); }
 .qz-modal-box p { margin: 0 0 16px; color: var(--muted); }
 .qz-modal-box.warn { border-top: 5px solid var(--red); }
-.qz-modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.qz-modal-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
 .qz-modal-stats div { background: var(--grey); border-radius: 10px; padding: 10px; text-align: center; }
 .qz-modal-stats b { display: block; font-size: 1.2rem; color: var(--ink); }
 .qz-modal-stats small { font-size: .74rem; color: var(--muted); }
@@ -121,7 +121,7 @@ body.lang-bn { --font: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-ser
 @media (max-width: 960px) {
   .qz-shell { grid-template-columns: 1fr; }
   .qz-side { position: static; order: -1; }
-  .qz-pal { grid-template-columns: repeat(10, 1fr); max-height: 84px; }
+  .qz-pal { grid-template-columns: repeat(10, minmax(0, 1fr)); max-height: 84px; }
   .qz-side .qz-legend { display: none; }
   .qz-side { padding: 12px; }
   .qz-side .qz-btn { display: none; }
@@ -131,6 +131,6 @@ body.lang-bn { --font: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-ser
   .qz-count small { display: none; }
   .qz-timer { min-width: 0; font-size: 1rem; padding: .4rem .6rem; }
   .qz-q { padding: 14px; }
-  .qz-pal { grid-template-columns: repeat(8, 1fr); }
+  .qz-pal { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .qz-modal-act .qz-btn { flex: 1; }
 }

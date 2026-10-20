@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="{{ asset('assets/site/theme.css') }}?v={{ filemtime(public_path('assets/site/theme.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/qb.css') }}?v={{ filemtime(public_path('assets/site/qb.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/more.css') }}?v={{ filemtime(public_path('assets/site/more.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/unify.css') }}?v={{ filemtime(public_path('assets/site/unify.css')) }}">
     @stack('head')
     @if ($ga = setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>

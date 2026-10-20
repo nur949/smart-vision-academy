@@ -67,7 +67,7 @@
 .ll-note { font-size: .84rem; color: var(--t-muted); }
 
 /* Stats */
-.lc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.lc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .lc-stats > div { background: #fff; border: 1px solid var(--t-line); border-radius: 8px; padding: 14px 16px; }
 .lc-stats small { display: block; font-size: .78rem; color: var(--t-muted); }
 .lc-stats strong { display: block; font-size: 1.35rem; color: var(--t-ink); margin-top: 2px; }

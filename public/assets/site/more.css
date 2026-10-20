@@ -55,7 +55,7 @@
 .tf-branch { font-size: .88rem; }
 /* Training */
 .tr-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; margin-bottom: 18px; }
-.tr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; }
+.tr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; }
 .tr-card { display: flex; flex-direction: column; border: 1px solid var(--t-line); border-radius: 14px; overflow: hidden; background: #fff; }
 .tr-card .ph { aspect-ratio: 16/9; background: var(--tint-b); }
 .tr-card .ph img { width: 100%; height: 100%; object-fit: cover; }

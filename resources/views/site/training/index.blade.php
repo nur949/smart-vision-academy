@@ -13,13 +13,13 @@
 </form>
 <div class="ml-head"><h2>Upcoming trainings</h2></div>
 @if ($upcoming->isNotEmpty())
-<div class="tr-grid">@foreach ($upcoming as $t)@include('site.training.card', ['t' => $t])@endforeach</div>
+<div class="tr-list">@foreach ($upcoming as $t)@include('site.training.card', ['t' => $t])@endforeach</div>
 @else
 <div class="empty">{!! icon('award') !!}<h3>No trainings match</h3><p><a href="{{ route('trainings.index') }}">See all trainings</a></p></div>
 @endif
 @if ($past->isNotEmpty())
 <div class="ml-head mt-4"><h2>Previous trainings</h2></div>
-<div class="tr-grid">@foreach ($past as $t)@include('site.training.card', ['t' => $t])@endforeach</div>
+<div class="tr-list">@foreach ($past as $t)@include('site.training.card', ['t' => $t])@endforeach</div>
 @endif
 <div class="split mt-4" style="align-items:start" id="institutional">
     <div class="sv-block sv-tint-b"><h2>Training for your institution</h2><p>Hospitals, colleges and NGOs can request a training for their staff on any topic in our catalogue.</p><ul class="include-list"><li>{!! icon('check-circle') !!} Clinical and patient care skills</li><li>{!! icon('check-circle') !!} Research and data skills</li><li>{!! icon('check-circle') !!} Teaching, leadership and digital skills</li></ul></div>
