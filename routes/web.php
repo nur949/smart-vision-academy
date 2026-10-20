@@ -239,7 +239,23 @@ Route::get('track-order', [Site\ShopController::class, 'track'])->name('orders.t
 Route::get('order/{order}/invoice', [Site\ShopController::class, 'invoice'])->name('orders.invoice')->middleware('throttle:30,1');
 
 Route::get('practice', [Site\PracticeController::class, 'index'])->name('practice.index');
-Route::get('question-bank', [Site\PracticeController::class, 'bank'])->name('practice.bank');
+Route::prefix('question-bank')->name('qb.')->group(function () {
+    Route::get('/', [Site\QbController::class, 'hub'])->name('hub');
+    Route::get('papers', [Site\QbController::class, 'papers'])->name('papers');
+    Route::get('institutions', [Site\QbController::class, 'institutions'])->name('institutions');
+    Route::get('posts', [Site\QbController::class, 'posts'])->name('posts');
+    Route::get('subjects', [Site\QbController::class, 'subjects'])->name('subjects');
+    Route::get('subjects/{id}', [Site\QbController::class, 'subject'])->whereNumber('id')->name('subject');
+    Route::get('paper/{slug}', [Site\QbController::class, 'paper'])->name('paper');
+    Route::get('paper/{slug}/source', [Site\QbController::class, 'source'])->name('paper.source');
+    Route::post('paper/{slug}/start', [Site\QbController::class, 'startPaper'])->name('paper.start')->middleware('throttle:12,1');
+    Route::middleware('auth')->group(function () {
+        Route::post('bookmark/{question}', [Site\QbController::class, 'bookmark'])->name('bookmark')->middleware('throttle:120,1');
+        Route::post('read/{question}', [Site\QbController::class, 'read'])->name('read')->middleware('throttle:240,1');
+    });
+    Route::post('report/{question}', [Site\QbController::class, 'report'])->name('report')->middleware('throttle:20,1');
+});
+Route::get('question-bank-subjects', [Site\PracticeController::class, 'bank'])->name('practice.bank');
 Route::post('practice', [Site\PracticeController::class, 'start'])->name('practice.start')->middleware(['auth', 'throttle:10,1']);
 Route::get('tests', [Site\ExamController::class, 'index'])->name('exams.index');
 Route::get('tests/{slug}', [Site\ExamController::class, 'show'])->name('exams.show');

@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="{{ asset('assets/site/home.css') }}?v={{ filemtime(public_path('assets/site/home.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/navbar.css') }}?v={{ filemtime(public_path('assets/site/navbar.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/theme.css') }}?v={{ filemtime(public_path('assets/site/theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/qb.css') }}?v={{ filemtime(public_path('assets/site/qb.css')) }}">
     @stack('head')
     @if ($ga = setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>
@@ -118,12 +119,10 @@
                 </div>
             </div>
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
-            @auth
-                <a href="{{ route('practice.index') }}" class="nav-link {{ request()->routeIs('practice.*') ? 'active' : '' }}">{{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
-            @else
-                <a href="{{ route('notices.index') }}" class="nav-link {{ request()->routeIs('notices.*') ? 'active' : '' }}">{{ __('Notice') }}@if ($noticeDot)<i class="tn-dot" aria-label="{{ __('New notice') }}"></i>@endif</a>
+            <a href="{{ route('qb.hub') }}" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*') ? 'active' : '' }}">{{ __('Question Bank & Practice') }}</a>
+            @guest
                 <a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}">{{ __('Contact') }}</a>
-            @endauth
+            @endguest
             <div class="nav-item has-drop">
                 <button type="button" class="nav-link">{{ __('More') }} {!! icon('chevron-down', 'icon caret') !!}</button>
                 <div class="drop">
@@ -134,7 +133,7 @@
                         <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }}</a>
                     @endauth
                     <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
-                    <a href="{{ route('practice.bank') }}">{!! icon('book-open') !!} {{ __('Question Bank') }}</a>
+                    <a href="{{ route('qb.hub') }}">{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }}</a>
                     <a href="{{ route('courses.fees') }}">{!! icon('tag') !!} {{ __('Course fees') }}</a>
                     <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free resources') }}</a>
                     <a href="{{ route('orders.track') }}">{!! icon('truck') !!} {{ __('Track an order') }}</a>
@@ -234,7 +233,7 @@
             <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
             <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notice') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
             <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
-                    <a href="{{ route('practice.bank') }}">{!! icon('book-open') !!} {{ __('Question Bank') }}</a>
+                    <a href="{{ route('qb.hub') }}">{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }}</a>
             <a href="{{ route('courses.fees') }}">{!! icon('tag') !!} {{ __('Course fees') }}</a>
             <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free resources') }}</a>
             <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Career and higher education') }}</a>
