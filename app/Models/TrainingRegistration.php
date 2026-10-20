@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Mailer;
 use Illuminate\Database\Eloquent\Model;
 
 class TrainingRegistration extends Model
@@ -21,12 +22,13 @@ class TrainingRegistration extends Model
     {
         return $this->belongsTo(User::class);
     }
+
     /** Marking a participant attended issues a certificate number and emails it. */
     public function afterAdminSave($request): void
     {
         if ($this->status === 'attended' && ! $this->certificate_no) {
             $this->forceFill(['certificate_no' => 'SVA-CT-'.now()->format('y').'-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT), 'certificate_issued_at' => now()])->saveQuietly();
-            \App\Support\Mailer::event($this->email, 'Certificate available | '.$this->training?->title, 'Your certificate is ready', [
+            Mailer::event($this->email, 'Certificate available | '.$this->training?->title, 'Your certificate is ready', [
                 'Training' => $this->training?->title, 'Certificate no.' => $this->certificate_no, 'Verify' => route('certificates.verify', $this->certificate_no),
             ], 'training', 'Download certificate', route('student.trainings'));
         }

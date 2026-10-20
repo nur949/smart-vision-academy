@@ -211,6 +211,7 @@ class ResourceController extends Controller
                 case 'keyvalue':
                 case 'info':
                 case 'multiselect':
+                case 'virtual':
                     continue 2;
                 case 'slug':
                     $rules[$name] = 'nullable|max:200|regex:/^[a-z0-9\-]*$/';
@@ -257,6 +258,7 @@ class ResourceController extends Controller
             }
             switch ($field['type']) {
                 case 'info':
+                case 'virtual':
                     break;
                 case 'multiselect':
                     $syncs[$field['relation'] ?? $name] = array_filter(array_map('intval', (array) $request->input($name, [])));

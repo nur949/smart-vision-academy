@@ -23,6 +23,10 @@
         <label class="form-label" for="{{ $id }}">{{ $field['label'] }}@if (str_contains($field['rules'] ?? '', 'required'))<span class="text-danger"> *</span>@endif</label>
 
         @switch($type)
+            @case('virtual')
+                <textarea class="form-control" id="{{ $id }}" name="{{ $name }}" rows="2" placeholder="Optional note saved to the history"></textarea>
+                @break
+
             @case('textarea')
                 <textarea class="form-control" id="{{ $id }}" name="{{ $name }}" rows="{{ $field['rows'] ?? 3 }}">{{ $value }}</textarea>
                 @break

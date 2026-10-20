@@ -242,8 +242,11 @@ class WorkflowTest extends TestCase
         $this->assertDatabaseHas('inquiries', ['department' => 'publications', 'phone' => '01744444444']);
 
         $t = \App\Models\Training::where('fee', '>', 0)->first();
-        $this->post(route('trainings.register', $t->slug), ['name' => 'Asha', 'phone' => '01744444444', 'payment_method' => 'nagad', 'sender_number' => '01744444444', 'transaction_id' => 'NG123'])->assertSessionHas('success');
-        $this->assertDatabaseHas('training_registrations', ['training_id' => $t->id, 'status' => 'pending']);
+        // Registration needs a learner account (Oct 2026 feedback); guests are sent to sign in.
+        $this->post(route('trainings.register', $t->slug), ['name' => 'Asha'])->assertRedirect(route('login'));
+        $student = User::where('role', 'student')->first();
+        $this->actingAs($student)->post(route('trainings.register', $t->slug), ['name' => 'Asha', 'phone' => '01744444444', 'payment_method' => 'nagad', 'sender_number' => '01744444444', 'transaction_id' => 'NG123', 'confirm' => 1])->assertSessionHas('success');
+        $this->assertDatabaseHas('training_registrations', ['training_id' => $t->id, 'status' => 'pending', 'user_id' => $student->id]);
     }
 
     public function test_bulk_import_books_and_qr(): void

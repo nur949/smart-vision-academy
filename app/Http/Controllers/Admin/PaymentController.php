@@ -8,7 +8,7 @@ use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\TrainingRegistration;
 use App\Notifications\StudentNotice;
-use App\Support\Notifier;
+use App\Support\Mailer;
 use App\Support\Uploader;
 use Illuminate\Http\Request;
 
@@ -47,6 +47,7 @@ class PaymentController extends Controller
         $order->save();
         ActivityLog::record('order.payment', $order, 'Payment for '.$order->order_no.' marked '.($ok ? 'verified' : 'failed'));
         $order->user?->notify(new StudentNotice($ok ? 'Payment received' : 'Payment could not be verified', $ok ? "Payment for order {$order->order_no} is verified. We are preparing your books." : "We could not verify the payment for order {$order->order_no}. Please contact us.", route('orders.track', ['order' => $order->order_no, 'phone' => $order->phone])));
+
         return back()->with('success', 'Order payment updated.');
     }
 
@@ -65,9 +66,9 @@ class PaymentController extends Controller
         $rows = ['Registration' => $registration->registration_no, 'Training' => $training->title,
             'Schedule' => $training->starts_at ? local_date($training->starts_at, 'd M Y, h:i A') : 'To be announced', 'Status' => TrainingRegistration::STATUSES[$registration->status] ?? $registration->status];
         if ($data['result'] === 'approved') {
-            \App\Support\Mailer::event($registration->email, 'Registration Confirmed | '.$training->title.' | '.($training->starts_at ? local_date($training->starts_at, 'd M Y') : 'TBA'), 'Payment verified, registration confirmed', $rows + ['Amount' => money($registration->amount)], 'training', 'View my trainings', route('student.trainings'));
+            Mailer::event($registration->email, 'Registration Confirmed | '.$training->title.' | '.($training->starts_at ? local_date($training->starts_at, 'd M Y') : 'TBA'), 'Payment verified, registration confirmed', $rows + ['Amount' => money($registration->amount)], 'training', 'View my trainings', route('student.trainings'));
         } else {
-            \App\Support\Mailer::event($registration->email, 'Training registration update | '.$training->title, $data['result'] === 'correction' ? 'Please correct your registration' : 'Registration not confirmed', $rows + ['Reason' => $data['reason']], 'training', $data['result'] === 'correction' ? 'Fix my registration' : null, $data['result'] === 'correction' ? route('trainings.show', $training->slug).'#register' : null);
+            Mailer::event($registration->email, 'Training registration update | '.$training->title, $data['result'] === 'correction' ? 'Please correct your registration' : 'Registration not confirmed', $rows + ['Reason' => $data['reason']], 'training', $data['result'] === 'correction' ? 'Fix my registration' : null, $data['result'] === 'correction' ? route('trainings.show', $training->slug).'#register' : null);
         }
         $registration->user?->notify(new StudentNotice('Training registration: '.(TrainingRegistration::STATUSES[$registration->status] ?? $registration->status), $training->title, route('student.trainings')));
 
@@ -81,6 +82,7 @@ class PaymentController extends Controller
         abort_unless(str_starts_with($path, 'private/'), 404);
         $abs = Uploader::absolute($path);
         abort_unless($abs, 404);
+
         return response()->file($abs, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

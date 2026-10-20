@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\CareerPost;
+use App\Models\Category;
 use App\Models\ConsultancyService;
 use App\Models\Course;
 use App\Models\Exam;
 use App\Models\Faq;
 use App\Models\Inquiry;
+use App\Models\InquiryUpdate;
 use App\Models\Notice;
 use App\Models\Page;
 use App\Models\Resource;
@@ -17,9 +19,11 @@ use App\Models\Stat;
 use App\Models\Taxonomy;
 use App\Models\TeamMember;
 use App\Models\Training;
+use App\Support\Mailer;
 use App\Support\Notifier;
 use App\Support\Numbering;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class PageController extends Controller
@@ -42,6 +46,7 @@ class PageController extends Controller
         $services = ConsultancyService::active()->whereNotNull('support')->ordered()->get();
         $resources = Resource::listed()->where('type', 'cv')->latest()->limit(6)->get();
         $books = Book::active()->where('book_type', 'career')->limit(4)->get();
+
         return view('site.pages.career', compact('posts', 'resources', 'books', 'services'));
     }
 
@@ -50,6 +55,7 @@ class PageController extends Controller
         $post = CareerPost::active()->where('slug', $slug)->firstOrFail();
         $more = CareerPost::active()->where('id', '!=', $post->id)->where(fn ($q) => $q->where('type', $post->type)->orWhere('consultancy_service_id', $post->consultancy_service_id))->ordered()->limit(3)->get();
         $post->load('service');
+
         return view('site.pages.career-post', compact('post', 'more'));
     }
 
@@ -82,6 +88,7 @@ class PageController extends Controller
         // Clears the red "new notice" dot in the navbar.
         $request->user()?->forceFill(['notices_seen_at' => now()])->save();
         cookie()->queue(cookie()->forever('notices_seen', now()->toIso8601String()));
+
         return view('site.pages.notices', compact('notices', 'archive'));
     }
 
@@ -89,6 +96,7 @@ class PageController extends Controller
     {
         $notice = Notice::published()->where('is_public', true)->where('slug', $slug)->firstOrFail();
         $more = Notice::current()->where('id', '!=', $notice->id)->latest()->limit(5)->get();
+
         return view('site.pages.notice', compact('notice', 'more'));
     }
 
@@ -137,9 +145,9 @@ class PageController extends Controller
             'consultancy_service_id' => $service?->id, 'training_id' => $data['training_id'] ?? null,
             'qualification' => $data['qualification'] ?? null, 'preferred_contact' => $data['preferred_contact'] ?? null, 'preferred_time' => $data['preferred_time'] ?? null,
         ]);
-        \App\Models\InquiryUpdate::create(['inquiry_id' => $inq->id, 'status' => 'new', 'note' => 'Submitted on the website', 'created_at' => now()]);
-        \App\Support\Mailer::event($inq->email, 'Enquiry received | '.$inq->reference, 'We received your enquiry', [
-            'Reference' => $inq->reference, 'Service' => $service?->title ?? $inq->departmentLabel(), 'Your request' => \Illuminate\Support\Str::limit($inq->message, 300),
+        InquiryUpdate::create(['inquiry_id' => $inq->id, 'status' => 'new', 'note' => 'Submitted on the website', 'created_at' => now()]);
+        Mailer::event($inq->email, 'Enquiry received | '.$inq->reference, 'We received your enquiry', [
+            'Reference' => $inq->reference, 'Service' => $service?->title ?? $inq->departmentLabel(), 'Your request' => Str::limit($inq->message, 300),
             'Preferred time' => $inq->preferred_time, 'Next step' => 'Our team will contact you. A preferred time is a request until we confirm it.',
         ], $inq->department);
         Notifier::staff($inq->department, '['.$inq->departmentLabel().'] '.($inq->subject ?: 'New inquiry').' from '.$inq->name, [
@@ -150,12 +158,14 @@ class PageController extends Controller
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $msg]);
         }
+
         return back()->with('success', $msg);
     }
 
     public function page(string $slug)
     {
         $page = Page::where('slug', $slug)->where('is_active', true)->firstOrFail();
+
         return view('site.pages.page', compact('page'));
     }
 
@@ -168,10 +178,10 @@ class PageController extends Controller
             [route('about'), null, '0.6'], [route('career'), null, '0.6'], [route('trainings.index'), null, '0.6'],
             [route('research'), null, '0.5'], [route('contact'), null, '0.5'],
         ]);
-        foreach (\App\Models\Category::active()->ofType('course')->whereNull('parent_id')->get(['slug']) as $cat) {
+        foreach (Category::active()->ofType('course')->whereNull('parent_id')->get(['slug']) as $cat) {
             $urls->push([route('courses.index', ['category' => $cat->slug]), null, '0.7']);
         }
-        foreach (\App\Models\Category::active()->ofType('book')->whereNull('parent_id')->get(['slug']) as $cat) {
+        foreach (Category::active()->ofType('book')->whereNull('parent_id')->get(['slug']) as $cat) {
             $urls->push([route('books.index', ['category' => $cat->slug]), null, '0.6']);
         }
         foreach (Course::active()->get(['slug', 'updated_at']) as $c) {
@@ -203,6 +213,7 @@ class PageController extends Controller
             $xml .= '<url><loc>'.e($loc).'</loc>'.($mod ? '<lastmod>'.$mod->toAtomString().'</lastmod>' : '').'<priority>'.$prio.'</priority></url>';
         }
         $xml .= '</urlset>';
+
         return response($xml, 200, ['Content-Type' => 'application/xml']);
     }
 
@@ -213,6 +224,7 @@ class PageController extends Controller
             $lines[] = $extra;
         }
         $lines[] = 'Sitemap: '.route('sitemap');
+
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain']);
     }
 }

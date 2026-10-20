@@ -11,9 +11,11 @@ use App\Models\TrainingRegistration;
 use App\Support\Mailer;
 use App\Support\Notifier;
 use App\Support\Numbering;
+use App\Support\TrxGuard;
 use App\Support\Uploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class TrainingController extends Controller
@@ -73,7 +75,7 @@ class TrainingController extends Controller
         $abs = Uploader::absolute($training->resource_file);
         abort_unless($abs, 404);
 
-        return response()->download($abs, \Illuminate\Support\Str::slug($training->title).'-resources.'.pathinfo($abs, PATHINFO_EXTENSION));
+        return response()->download($abs, Str::slug($training->title).'-resources.'.pathinfo($abs, PATHINFO_EXTENSION));
     }
 
     /** Express interest for a training without a confirmed batch. */
@@ -129,7 +131,7 @@ class TrainingController extends Controller
             return back()->withInput()->withErrors(['phone' => 'Enter a valid Bangladeshi mobile number.']);
         }
         $trx = isset($data['transaction_id']) ? strtoupper($data['transaction_id']) : null;
-        if ($trx && $trx !== $existing?->transaction_id && \App\Support\TrxGuard::inUse($trx)) {
+        if ($trx && $trx !== $existing?->transaction_id && TrxGuard::inUse($trx)) {
             return back()->withInput()->withErrors(['transaction_id' => 'This transaction ID has already been used. Check the ID or contact us.']);
         }
         if (! $resubmit && $training->registrations()->where('kind', 'registration')->where('phone', $phone)->whereIn('status', ['pending', 'correction', 'approved', 'attended'])->exists()) {
