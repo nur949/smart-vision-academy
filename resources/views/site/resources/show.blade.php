@@ -35,7 +35,8 @@
                     @if ($resource->file && $resource->allow_download)<a href="{{ route('resources.file', [$resource->slug, 'download' => 1]) }}" class="btn btn-primary">{!! icon('download') !!} Download</a>@endif
                     @if ($resource->file && ! $isPdf && ! $isImg && ! $resource->allow_download)<a href="{{ route('resources.file', $resource->slug) }}" class="btn btn-primary" target="_blank" rel="noopener">{!! icon('file-text') !!} Open file</a>@endif
                     @if ($resource->external_url)<a href="{{ $resource->external_url }}" class="btn btn-outline" target="_blank" rel="noopener">{!! icon('external') !!} Open link</a>@endif
-                    @if ($resource->exam)<a href="{{ route('exams.show', $resource->exam->slug) }}" class="btn btn-accent">{!! icon('timer') !!} Start the model test</a>@endif
+                    @if ($resource->page_count || $resource->file_size || $resource->edition || $resource->duration)<p class="small muted" style="width:100%">{{ collect([$resource->page_count ? $resource->page_count.' pages' : null, $resource->file_size, $resource->edition ? 'Edition: '.$resource->edition : null, $resource->duration ? 'Duration: '.$resource->duration : null, 'Updated '.local_date($resource->updated_at, 'd M Y')])->filter()->implode(' · ') }}</p>@endif
+                    @if ($resource->exam)<a href="{{ route('exams.show', $resource->exam->slug) }}" class="btn btn-accent">{!! icon('timer') !!} Start the model test in Question Bank</a>@endif
                 </div>
             @endif
         </div>

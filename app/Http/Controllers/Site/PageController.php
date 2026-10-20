@@ -78,7 +78,7 @@ class PageController extends Controller
         if ($q = trim((string) $request->get('q'))) {
             $query->where('title', 'like', "%$q%");
         }
-        $notices = $query->orderByDesc('is_pinned')->orderByRaw('COALESCE(publish_at, created_at) DESC')->paginate(20)->withQueryString();
+        $notices = $query->with(['branch', 'course'])->orderByDesc('is_pinned')->orderByRaw('COALESCE(publish_at, created_at) DESC')->paginate(20)->withQueryString();
         // Clears the red "new notice" dot in the navbar.
         $request->user()?->forceFill(['notices_seen_at' => now()])->save();
         cookie()->queue(cookie()->forever('notices_seen', now()->toIso8601String()));

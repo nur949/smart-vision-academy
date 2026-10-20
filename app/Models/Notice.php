@@ -14,6 +14,11 @@ class Notice extends Model
         'publish_at' => 'datetime', 'expires_at' => 'datetime',
     ];
 
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
     public function course()
     {
         return $this->belongsTo(Course::class);

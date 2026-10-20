@@ -12,7 +12,12 @@
                 <a href="{{ request()->fullUrlWithQuery(['type' => null, 'page' => null]) }}" class="chip {{ request('type') ? '' : 'active' }}">All</a>
                 @foreach ($types as $k => $l)<a href="{{ request()->fullUrlWithQuery(['type' => $k, 'page' => null]) }}" class="chip {{ request('type') === $k ? 'active' : '' }}">{{ $l }}</a>@endforeach
             </div>
+            <div class="chips">
+                <a href="{{ request()->fullUrlWithQuery(['purpose' => null, 'page' => null]) }}" class="chip {{ request('purpose') ? '' : 'active' }}">Any purpose</a>
+                @foreach (\App\Models\Taxonomy::PURPOSES as $k => $l)<a href="{{ request()->fullUrlWithQuery(['purpose' => $k, 'page' => null]) }}" class="chip {{ request('purpose') === $k ? 'active' : '' }}">{{ $l }}</a>@endforeach
+            </div>
             <form method="GET" class="search-inline" style="max-width:340px">
+                @if (request('purpose'))<input type="hidden" name="purpose" value="{{ request('purpose') }}">@endif
                 @if (request('type'))<input type="hidden" name="type" value="{{ request('type') }}">@endif
                 <input type="search" name="q" value="{{ request('q') }}" class="input" placeholder="Search resources">
                 <button class="btn btn-dark">{!! icon('search') !!}</button>

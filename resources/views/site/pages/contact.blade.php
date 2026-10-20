@@ -54,4 +54,10 @@
         </div>
     </section>
 @endif
+@if (($branches = \App\Models\Branch::active()->ordered()->get())->isNotEmpty())
+<section class="page-body"><div class="container">
+    <div class="ml-head"><h2>{{ __('Our branches') }}</h2></div>
+    <div class="sv-branches">@foreach ($branches as $b)@include('site.more.branch-card', ['branch' => $b])@endforeach</div>
+</div></section>
+@endif
 @endsection

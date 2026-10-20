@@ -18,6 +18,9 @@ class ResourceController extends Controller
         if ($t = $request->get('type')) {
             $query->where('type', $t);
         }
+        if (isset(Taxonomy::PURPOSES[$p = $request->get('purpose')])) {
+            $query->where('purpose', $p);
+        }
         if ($q = trim((string) $request->get('q'))) {
             $query->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('description', 'like', "%$q%"));
         }
