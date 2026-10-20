@@ -5,7 +5,7 @@
 @section('content')
 <section class="tl-head">
     <div class="container">
-        <nav class="tl-crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> {!! icon('chevron-right') !!} <span>{{ __('All courses') }}</span></nav>
+        <nav class="tl-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> {!! icon('chevron-right') !!} <span>{{ __('All courses') }}</span></nav>
         <h1>{{ $category ? $category->label() : __('All courses') }}</h1>
         <p>{{ $category?->description ?: __('Choose a course for your exam. Every course has live classes, recordings, lecture sheets and tests.') }}</p>
     </div>

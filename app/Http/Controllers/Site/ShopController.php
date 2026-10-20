@@ -117,14 +117,14 @@ class ShopController extends Controller
         $book = Book::active()->find($data['book_id']);
         if (! $book || ! $book->orderable()) {
             return $request->expectsJson()
-                ? response()->json(['message' => 'Sorry, this book is out of stock.'], 422)
-                : back()->with('error', 'Sorry, this book is out of stock.');
+                ? response()->json(['message' => __('Sorry, this book is out of stock.')], 422)
+                : back()->with('error', __('Sorry, this book is out of stock.'));
         }
         $count = Cart::add($book, (int) ($data['qty'] ?? 1));
         if ($request->expectsJson()) {
             return response()->json(['count' => $count, 'cart_url' => route('cart'), 'checkout_url' => route('checkout')]);
         }
-        return $request->input('goto') === 'checkout' ? redirect()->route('checkout') : back()->with('success', 'Added to cart.');
+        return $request->input('goto') === 'checkout' ? redirect()->route('checkout') : back()->with('success', __('Added to cart.'));
     }
 
     public function update(Request $request)
@@ -135,7 +135,7 @@ class ShopController extends Controller
         if ($remove = $request->input('remove')) {
             Cart::set((int) $remove, 0);
         }
-        return redirect()->route('cart')->with('success', 'Cart updated.');
+        return redirect()->route('cart')->with('success', __('Cart updated.'));
     }
 
     public function cart()
@@ -149,21 +149,21 @@ class ShopController extends Controller
         $code = strtoupper(trim((string) $request->input('code')));
         if ($request->boolean('remove') || $code === '') {
             session()->forget('coupon');
-            return back()->with('success', 'Coupon removed.');
+            return back()->with('success', __('Coupon removed.'));
         }
         $coupon = Coupon::where('code', $code)->first();
-        $result = $coupon ? $coupon->discountFor(Cart::summary()['subtotal']) : 'This coupon code is not valid.';
+        $result = $coupon ? $coupon->discountFor(Cart::summary()['subtotal']) : __('This coupon code is not valid.');
         if (is_string($result)) {
             return back()->with('error', $result);
         }
         session(['coupon' => $code]);
-        return back()->with('success', 'Coupon applied: you save '.money($result).'.');
+        return back()->with('success', __('Coupon applied: you save :amount.', ['amount' => money($result)]));
     }
 
     public function checkout(Request $request)
     {
         if (! Cart::items()) {
-            return redirect()->route('books.index')->with('error', 'Your cart is empty.');
+            return redirect()->route('books.index')->with('error', __('Your cart is empty.'));
         }
         $zone = in_array($request->get('zone'), ['inside', 'outside'], true) ? $request->get('zone') : session('zone', 'inside');
         session(['zone' => $zone]);
@@ -179,12 +179,12 @@ class ShopController extends Controller
     public function placeOrder(Request $request)
     {
         if (! Cart::items()) {
-            return redirect()->route('books.index')->with('error', 'Your cart is empty.');
+            return redirect()->route('books.index')->with('error', __('Your cart is empty.'));
         }
         // One-time token so a double-click or back-and-resubmit cannot place the order twice.
         $expected = session('checkout_token');
         if ($expected && $request->filled('checkout_token') && $request->input('checkout_token') !== $expected) {
-            return redirect()->route('books.index')->with('error', 'This order was already submitted. Please check your order history or track your order.');
+            return redirect()->route('books.index')->with('error', __('This order was already submitted. Please check your order history or track your order.'));
         }
         session()->forget('checkout_token');
         $order = Orders::place(Cart::items(), $request->except('payment_proof'), $request->user(), $request->file('payment_proof'));

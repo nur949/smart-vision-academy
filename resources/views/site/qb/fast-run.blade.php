@@ -2,7 +2,7 @@
 @section('title', __('Fast practice: :s', ['s' => $subject->label()]))
 @push('robots')<meta name="robots" content="noindex">@endpush
 @section('content')
-<section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light"><a href="{{ route('qb.fast') }}">{{ __('Fast practice') }}</a>{!! icon('chevron-right') !!}<span>{{ $subject->label() }}</span></nav><h1>{{ $subject->label() }}@if ($topic) — {{ $topic }}@endif</h1><p>{{ __('Answered :d of :t', ['d' => num($done), 't' => num($total)]) }} · {{ __('Tap an option for instant feedback.') }}</p></div></section>
+<section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light"><a href="{{ route('qb.fast') }}">{{ __('Fast practice') }}</a>{!! icon('chevron-right') !!}<span>{{ $subject->label() }}</span></nav><h1>{{ $subject->label() }}@if ($topic) · {{ $topic }}@endif</h1><p>{{ __('Answered :d of :t', ['d' => num($done), 't' => num($total)]) }} · {{ __('Tap an option for instant feedback.') }}</p></div></section>
 <section class="tl-body"><div class="container" style="max-width:820px">
 @forelse ($questions as $i => $q)
 <article class="qb-q qb-fast-q" data-fast="{{ route('qb.fast.answer', $q) }}" id="q{{ $q->id }}">

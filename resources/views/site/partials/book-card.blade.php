@@ -10,7 +10,7 @@
     </a>
     <div class="book-info">
         <h3><a href="{{ $book->url() }}">{{ $book->title }}</a></h3>
-        <div class="by">{{ $book->author ?: 'Smart Vision Publications' }}</div>
+        <div class="by">{{ $book->author ?: __('Smart Vision Publications') }}</div>
         <div class="bk-price">
             <strong>{{ money($book->price()) }}</strong>
             @if ($book->hasDiscount())<del>{{ money($book->price) }}</del>@endif

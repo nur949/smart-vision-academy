@@ -34,7 +34,7 @@ class ResourceController extends Controller
         $resource = Resource::where('slug', $slug)->with(['book', 'course', 'exam', 'batch.course'])->firstOrFail();
         $error = $resource->accessError($request->user());
         if ($error === 'login') {
-            return redirect()->guest(route('login'))->with('status', 'Please log in to open this resource.');
+            return redirect()->guest(route('login'))->with('status', __('Please log in to open this resource.'));
         }
         if (! $error) {
             $resource->increment('view_count');

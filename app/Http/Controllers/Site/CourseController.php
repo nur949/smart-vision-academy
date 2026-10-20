@@ -111,18 +111,18 @@ class CourseController extends Controller
         $course = Course::active()->where('slug', $slug)->with('openBatches')->firstOrFail();
         $user = $request->user();
         if ($user->isStaff()) {
-            return redirect()->route('courses.show', $slug)->with('error', 'Staff accounts cannot enroll. Use a student account.');
+            return redirect()->route('courses.show', $slug)->with('error', __('Staff accounts cannot enroll. Use a student account.'));
         }
         if ($existing = Admissions::open($user->id, $course->id)) {
             if ($existing->status === 'unpaid') {
                 return redirect()->route('payment.enrollment', $existing);
             }
             return $existing->isEditable()
-                ? redirect()->route('student.enrollments.edit', $existing)->with('status', 'You already applied for this course. You can update your payment details here.')
+                ? redirect()->route('student.enrollments.edit', $existing)->with('status', __('You already applied for this course. You can update your payment details here.'))
                 : redirect()->route('student.courses.show', $existing);
         }
         if (! $course->isOpen()) {
-            return redirect()->route('courses.show', $slug)->with('error', 'Admission for this course is closed right now.');
+            return redirect()->route('courses.show', $slug)->with('error', __('Admission for this course is closed right now.'));
         }
         $methods = PaymentMethod::for('courses');
         $branches = \App\Models\Branch::active()->ordered()->get();

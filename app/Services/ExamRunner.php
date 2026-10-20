@@ -20,10 +20,10 @@ class ExamRunner
     {
         $exam->loadMissing('questions');
         if ($err = $exam->accessError($user)) {
-            throw ValidationException::withMessages(['exam' => $err === 'login' ? 'Please log in to take this exam.' : $err]);
+            throw ValidationException::withMessages(['exam' => $err === 'login' ? __('Please log in to take this exam.') : $err]);
         }
         if ($exam->questions->isEmpty()) {
-            throw ValidationException::withMessages(['exam' => 'This exam has no questions yet.']);
+            throw ValidationException::withMessages(['exam' => __('This exam has no questions yet.')]);
         }
 
         $previous = ExamAttempt::where('exam_id', $exam->id)
@@ -32,7 +32,7 @@ class ExamRunner
             return $open;
         }
         if ((clone $previous)->where('status', '!=', 'in_progress')->count() >= $exam->max_attempts) {
-            throw ValidationException::withMessages(['exam' => 'You have used all '.$exam->max_attempts.' '.Str::plural('attempt', $exam->max_attempts).' for this exam.']);
+            throw ValidationException::withMessages(['exam' => __('You have used all :n attempts for this exam.', ['n' => num((int) $exam->max_attempts)])]);
         }
 
         $ids = $exam->questions->pluck('id')->all();
@@ -68,7 +68,7 @@ class ExamRunner
             return false;
         }
         if (! in_array($questionId, $attempt->question_order ?? [], true)) {
-            throw ValidationException::withMessages(['question_id' => 'This question is not part of the attempt.']);
+            throw ValidationException::withMessages(['question_id' => __('This question is not part of the attempt.')]);
         }
         AttemptAnswer::updateOrCreate(['exam_attempt_id' => $attempt->id, 'question_id' => $questionId], $vals);
         return true;

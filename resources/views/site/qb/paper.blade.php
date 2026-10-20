@@ -17,7 +17,7 @@
         </div>
         <div class="qb-paper-stats">
             <div><b>{{ num($paper->questions_count ?? $paper->questions->count()) }}</b><small>{{ __('questions') }}</small></div>
-            <div><b>{{ $paper->typeLabel() }}</b><small>{{ __('paper type') }}</small></div>
+            <div><b>{{ __($paper->typeLabel()) }}</b><small>{{ __('paper type') }}</small></div>
             @if ($paper->original_marks)<div><b>{{ num((float) $paper->original_marks) }}</b><small>{{ __('original marks') }}</small></div>@endif
             @if ($paper->original_minutes)<div><b>{{ num($paper->original_minutes) }}</b><small>{{ __('minutes') }}</small></div>@endif
         </div>

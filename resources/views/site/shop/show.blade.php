@@ -16,7 +16,7 @@
     $specs = [__('Edition') => $book->edition, __('Year') => $book->publish_year ? num($book->publish_year) : null, __('Pages') => $book->pages ? num($book->pages) : null, __('Language') => $book->language ? __($book->language) : null, __('Binding') => $book->binding, __('Audience') => $book->audience, 'SKU' => $book->sku, 'ISBN' => $book->isbn, __('Specialty') => $book->specialty, __('Subject') => $book->subject?->label()];
     $tocItems = $book->toc ? preg_split('/\r\n|\r|\n/', trim($book->toc)) : [];
     $tabs = array_filter([
-        'about' => __('About'),
+        'about' => __('About this book'),
         'contents' => ($tocItems || $book->highlights) ? __('Contents') : null,
         'sample' => $sample ? __('Sample') : null,
         'authors' => ($book->author || $book->editor) ? __('Authors') : null,

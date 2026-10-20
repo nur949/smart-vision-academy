@@ -1,9 +1,9 @@
 @php $hue = (crc32((string) $book->title) % 360); @endphp
 <div class="book-cover">
     @if ($book->cover)
-        <img src="{{ media($book->cover) }}" alt="{{ $book->title }} cover" loading="lazy">
+        <img src="{{ media($book->cover) }}" alt="{{ __(':title cover', ['title' => $book->title]) }}" loading="lazy">
     @else
-        <div class="cover-art" style="--h: {{ $hue }}" role="img" aria-label="{{ $book->title }} cover">
+        <div class="cover-art" style="--h: {{ $hue }}" role="img" aria-label="{{ __(':title cover', ['title' => $book->title]) }}">
             <span class="ca-top">{{ setting('site_short_name', 'Smart Vision') }} Publications</span>
             <span class="ca-bar"></span>
             <span class="ca-title">{{ \Illuminate\Support\Str::limit($book->title, 70) }}</span>

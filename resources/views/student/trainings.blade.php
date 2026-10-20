@@ -4,7 +4,7 @@
 <div class="dash-head"><h1>{{ __('My trainings') }}</h1><a href="{{ route('trainings.index') }}" class="btn btn-outline">{{ __('Browse training') }}</a></div>
 @forelse ($registrations as $r)
 <section class="lc-block">
-<div class="lc-block-head"><h2>{{ $r->training?->title }}</h2><span class="tr-badge {{ $r->status === 'approved' || $r->status === 'attended' ? 'open' : '' }}">{{ \App\Models\TrainingRegistration::STATUSES[$r->status] ?? $r->status }}</span></div>
+<div class="lc-block-head"><h2>{{ $r->training?->title }}</h2><span class="tr-badge {{ $r->status === 'approved' || $r->status === 'attended' ? 'open' : '' }}">{{ __(\App\Models\TrainingRegistration::STATUSES[$r->status] ?? $r->status) }}</span></div>
 <p class="small muted">{{ $r->registration_no }}@if ($r->kind === 'interest') · {{ __('Interest only') }}@endif @if ($r->amount > 0) · {{ money($r->amount) }}@endif</p>
 @if ($r->training?->starts_at)<p>{!! icon('calendar') !!} {{ local_date($r->training->starts_at, 'l, d M Y, h:i A') }}@if ($r->training->schedule) · {{ $r->training->schedule }}@endif</p>@endif
 @if ($r->training?->venue)<p>{!! icon('map-pin') !!} {{ $r->training->venue }}</p>@endif

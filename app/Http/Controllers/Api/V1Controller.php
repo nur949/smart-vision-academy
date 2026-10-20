@@ -166,10 +166,10 @@ class V1Controller extends Controller
         ]);
         $phone = bd_phone($data['phone']);
         if (! $phone) {
-            throw ValidationException::withMessages(['phone' => 'Enter a valid Bangladeshi mobile number.']);
+            throw ValidationException::withMessages(['phone' => __('Enter a valid Bangladeshi mobile number.')]);
         }
         if (User::where('phone', $phone)->exists()) {
-            throw ValidationException::withMessages(['phone' => 'This mobile number already has an account.']);
+            throw ValidationException::withMessages(['phone' => __('This mobile number already has an account.')]);
         }
         $user = User::create(['name' => clean_dashes($data['name']), 'phone' => $phone, 'email' => $data['email'] ?? null, 'password' => Hash::make($data['password']), 'role' => 'student', 'status' => 'active']);
         return response()->json(['token' => $user->createToken($data['device_name'] ?? 'android')->plainTextToken, 'user' => Present::user($user)], 201);
@@ -182,10 +182,10 @@ class V1Controller extends Controller
             ? User::where('email', $data['login'])->first()
             : User::where('phone', bd_phone($data['login']) ?? $data['login'])->first();
         if (! $user || ! Hash::check($data['password'], $user->password) || ! $user->isStudent()) {
-            throw ValidationException::withMessages(['login' => 'Mobile/email or password is not correct.']);
+            throw ValidationException::withMessages(['login' => __('Mobile/email or password is not correct.')]);
         }
         if ($user->status !== 'active') {
-            throw ValidationException::withMessages(['login' => 'Your account is suspended. Please contact support.']);
+            throw ValidationException::withMessages(['login' => __('Your account is suspended. Please contact support.')]);
         }
         $user->forceFill(['last_login_at' => now()])->save();
         return ['token' => $user->createToken($data['device_name'] ?? 'android')->plainTextToken, 'user' => Present::user($user)];
@@ -255,7 +255,7 @@ class V1Controller extends Controller
     {
         abort_unless($enrollment->user_id === $request->user()->id, 404);
         if (! $enrollment->grantsAccess()) {
-            return response()->json(['message' => 'Access opens after payment verification, or has ended.', 'code' => 'no_access'], 403);
+            return response()->json(['message' => __('Access opens after payment verification, or has ended.'), 'code' => 'no_access'], 403);
         }
         $modules = $enrollment->course->modules()->active()->where(fn ($q) => $q->whereNull('batch_id')->orWhere('batch_id', $enrollment->batch_id))->with(['lessons' => fn ($q) => $q->available()])->get();
         $done = LessonProgress::where('user_id', $request->user()->id)->whereNotNull('completed_at')->pluck('lesson_id')->all();
@@ -325,7 +325,7 @@ class V1Controller extends Controller
             $data = $request->validate(['guest_name' => 'required|string|max:120', 'guest_phone' => 'required|string|max:20', 'guest_email' => 'nullable|email']);
             $phone = bd_phone($data['guest_phone']);
             if (! $phone) {
-                throw ValidationException::withMessages(['guest_phone' => 'Enter a valid Bangladeshi mobile number.']);
+                throw ValidationException::withMessages(['guest_phone' => __('Enter a valid Bangladeshi mobile number.')]);
             }
             $guest = ['guest_name' => clean_dashes($data['guest_name']), 'guest_phone' => $phone, 'guest_email' => $data['guest_email'] ?? null];
         }
@@ -354,7 +354,7 @@ class V1Controller extends Controller
             $vals['answer_text'] = clean_dashes((string) ($data['text'] ?? ''));
         }
         if (! ExamRunner::save($a, (int) $data['question_id'], $vals)) {
-            return response()->json(['message' => 'Time is over.', 'code' => 'closed'], 409);
+            return response()->json(['message' => __('Time is over.'), 'code' => 'closed'], 409);
         }
         return ['saved' => true, 'seconds_left' => $a->secondsLeft()];
     }
@@ -416,7 +416,7 @@ class V1Controller extends Controller
     {
         $request->validate(['order' => 'required|string', 'phone' => 'required|string']);
         $o = Order::where('order_no', strtoupper($request->get('order')))->where('phone', bd_phone($request->get('phone')) ?? '-')->with('items')->first();
-        return $o ? ['data' => Present::order($o)] : response()->json(['message' => 'Order not found.'], 404);
+        return $o ? ['data' => Present::order($o)] : response()->json(['message' => __('Order not found.')], 404);
     }
 
     protected function meta($page): array

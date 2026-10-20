@@ -11,12 +11,12 @@
 </div>
 @if ($recent->isNotEmpty())
 <section class="lc-block"><div class="lc-block-head"><h2>{{ __('Continue practice') }}</h2></div>
-@foreach ($recent as $r)<a href="{{ route('qb.fast.run', ['subject' => $r['id']]) }}" class="ld-course"><span class="ld-course-body"><strong>{{ $r['subject'] }}</strong><small>{{ __('Fast practice') }}</small></span><span class="tbtn tbtn-red tbtn-sm">{!! icon('play') !!} {{ __('Continue') }}</span></a>@endforeach
+@foreach ($recent as $r)<a href="{{ route('qb.fast.run', ['subject' => $r['id']]) }}" class="ld-course"><span class="ld-course-body"><strong>{{ __($r['subject']) }}</strong><small>{{ __('Fast practice') }}</small></span><span class="tbtn tbtn-red tbtn-sm">{!! icon('play') !!} {{ __('Continue') }}</span></a>@endforeach
 </section>
 @endif
 <section class="lc-block"><div class="lc-block-head"><h2>{{ __('Subject progress') }}</h2><small class="muted">{{ __('Reading and accuracy are separate') }}</small></div>
 @forelse ($rows as $r)
-<div class="ld-acc"><div><span>{{ $r['name'] }}</span><b>{{ num($r['read_pct']) }}% {{ __('read') }}@if ($r['accuracy'] !== null) · {{ num($r['accuracy']) }}% {{ __('accuracy') }}@endif</b></div><span class="ld-acc-bar"><span class="good" style="width:{{ $r['read_pct'] }}%"></span></span></div>
+<div class="ld-acc"><div><span>{{ __($r['name']) }}</span><b>{{ num($r['read_pct']) }}% {{ __('read') }}@if ($r['accuracy'] !== null) · {{ num($r['accuracy']) }}% {{ __('accuracy') }}@endif</b></div><span class="ld-acc-bar"><span class="good" style="width:{{ $r['read_pct'] }}%"></span></span></div>
 @empty<p class="lc-empty">{{ __('Start reading and practising to see progress.') }}</p>@endforelse
 </section>
 </div></section>

@@ -41,7 +41,7 @@
     ];
 @endphp
 <div class="stu">
-    <aside class="stu-side" aria-label="My account">
+    <aside class="stu-side" aria-label="{{ __('My account') }}">
         <div class="stu-brand">
             <a href="{{ route('home') }}">
                 @if (logo_url())<img src="{{ logo_url() }}" alt="{{ setting('site_name') }}" class="brand-logo-full">@else<span class="brand-mark" aria-hidden="true"><span></span></span><span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>{{ __('My Learning') }}</small></span>@endif
@@ -95,7 +95,7 @@
         </main>
 
         <footer class="stu-foot">
-            <span>&copy; {{ now()->year }} {{ setting('site_name') }}</span>
+            <span>&copy; {{ num(now()->year) }} {{ setting('site_name') }}</span>
             <span>{{ __('Developed by') }} <a href="https://faraitltd.com" target="_blank" rel="noopener">Fara IT Fusion Ltd.</a></span>
         </footer>
     </div>

@@ -14,13 +14,13 @@ class Coupon extends Model
     public function discountFor(float $subtotal): float|string
     {
         if (! $this->is_active || ($this->expires_at && $this->expires_at->isPast())) {
-            return 'This coupon has expired.';
+            return __('This coupon has expired.');
         }
         if ($this->usage_limit && $this->used_count >= $this->usage_limit) {
-            return 'This coupon has reached its usage limit.';
+            return __('This coupon has reached its usage limit.');
         }
         if ($this->min_amount && $subtotal < (float) $this->min_amount) {
-            return 'This coupon needs a minimum order of '.money($this->min_amount).'.';
+            return __('This coupon needs a minimum order of :amount.', ['amount' => money($this->min_amount)]);
         }
         $d = $this->type === 'percent' ? $subtotal * (float) $this->value / 100 : (float) $this->value;
         return round(min($d, $subtotal), 2);

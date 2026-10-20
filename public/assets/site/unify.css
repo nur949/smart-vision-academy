@@ -292,3 +292,8 @@ body.lang-bn h4, body.lang-bn h5, body.lang-bn h6, body.lang-bn .tbtn, body.lang
 }
 /* Smallest phones: search lives in the drawer */
 @media (max-width: 359px) { .tn .tn-search-ic { display: none; } }
+
+/* Training card footer: when price and two buttons do not fit (longer Bangla labels), the buttons move to their own row */
+.tr-foot { flex-wrap: wrap; }
+.tr-foot .sv-actions { display: flex; gap: 6px; margin-left: auto; flex-wrap: nowrap; }
+.tr-foot .sv-actions .btn { white-space: nowrap; }

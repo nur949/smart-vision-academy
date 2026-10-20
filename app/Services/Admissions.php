@@ -34,13 +34,13 @@ class Admissions
     public static function apply(User $user, Course $course, array $input, ?UploadedFile $proof = null): Enrollment
     {
         if ($user->isStaff()) {
-            throw ValidationException::withMessages(['course' => 'Staff accounts cannot enroll. Use a student account.']);
+            throw ValidationException::withMessages(['course' => __('Staff accounts cannot enroll. Use a student account.')]);
         }
         if (self::open($user->id, $course->id)) {
-            throw ValidationException::withMessages(['course' => 'You already have an application for this course.']);
+            throw ValidationException::withMessages(['course' => __('You already have an application for this course.')]);
         }
         if (! $course->isOpen()) {
-            throw ValidationException::withMessages(['course' => 'Admission for this course is closed right now.']);
+            throw ValidationException::withMessages(['course' => __('Admission for this course is closed right now.')]);
         }
 
         $free = $course->isFree();
@@ -74,20 +74,20 @@ class Admissions
             'agree' => 'accepted',
         ], [
             'transaction_id.regex' => 'Transaction ID can contain only letters, numbers and dashes.',
-            'agree.accepted' => 'Please confirm the information is correct.',
+            'agree.accepted' => __('Please confirm the information is correct.'),
         ])->validate();
 
         $phone = bd_phone($data['phone']);
         if (! $phone) {
-            throw ValidationException::withMessages(['phone' => 'Enter a valid Bangladeshi mobile number, for example 01712345678.']);
+            throw ValidationException::withMessages(['phone' => __('Enter a valid Bangladeshi mobile number, for example 01712345678.')]);
         }
         $mode = $data['mode'] ?? $course->mode;
         if ($mode === 'offline' && empty($data['branch_id'])) {
-            throw ValidationException::withMessages(['branch_id' => 'Please choose a branch for offline (campus) classes.']);
+            throw ValidationException::withMessages(['branch_id' => __('Please choose a branch for offline (campus) classes.')]);
         }
         $trx = isset($data['transaction_id']) ? strtoupper($data['transaction_id']) : null;
         if ($trx && TrxGuard::inUse($trx)) {
-            throw ValidationException::withMessages(['transaction_id' => 'This transaction ID has already been used. Check the ID or contact us.']);
+            throw ValidationException::withMessages(['transaction_id' => __('This transaction ID has already been used. Check the ID or contact us.')]);
         }
 
         $user->fill(['name' => clean_dashes($data['name']), 'institution' => $data['institution'], 'district' => $data['district'] ?? $user->district, 'address' => $data['address'] ?? $user->address]);

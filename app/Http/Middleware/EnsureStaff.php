@@ -21,7 +21,7 @@ class EnsureStaff
                 return redirect()->route('student.dashboard');
             }
             Auth::logout();
-            return redirect()->route('admin.login')->withErrors(['email' => 'Your account cannot access the admin panel.']);
+            return redirect()->route('admin.login')->withErrors(['email' => __('Your account cannot access the admin panel.')]);
         }
         if ($user->hasTwoFactor() && ! $request->session()->get('2fa_passed') && ! $request->routeIs('admin.2fa.*')) {
             return redirect()->route('admin.2fa.challenge');

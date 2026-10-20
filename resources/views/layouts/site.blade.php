@@ -7,8 +7,8 @@
     @php
         $siteName = setting('site_name', 'Smart Vision Academy');
         $pageTitle = trim($__env->yieldContent('title'));
-        $fullTitle = $pageTitle ? $pageTitle.' | '.$siteName : (setting('seo_title') ?: $siteName.' | '.setting('site_tagline', 'Nursing coaching, exams and publications'));
-        $metaDesc = trim($__env->yieldContent('description')) ?: setting('seo_description', 'Nursing admission, BNMC licensing and recruitment coaching, online model tests and nursing books from Smart Vision Academy.');
+        $fullTitle = $pageTitle ? $pageTitle.' | '.$siteName : (setting('seo_title') ?: $siteName.' | '.__(setting('site_tagline', 'Nursing coaching, exams and publications')));
+        $metaDesc = trim($__env->yieldContent('description')) ?: __(setting('seo_description', 'Nursing admission, BNMC licensing and recruitment coaching, online model tests and nursing books from Smart Vision Academy.'));
         $ogImage = trim($__env->yieldContent('og_image')) ?: (media(setting('og_image')) ?: logo_url());
         $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
     @endphp
@@ -143,7 +143,7 @@
 
         <div class="tn-actions">
             <a href="{{ route('search') }}" class="icon-btn tn-search-ic" aria-label="{{ __('Search') }}" title="{{ __('Search') }}">{!! icon('search') !!}</a>
-            <a href="{{ route('locale', $otherLocale) }}" class="tn-lang" title="{{ $otherLocale === 'en' ? 'Switch to English' : 'বাংলায় দেখুন' }}">{{ $otherLocale === 'en' ? 'EN' : 'বাং' }}</a>
+            <a href="{{ route('locale', $otherLocale) }}" class="tn-lang" title="{{ $otherLocale === 'en' ? __('Switch to English') : 'বাংলায় দেখুন' }}">{{ $otherLocale === 'en' ? 'EN' : 'বাং' }}</a>
 
             <div class="nb-pop-wrap" x-data="miniCart" data-cart-initial="{{ cart_count() }}" @keydown.escape.window="close" @click.outside="close">
                 <button type="button" class="icon-btn cart-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Cart') }}">{!! icon('cart') !!}<span class="cart-count" data-cart-count x-text="count" x-show="hasCount" @if (! cart_count()) hidden @endif>{{ cart_count() }}</span></button>
@@ -320,7 +320,7 @@
             <span class="lbl">{{ __('Pay with') }}</span>
             <div class="pay-logos">
                 @foreach ($footerPayments as $pm)
-                    <span class="pm" title="{{ $pm->name }}">@if ($pm->logo)<img src="{{ media($pm->logo) }}" alt="{{ $pm->name }}" width="72" height="36" loading="lazy">@else{{ $pm->name }}@endif</span>
+                    <span class="pm" title="{{ __($pm->name) }}">@if ($pm->logo)<img src="{{ media($pm->logo) }}" alt="{{ __($pm->name) }}" width="72" height="36" loading="lazy">@else{{ __($pm->name) }}@endif</span>
                 @endforeach
                 @if (setting('cod_enabled'))<span class="pm" title="{{ __('Cash on delivery') }}"><img src="{{ asset('uploads/seed/payments/cod.svg') }}" alt="{{ __('Cash on delivery') }}" width="72" height="36" loading="lazy"></span>@endif
             </div>
@@ -329,7 +329,7 @@
     <div class="footer-bottom">
         <div class="container footer-bottom-inner">
             <span>&copy; {{ num(now()->year) }} {{ $siteName }}. {{ __('All rights reserved.') }}</span>
-            <span>Developed by <a href="https://faraitltd.com" target="_blank" rel="noopener">Fara IT Fusion Ltd.</a></span>
+            <span>{{ __('Developed by') }} <a href="https://faraitltd.com" target="_blank" rel="noopener">Fara IT Fusion Ltd.</a></span>
         </div>
     </div>
 </footer>

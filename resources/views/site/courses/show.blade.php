@@ -32,7 +32,7 @@
 @section('content')
 <section class="tc-hero {{ $course->heroImage() ? 'has-photo' : '' }}" @if ($course->heroImage()) style="--hero-img: url('{{ $course->heroImage() }}')" @endif>
     <div class="container tc-hero-in">
-        <nav class="tl-crumbs light" aria-label="Breadcrumb"><a href="{{ route('home') }}">{{ __('Home') }}</a> {!! icon('chevron-right') !!} <a href="{{ route('courses.index') }}">{{ __('All courses') }}</a>@if ($course->category) {!! icon('chevron-right') !!} <a href="{{ route('courses.index', ['category' => $course->category->slug]) }}">{{ $course->category->label() }}</a>@endif</nav>
+        <nav class="tl-crumbs light" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> {!! icon('chevron-right') !!} <a href="{{ route('courses.index') }}">{{ __('All courses') }}</a>@if ($course->category) {!! icon('chevron-right') !!} <a href="{{ route('courses.index', ['category' => $course->category->slug]) }}">{{ $course->category->label() }}</a>@endif</nav>
         <h1>{{ $course->title }}</h1>
         @if ($course->excerpt)<p>{{ $course->excerpt }}</p>@endif
         <div class="tc-meta">

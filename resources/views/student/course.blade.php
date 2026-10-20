@@ -115,7 +115,7 @@
         <div class="lc-block-head"><h2>{{ __('Notices') }}</h2></div>
         @forelse ($notices as $n)
             <div class="lc-notice">
-                <small>{{ $n->categoryLabel() }} · {{ local_date($n->publishedAt(), 'd M Y') }}</small>
+                <small>{{ __($n->categoryLabel()) }} · {{ local_date($n->publishedAt(), 'd M Y') }}</small>
                 <strong>{{ $n->title }}</strong>
                 @if ($n->body)<p>{{ \Illuminate\Support\Str::limit(strip_tags($n->body), 200) }}</p>@endif
                 @if ($n->attachment)<a href="{{ media($n->attachment) }}" target="_blank" rel="noopener">{!! icon('download') !!} {{ __('Attachment') }}</a>@endif
@@ -143,11 +143,11 @@
         </form>
         @forelse ($discussions as $d)
             <div class="discussion-item">
-                <div class="head"><strong>{{ $d->user->name }}</strong>@if ($d->user->isStaff())<span class="staff-tag">{{ __('Team') }}</span>@endif @if ($d->is_pinned)<span class="tag tag-dark">{{ __('Pinned') }}</span>@endif <span class="small muted">{{ $d->created_at->diffForHumans() }}</span>@unless ($d->is_approved)<span class="tag tag-orange">{{ __('Waiting for approval') }}</span>@endunless</div>
+                <div class="head"><strong>{{ $d->user->name }}</strong>@if ($d->user->isStaff())<span class="staff-tag">{{ __('Team') }}</span>@endif @if ($d->is_pinned)<span class="tag tag-dark">{{ __('Pinned') }}</span>@endif <span class="small muted">{{ num($d->created_at->diffForHumans()) }}</span>@unless ($d->is_approved)<span class="tag tag-orange">{{ __('Waiting for approval') }}</span>@endunless</div>
                 <div style="white-space:pre-line">{{ $d->body }}</div>
                 @if ($d->replies->isNotEmpty())
                     <div class="replies">
-                        @foreach ($d->replies as $r)<div class="discussion-item" style="padding:.6rem 0"><div class="head"><strong>{{ $r->user->name }}</strong>@if ($r->user->isStaff())<span class="staff-tag">{{ __('Team') }}</span>@endif <span class="small muted">{{ $r->created_at->diffForHumans() }}</span></div><div style="white-space:pre-line">{{ $r->body }}</div></div>@endforeach
+                        @foreach ($d->replies as $r)<div class="discussion-item" style="padding:.6rem 0"><div class="head"><strong>{{ $r->user->name }}</strong>@if ($r->user->isStaff())<span class="staff-tag">{{ __('Team') }}</span>@endif <span class="small muted">{{ num($r->created_at->diffForHumans()) }}</span></div><div style="white-space:pre-line">{{ $r->body }}</div></div>@endforeach
                     </div>
                 @endif
                 <details class="mt-1"><summary class="small" style="cursor:pointer;color:var(--t-red, #E5383B);font-weight:700">{{ __('Reply') }}</summary>

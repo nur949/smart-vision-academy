@@ -62,16 +62,16 @@ class Orders
 
         $phone = bd_phone($data['phone']);
         if (! $phone) {
-            throw ValidationException::withMessages(['phone' => 'Enter a valid Bangladeshi mobile number.']);
+            throw ValidationException::withMessages(['phone' => __('Enter a valid Bangladeshi mobile number.')]);
         }
         // The zone follows the approved service area for the district, not the client's choice.
         $data['delivery_zone'] = self::zoneForDistrict($data['district']);
         if ($data['payment_method'] === 'cod' && ! self::codAllowed($data['delivery_zone'])) {
-            throw ValidationException::withMessages(['payment_method' => 'Cash on delivery is not available for this district. Please choose another payment method.']);
+            throw ValidationException::withMessages(['payment_method' => __('Cash on delivery is not available for this district. Please choose another payment method.')]);
         }
         $summary = Cart::summary($data['delivery_zone'], $items, $input['coupon_code'] ?? null);
         if (! $summary['lines']) {
-            throw ValidationException::withMessages(['items' => 'Your cart is empty.']);
+            throw ValidationException::withMessages(['items' => __('Your cart is empty.')]);
         }
         if ($summary['problems']) {
             throw ValidationException::withMessages(['items' => implode(' ', $summary['problems'])]);
@@ -80,7 +80,7 @@ class Orders
         $proofPath = $proof ? Uploader::store($proof, 'payment-proofs', true) : null;
         $trx = isset($data['transaction_id']) ? strtoupper($data['transaction_id']) : null;
         if ($trx && \App\Support\TrxGuard::inUse($trx)) {
-            throw ValidationException::withMessages(['transaction_id' => 'This transaction ID has already been used. Check the ID or contact us.']);
+            throw ValidationException::withMessages(['transaction_id' => __('This transaction ID has already been used. Check the ID or contact us.')]);
         }
 
         $order = DB::transaction(function () use ($data, $summary, $phone, $proofPath, $user, $trx) {

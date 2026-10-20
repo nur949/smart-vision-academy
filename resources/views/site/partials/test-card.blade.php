@@ -9,23 +9,23 @@
 @endphp
 <article class="test-card">
     <a href="{{ route('exams.show', $x->slug) }}" class="test-thumb" style="--c: {{ $c }}" aria-label="{{ $x->title }}">
-        <span class="lbl">{{ $x->isPublic() ? 'FREE TEST' : ($x->access === 'course' ? 'COURSE TEST' : 'MEMBER TEST') }}</span>
+        <span class="lbl">{{ $x->isPublic() ? __('FREE TEST') : ($x->access === 'course' ? __('COURSE TEST') : __('MEMBER TEST')) }}</span>
         <strong>{{ $big }}</strong>
-        <em>MODEL TEST</em>
-        <span class="inc"><span><b>{{ $qCount }}</b>QUESTIONS</span><span><b>{{ $x->duration_minutes }}</b>MINUTES</span></span>
-        @if ($st === 'Upcoming')<span class="flag">Upcoming</span>@endif
+        <em>{{ __('MODEL TEST') }}</em>
+        <span class="inc"><span><b>{{ num($qCount) }}</b>{{ __('QUESTIONS') }}</span><span><b>{{ num($x->duration_minutes) }}</b>{{ __('MINUTES') }}</span></span>
+        @if ($st === 'Upcoming')<span class="flag">{{ __('Upcoming') }}</span>@endif
     </a>
     <div class="test-body">
         <h3><a href="{{ route('exams.show', $x->slug) }}">{{ $x->title }}</a></h3>
         <div class="test-stats">
-            <span>{!! icon('timer') !!} {{ $x->duration_minutes }} min</span>
-            <span>{!! icon('list') !!} {{ $qCount }} questions</span>
-            @if ((float) $x->negative_mark > 0)<span>{!! icon('minus') !!} {{ (float) $x->negative_mark }} negative</span>@endif
+            <span>{!! icon('timer') !!} {{ __(':n min', ['n' => num($x->duration_minutes)]) }}</span>
+            <span>{!! icon('list') !!} {{ __(':n questions', ['n' => num($qCount)]) }}</span>
+            @if ((float) $x->negative_mark > 0)<span>{!! icon('minus') !!} {{ __(':n negative', ['n' => num((float) $x->negative_mark)]) }}</span>@endif
         </div>
         @if ($st === 'Upcoming')
-            <a href="{{ route('exams.show', $x->slug) }}" class="test-btn line">Starts {{ dhaka_time($x->starts_at, 'd M, h:i A') }}</a>
+            <a href="{{ route('exams.show', $x->slug) }}" class="test-btn line">{{ __('Starts :d', ['d' => local_date($x->starts_at, 'd M, h:i A')]) }}</a>
         @else
-            <a href="{{ route('exams.show', $x->slug) }}" class="test-btn">{{ $st === 'Ended' ? 'See merit list' : 'Start Test' }}</a>
+            <a href="{{ route('exams.show', $x->slug) }}" class="test-btn">{{ $st === 'Ended' ? __('See merit list') : __('Start Test') }}</a>
         @endif
     </div>
 </article>

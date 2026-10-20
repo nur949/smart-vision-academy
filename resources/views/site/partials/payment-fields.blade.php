@@ -6,7 +6,7 @@
             <input type="radio" name="payment_method" id="pm_{{ $m->code }}" value="{{ $m->code }}" data-needs-trx="{{ $m->needs_transaction ? 1 : 0 }}" @checked($selected === $m->code || (! $selected && $loop->first && empty($allowCod)))>
             <label for="pm_{{ $m->code }}">
                 @if ($m->logo)<img src="{{ media($m->logo) }}" alt="">@endif
-                <strong>{{ $m->name }}</strong>
+                <strong>{{ __($m->name) }}</strong>
                 <span>{{ $m->account_type }}</span>
             </label>
         </div>

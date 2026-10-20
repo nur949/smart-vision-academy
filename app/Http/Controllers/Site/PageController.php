@@ -114,7 +114,7 @@ class PageController extends Controller
     public function inquiry(Request $request)
     {
         if ($request->filled('website')) { // honeypot
-            return back()->with('success', 'Thank you. We will reply soon.');
+            return back()->with('success', __('Thank you. We will reply soon.'));
         }
         $data = $request->validate([
             'department' => ['required', Rule::in(array_keys(Taxonomy::DEPARTMENTS))],
@@ -136,7 +136,7 @@ class PageController extends Controller
         }
         $phone = bd_phone($data['phone']);
         if (! $phone) {
-            return back()->withInput()->withErrors(['phone' => 'Enter a valid Bangladeshi mobile number.']);
+            return back()->withInput()->withErrors(['phone' => __('Enter a valid Bangladeshi mobile number.')]);
         }
         $inq = Inquiry::create([
             'reference' => Numbering::inquiry(), 'department' => $data['department'], 'name' => clean_dashes($data['name']),
@@ -154,7 +154,7 @@ class PageController extends Controller
             'Reference' => $inq->reference, 'Department' => $inq->departmentLabel(), 'Name' => $inq->name, 'Mobile' => $inq->phone,
             'Email' => $inq->email, 'Subject' => $inq->subject, 'Message' => $inq->message, 'Sent from' => $inq->source,
         ], $inq->email);
-        $msg = 'Thank you, '.$inq->name.'. Your message reference is '.$inq->reference.'. We will reply soon.';
+        $msg = __('Thank you, :name. Your message reference is :ref. We will reply soon.', ['name' => $inq->name, 'ref' => $inq->reference]);
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $msg]);
         }

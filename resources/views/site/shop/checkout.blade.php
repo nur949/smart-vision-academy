@@ -22,7 +22,7 @@
                 <div class="field"><label for="email">{{ __('Email (for the invoice)') }}</label><input type="email" class="input" id="email" name="email" value="{{ old('email', $user?->email) }}" autocomplete="email"></div>
                 <div class="field">
                     <label for="district">{{ __('District') }} <span class="req">*</span></label>
-                    <select class="select" id="district" name="district" required><option value="">{{ __('Choose district') }}</option>@foreach (\App\Models\Taxonomy::DISTRICTS as $d)<option @selected(old('district', $user?->district) === $d)>{{ $d }}</option>@endforeach</select>
+                    <select class="select" id="district" name="district" required><option value="">{{ __('Choose district') }}</option>@foreach (\App\Models\Taxonomy::DISTRICTS as $d)<option value="{{ $d }}" @selected(old('district', $user?->district) === $d)>{{ __($d) }}</option>@endforeach</select>
                 </div>
             </div>
             <div class="field"><label for="address">{{ __('Full address') }} <span class="req">*</span></label><textarea class="textarea" id="address" name="address" required rows="2" style="min-height:80px" placeholder="{{ __('House, road, area, thana') }}">{{ old('address', $user?->address) }}</textarea></div>

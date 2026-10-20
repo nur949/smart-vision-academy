@@ -72,7 +72,7 @@
             <span class="ld-course-media">@if ($e->course->thumbnail)<img src="{{ media($e->course->thumbnail) }}" alt="">@else{!! icon('graduation') !!}@endif</span>
             <span class="ld-course-body">
                 <strong>{{ $e->course->title }}</strong>
-                <small>{{ $e->modeLabel() }} · {{ $e->batch?->name ?? __('All batches') }}@if ($e->branch) · {{ $e->branch->label() }}@endif</small>
+                <small>{{ __($e->modeLabel()) }} · {{ $e->batch?->name ?? __('All batches') }}@if ($e->branch) · {{ $e->branch->label() }}@endif</small>
                 <span class="lc-bar ld-bar"><span style="width:{{ $p }}%"></span></span>
                 <small>{{ __(':p% complete', ['p' => num($p)]) }}@if ($e->access_ends_at) · {{ __('Access until :d', ['d' => local_date($e->access_ends_at, 'd M Y')]) }}@endif</small>
             </span>
@@ -88,7 +88,7 @@
         <div class="lc-block-head"><h2>{{ __('Subject accuracy') }}</h2></div>
         @forelse ($a['subjects'] as $s)
             <div class="ld-acc">
-                <div><span>{{ $s['name'] }}</span><b class="{{ $s['pct'] >= 70 ? 'good' : ($s['pct'] < 50 ? 'bad' : '') }}">{{ num($s['pct']) }}%</b></div>
+                <div><span>{{ __($s['name']) }}</span><b class="{{ $s['pct'] >= 70 ? 'good' : ($s['pct'] < 50 ? 'bad' : '') }}">{{ num($s['pct']) }}%</b></div>
                 <span class="ld-acc-bar"><span class="{{ $s['pct'] >= 70 ? 'good' : ($s['pct'] < 50 ? 'bad' : '') }}" style="width:{{ $s['pct'] }}%"></span></span>
                 <small>{{ __(':c of :t correct', ['c' => num($s['correct']), 't' => num($s['total'])]) }}</small>
             </div>
@@ -110,7 +110,7 @@
         @endif
         <h3 class="ld-h3">{{ __('Weak topics') }}</h3>
         @forelse ($a['weak'] as $w)
-            <div class="ld-weak"><span>{{ $w['name'] }}</span><b>{{ num($w['pct']) }}%</b></div>
+            <div class="ld-weak"><span>{{ __($w['name']) }}</span><b>{{ num($w['pct']) }}%</b></div>
         @empty
             <p class="lc-empty">{{ $a['answered'] ? __('No weak topics. Keep it up.') : __('We will list topics to revise here.') }}</p>
         @endforelse
@@ -148,7 +148,7 @@
     <section class="lc-block">
         <div class="lc-block-head"><h2>{{ __('Batch notices') }}</h2></div>
         @foreach ($notices as $n)
-            <div class="lc-notice"><small>{{ $n->categoryLabel() }} · {{ local_date($n->publishedAt(), 'd M Y') }}</small><strong>@if ($n->is_public)<a href="{{ route('notices.show', $n->slug) }}" style="color:inherit">{{ $n->title }}</a>@else{{ $n->title }}@endif</strong></div>
+            <div class="lc-notice"><small>{{ __($n->categoryLabel()) }} · {{ local_date($n->publishedAt(), 'd M Y') }}</small><strong>@if ($n->is_public)<a href="{{ route('notices.show', $n->slug) }}" style="color:inherit">{{ $n->title }}</a>@else{{ $n->title }}@endif</strong></div>
         @endforeach
     </section>
 @endif

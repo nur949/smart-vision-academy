@@ -70,7 +70,7 @@ class TrainingController extends Controller
             || ($request->user() && (clone $q)->where('user_id', $request->user()->id)->exists())
             || ($request->filled('reg') && (clone $q)->where('registration_no', strtoupper(trim((string) $request->get('reg'))))->where('phone', bd_phone($request->get('phone')) ?? '-')->exists());
         if (! $ok) {
-            return redirect()->route('trainings.show', $slug)->with('error', 'Training resources are available to confirmed participants. Enter your registration number and mobile below.');
+            return redirect()->route('trainings.show', $slug)->with('error', __('Training resources are available to confirmed participants. Enter your registration number and mobile below.'));
         }
         $abs = Uploader::absolute($training->resource_file);
         abort_unless($abs, 404);
@@ -85,7 +85,7 @@ class TrainingController extends Controller
         $data = $request->validate(['name' => 'required|string|max:120', 'phone' => 'required|string|max:20', 'email' => 'nullable|email|max:190', 'organization' => 'nullable|string|max:190']);
         $phone = bd_phone($data['phone']);
         if (! $phone) {
-            return back()->withInput()->withErrors(['phone' => 'Enter a valid Bangladeshi mobile number.']);
+            return back()->withInput()->withErrors(['phone' => __('Enter a valid Bangladeshi mobile number.')]);
         }
         if (! $training->registrations()->where('phone', $phone)->where('kind', 'interest')->exists()) {
             TrainingRegistration::create([
@@ -95,7 +95,7 @@ class TrainingController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Thank you. We will contact you when a batch for '.$training->title.' is confirmed.');
+        return back()->with('success', __('Thank you. We will contact you when a batch for :title is confirmed.', ['title' => $training->title]));
     }
 
     public function register(Request $request, string $slug)
@@ -105,10 +105,10 @@ class TrainingController extends Controller
         $existing = $training->registrations()->where('kind', 'registration')->where('user_id', $user->id)->whereNotIn('status', ['rejected', 'cancelled'])->latest()->first();
         $resubmit = $existing && $existing->status === 'correction';
         if ($existing && ! $resubmit) {
-            return back()->with('error', 'You already have registration '.$existing->registration_no.' for this training.');
+            return back()->with('error', __('You already have registration :no for this training.', ['no' => $existing->registration_no]));
         }
         if (! $resubmit && ! $training->isOpen()) {
-            return back()->with('error', 'Registration for this training is closed or full.');
+            return back()->with('error', __('Registration for this training is closed or full.'));
         }
         $paid = ! $training->isFree();
         $methods = PaymentMethod::for('training');
@@ -125,17 +125,17 @@ class TrainingController extends Controller
             'transaction_id' => [$paid && $method?->needs_transaction ? 'required' : 'nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9\-]+$/'],
             'payment_proof' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'confirm' => 'accepted',
-        ], ['confirm.accepted' => 'Please review and confirm your details.']);
+        ], ['confirm.accepted' => __('Please review and confirm your details.')]);
         $phone = bd_phone($data['phone']);
         if (! $phone) {
-            return back()->withInput()->withErrors(['phone' => 'Enter a valid Bangladeshi mobile number.']);
+            return back()->withInput()->withErrors(['phone' => __('Enter a valid Bangladeshi mobile number.')]);
         }
         $trx = isset($data['transaction_id']) ? strtoupper($data['transaction_id']) : null;
         if ($trx && $trx !== $existing?->transaction_id && TrxGuard::inUse($trx)) {
-            return back()->withInput()->withErrors(['transaction_id' => 'This transaction ID has already been used. Check the ID or contact us.']);
+            return back()->withInput()->withErrors(['transaction_id' => __('This transaction ID has already been used. Check the ID or contact us.')]);
         }
         if (! $resubmit && $training->registrations()->where('kind', 'registration')->where('phone', $phone)->whereIn('status', ['pending', 'correction', 'approved', 'attended'])->exists()) {
-            return back()->with('error', 'This mobile number is already registered for this training.');
+            return back()->with('error', __('This mobile number is already registered for this training.'));
         }
 
         $fields = [
@@ -164,7 +164,7 @@ class TrainingController extends Controller
             return TrainingRegistration::create($fields + ['registration_no' => Numbering::training(), 'training_id' => $training->id, 'kind' => 'registration', 'user_id' => $user->id]);
         });
         if (! $reg) {
-            return back()->with('error', 'Sorry, this batch just became full.');
+            return back()->with('error', __('Sorry, this batch just became full.'));
         }
 
         ActivityLog::record('training.register', $reg, ($resubmit ? 'Resubmitted ' : 'Registration ').$reg->registration_no." for {$training->title}");
@@ -180,6 +180,6 @@ class TrainingController extends Controller
             Mailer::event($reg->email, 'Registration Confirmed | '.$training->title.' | '.($training->starts_at ? local_date($training->starts_at, 'd M Y') : 'TBA'), 'Registration confirmed', $rows + ['Status' => 'Confirmed'], 'training', 'View my trainings', route('student.trainings'));
         }
 
-        return redirect()->route('student.trainings')->with('success', 'Registration '.$reg->registration_no.' received. '.($paid ? 'We will confirm after verifying the payment.' : 'Your seat is confirmed.'));
+        return redirect()->route('student.trainings')->with('success', __('Registration :no received.', ['no' => $reg->registration_no]).' '.($paid ? __('We will confirm after verifying the payment.') : __('Your seat is confirmed.')));
     }
 }

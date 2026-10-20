@@ -172,7 +172,7 @@ class AuthController extends Controller
         $data = $request->validate(['login' => 'required|string|max:190', 'password' => 'required|string|max:200']);
         $key = 'login|'.Str::lower($data['login']).'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 6)) {
-            throw ValidationException::withMessages(['login' => 'Too many attempts. Try again in '.ceil(RateLimiter::availableIn($key) / 60).' minutes.']);
+            throw ValidationException::withMessages(['login' => __('Too many attempts. Try again in :n minutes.', ['n' => num((int) ceil(RateLimiter::availableIn($key) / 60))])]);
         }
         $isEmail = filter_var($data['login'], FILTER_VALIDATE_EMAIL);
         $credentials = $isEmail ? ['email' => $data['login']] : ['phone' => bd_phone($data['login']) ?? $data['login']];
@@ -180,13 +180,13 @@ class AuthController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($key, 600);
-            throw ValidationException::withMessages(['login' => 'Mobile/email or password is not correct.']);
+            throw ValidationException::withMessages(['login' => __('Mobile/email or password is not correct.')]);
         }
         RateLimiter::clear($key);
         $user = Auth::user();
         if ($user->status !== 'active') {
             Auth::logout();
-            throw ValidationException::withMessages(['login' => 'Your account is suspended. Please contact support.']);
+            throw ValidationException::withMessages(['login' => __('Your account is suspended. Please contact support.')]);
         }
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->save();
@@ -219,13 +219,13 @@ class AuthController extends Controller
             'email' => 'nullable|email|max:190|unique:users,email',
             'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
             'agree' => 'accepted',
-        ], ['agree.accepted' => 'Please accept the terms to continue.']);
+        ], ['agree.accepted' => __('Please accept the terms to continue.')]);
         $phone = bd_phone($data['phone']);
         if (! $phone) {
-            throw ValidationException::withMessages(['phone' => 'Enter a valid Bangladeshi mobile number, for example 01712345678.']);
+            throw ValidationException::withMessages(['phone' => __('Enter a valid Bangladeshi mobile number, for example 01712345678.')]);
         }
         if (User::where('phone', $phone)->exists()) {
-            throw ValidationException::withMessages(['phone' => 'This mobile number already has an account. Log in instead.']);
+            throw ValidationException::withMessages(['phone' => __('This mobile number already has an account. Log in instead.')]);
         }
         $user = User::create([
             'name' => clean_dashes($data['name']), 'phone' => $phone, 'email' => $data['email'] ?? null,
@@ -234,7 +234,7 @@ class AuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('student.dashboard'))->with('success', 'Welcome to '.setting('site_name', 'Smart Vision Academy').', '.$user->name.'.');
+        return redirect()->intended(route('student.dashboard'))->with('success', __('Welcome to :site, :name.', ['site' => setting('site_name', 'Smart Vision Academy'), 'name' => $user->name]));
     }
 
     public function logout(Request $request)
@@ -289,7 +289,7 @@ class AuthController extends Controller
         Password::sendResetLink($request->only('email'));
 
         // Same message whether or not the email exists (no account discovery).
-        return back()->with('status', 'If an account uses that email, a reset link is on its way. Check your inbox and spam folder.');
+        return back()->with('status', __('If an account uses that email, a reset link is on its way. Check your inbox and spam folder.'));
     }
 
     public function showReset(Request $request, string $token)
@@ -309,7 +309,7 @@ class AuthController extends Controller
         });
 
         return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', 'Password changed. You can log in now.')
+            ? redirect()->route('login')->with('status', __('Password changed. You can log in now.'))
             : back()->withErrors(['email' => __($status)]);
     }
 }

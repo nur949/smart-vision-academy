@@ -5,7 +5,7 @@
         </div>
     @endif
     <div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb">
+        <nav class="crumbs" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ route('home') }}">{{ __('Home') }}</a>
             @foreach ($crumbs ?? [] as $label => $url)
                 {!! icon('chevron-right') !!}

@@ -6,7 +6,7 @@
 
 <div class="panel">
     <div class="sum-row"><span>{{ __('Enrollment ID') }}</span><strong><code>{{ $enrollment->enrollment_no }}</code></strong></div>
-    <div class="sum-row"><span>{{ __('Status') }}</span><span class="tag {{ $enrollment->status === 'correction' ? 'tag-orange' : 'tag-blue' }}">{{ $enrollment->statusLabel() }}</span></div>
+    <div class="sum-row"><span>{{ __('Status') }}</span><span class="tag {{ $enrollment->status === 'correction' ? 'tag-orange' : 'tag-blue' }}">{{ __($enrollment->statusLabel()) }}</span></div>
     <div class="sum-row"><span>{{ __('Course fee') }}</span><span>{{ money($enrollment->course->price()) }}</span></div>
     <div class="sum-row"><span>{{ __('Submitted payment') }}</span><span>{{ money($enrollment->amount) }} · {{ strtoupper((string) $enrollment->payment_method) }} · {{ $enrollment->transaction_id ?: '-' }}</span></div>
     <div class="sum-row"><span>{{ __('Applied') }}</span><span>{{ local_date($enrollment->created_at, 'd M Y, h:i A') }}</span></div>

@@ -8,7 +8,7 @@
     <div class="container container-sm">
         @if ($page->image)<img src="{{ media($page->image) }}" alt="{{ $page->title }}" style="border-radius:22px;margin-bottom:1.6rem">@endif
         <div class="prose">{!! $page->body !!}</div>
-        <p class="small muted mt-3">Last updated {{ dhaka_date($page->updated_at) }}</p>
+        <p class="small muted mt-3">{{ __('Last updated :date', ['date' => local_date($page->updated_at)]) }}</p>
     </div>
 </section>
 @endsection

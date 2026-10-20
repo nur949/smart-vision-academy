@@ -16,9 +16,9 @@ class EnsureActiveAccount
         if ($user && $user->status !== 'active') {
             Auth::guard('web')->logout();
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Your account is suspended. Please contact support.'], 403);
+                return response()->json(['message' => __('Your account is suspended. Please contact support.')], 403);
             }
-            return redirect()->route('login')->withErrors(['login' => 'Your account is suspended. Please contact support.']);
+            return redirect()->route('login')->withErrors(['login' => __('Your account is suspended. Please contact support.')]);
         }
         return $next($request);
     }

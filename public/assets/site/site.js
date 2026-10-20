@@ -1,4 +1,23 @@
 /* Smart Vision Academy website behaviour (no build step). */
+// UI strings built in JS follow the page language (<html lang="bn">).
+window.svaT = (function () {
+  var bn = {
+    'Could not add this book.': 'বইটি কার্টে যোগ করা যায়নি।',
+    'Added to cart.': 'কার্টে যোগ করা হয়েছে।',
+    'View cart': 'কার্ট দেখো',
+    'Could not sign in.': 'লগ ইন করা যায়নি।',
+    'See more': 'আরো দেখো',
+    'See less': 'কম দেখো',
+    'Sent.': 'পাঠানো হয়েছে।',
+    'Please check the form.': 'ফর্মটি দেখে নাও।',
+    'Show answer': 'উত্তর দেখো',
+    'Hide answer': 'উত্তর লুকাও',
+    'Read': 'পড়া হয়েছে',
+    'Mark read': 'পড়া হয়েছে চিহ্নিত করো'
+  };
+  var isBn = document.documentElement.lang === 'bn';
+  return function (en) { return isBn && bn[en] ? bn[en] : en; };
+})();
 (function () {
   'use strict';
   var csrf = (document.querySelector('meta[name=csrf-token]') || {}).content;
@@ -42,9 +61,9 @@
     fetch(form.action, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: new FormData(form) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        if (!res.ok) { window.svaToast(res.d.message || 'Could not add this book.'); return; }
+        if (!res.ok) { window.svaToast(res.d.message || window.svaT('Could not add this book.')); return; }
         document.querySelectorAll('[data-cart-count]').forEach(function (c) { c.textContent = res.d.count; c.hidden = !res.d.count; });
-        window.svaToast('Added to cart. <a href="' + res.d.cart_url + '">View cart</a>');
+        window.svaToast(window.svaT('Added to cart.') + ' <a href="' + res.d.cart_url + '">' + window.svaT('View cart') + '</a>');
         if (form.dataset.goto === 'checkout') window.location = res.d.checkout_url;
       })
       .catch(function () { form.submit(); })

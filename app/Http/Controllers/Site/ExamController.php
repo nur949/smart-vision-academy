@@ -60,7 +60,7 @@ class ExamController extends Controller
         $exam = Exam::where('slug', $slug)->where('is_active', true)->firstOrFail();
         $user = $request->user();
         if ($exam->accessError($user) === 'login') {
-            return redirect()->guest(route('login'))->with('status', 'Please log in to take this exam.');
+            return redirect()->guest(route('login'))->with('status', __('Please log in to take this exam.'));
         }
 
         $guest = [];
@@ -73,7 +73,7 @@ class ExamController extends Controller
             ]);
             $phone = ! empty($data['guest_phone']) ? bd_phone($data['guest_phone']) : null;
             if (! empty($data['guest_phone']) && ! $phone) {
-                return back()->withInput()->withErrors(['guest_phone' => 'Enter a valid Bangladeshi mobile number.']);
+                return back()->withInput()->withErrors(['guest_phone' => __('Enter a valid Bangladeshi mobile number.')]);
             }
             $guest = ['guest_name' => ! empty($data['guest_name']) ? clean_dashes($data['guest_name']) : 'Guest', 'guest_phone' => $phone, 'guest_email' => $data['guest_email'] ?? null];
         }
@@ -215,7 +215,7 @@ class ExamController extends Controller
                 $this->remember($attempt);
                 return redirect()->route('exams.result', $attempt->attempt_code);
             }
-            return redirect()->route('exams.lookup')->withInput($request->only('code', 'phone'))->with('error', 'No result found for that Attempt ID and mobile number.');
+            return redirect()->route('exams.lookup')->withInput($request->only('code', 'phone'))->with('error', __('No result found for that Attempt ID and mobile number.'));
         }
         return view('site.exams.lookup');
     }

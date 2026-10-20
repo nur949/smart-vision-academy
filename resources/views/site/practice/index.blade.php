@@ -49,7 +49,7 @@
                                 <details class="tp-subj">
                                     <summary>
                                         <label class="tp-check" data-stop><input type="checkbox" data-subject="{{ $track }}-{{ $s['id'] }}"><span></span></label>
-                                        <strong>{{ $s['name'] }}</strong>
+                                        <strong>{{ __($s['name']) }}</strong>
                                         <small>{{ __(':n questions', ['n' => num($s['total'])]) }}</small>
                                         {!! icon('chevron-down', 'icon caret') !!}
                                     </summary>

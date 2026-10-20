@@ -71,7 +71,7 @@ class DashboardController extends Controller
     {
         abort_unless($enrollment->user_id === $request->user()->id, 404);
         if (! $enrollment->isEditable()) {
-            return back()->with('error', 'This application can no longer be changed.');
+            return back()->with('error', __('This application can no longer be changed.'));
         }
         $methods = PaymentMethod::for('courses');
         $data = $request->validate([
@@ -84,7 +84,7 @@ class DashboardController extends Controller
         ]);
         $trx = strtoupper($data['transaction_id']);
         if (Enrollment::where('transaction_id', $trx)->where('id', '!=', $enrollment->id)->whereNotIn('status', ['rejected', 'cancelled'])->exists()) {
-            return back()->withInput()->withErrors(['transaction_id' => 'This transaction ID has already been used.']);
+            return back()->withInput()->withErrors(['transaction_id' => __('This transaction ID has already been used.')]);
         }
         if ($request->hasFile('payment_proof')) {
             Uploader::delete($enrollment->payment_proof);
@@ -101,7 +101,7 @@ class DashboardController extends Controller
         ActivityLog::record('enrollment.resubmit', $enrollment, "Student updated payment details for {$enrollment->enrollment_no}");
         Notifier::staff('coaching', 'Payment details updated: '.$enrollment->enrollment_no, ['Enrollment' => $enrollment->enrollment_no, 'Student' => $request->user()->name, 'Transaction ID' => $trx, 'Verify' => route('admin.enrollments.show', $enrollment)]);
 
-        return redirect()->route('student.dashboard')->with('success', 'Thank you. Your updated payment details were sent for verification.');
+        return redirect()->route('student.dashboard')->with('success', __('Thank you. Your updated payment details were sent for verification.'));
     }
 
     public function exams(Request $request)
@@ -204,6 +204,6 @@ class DashboardController extends Controller
         }
         $user->save();
 
-        return back()->with('success', 'Profile saved.');
+        return back()->with('success', __('Profile saved.'));
     }
 }

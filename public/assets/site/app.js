@@ -114,7 +114,7 @@
           }).then(function (res) {
             if (res.ok && res.d.redirect) { window.location = res.d.redirect; return; }
             var errs = res.d.errors || {};
-            self.error = (errs.login || errs.password || [res.d.message || 'Could not sign in.'])[0];
+            self.error = (errs.login || errs.password || [res.d.message || window.svaT('Could not sign in.')])[0];
           }).catch(function () { form.submit(); }).finally(function () { self.busy = false; });
         },
       };
@@ -244,7 +244,7 @@
           var dot = e.target.closest('[data-dot]');
           if (dot) { this.go(parseInt(dot.dataset.dot, 10)); return; }
           var more = e.target.closest('[data-more]');
-          if (more) { var c = more.closest('.rv-card'); c.classList.toggle('open'); more.textContent = c.classList.contains('open') ? 'See less' : 'See more'; return; }
+          if (more) { var c = more.closest('.rv-card'); c.classList.toggle('open'); more.textContent = c.classList.contains('open') ? window.svaT('See less') : window.svaT('See more'); return; }
           var card = e.target.closest('.rv-card');
           if (card && card.dataset.pos === 'left') this.prev();
           if (card && card.dataset.pos === 'right') this.next();
@@ -335,8 +335,8 @@
             return r.json().then(function (d) { return { ok: r.ok, d: d }; });
           }).then(function (res) {
             if (!res) return;
-            if (res.ok) { self.done = true; self.message = res.d.message || 'Sent.'; form.reset(); }
-            else { self.errors = res.d.errors || { form: [res.d.message || 'Please check the form.'] }; }
+            if (res.ok) { self.done = true; self.message = res.d.message || window.svaT('Sent.'); form.reset(); }
+            else { self.errors = res.d.errors || { form: [res.d.message || window.svaT('Please check the form.')] }; }
           }).catch(function () { form.submit(); }).finally(function () { self.busy = false; });
         },
       };

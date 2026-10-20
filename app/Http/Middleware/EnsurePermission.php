@@ -12,7 +12,7 @@ class EnsurePermission
     public function handle(Request $request, Closure $next, string $permission): Response
     {
         if (! $request->user()?->hasPermission($permission)) {
-            abort(403, 'Your role does not have access to this section.');
+            abort(403, __('Your role does not have access to this section.'));
         }
         return $next($request);
     }

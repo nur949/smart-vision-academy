@@ -7,7 +7,7 @@
     <div class="panel">
         <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center">
             <div><code style="font-weight:800;color:var(--navy)">{{ $o->order_no }}</code><div class="small muted">{{ local_date($o->created_at, 'd M Y, h:i A') }}</div></div>
-            <div class="chips"><span class="tag {{ in_array($o->status, ['delivered']) ? 'tag-green' : (in_array($o->status, ['cancelled', 'returned']) ? 'tag-red' : 'tag-blue') }}">{{ $o->statusLabel() }}</span><span class="tag">{{ $o->paymentLabel() }}</span></div>
+            <div class="chips"><span class="tag {{ in_array($o->status, ['delivered']) ? 'tag-green' : (in_array($o->status, ['cancelled', 'returned']) ? 'tag-red' : 'tag-blue') }}">{{ __($o->statusLabel()) }}</span><span class="tag">{{ __($o->paymentLabel()) }}</span></div>
         </div>
         <div class="mt-2">@foreach ($o->items as $i)<div class="sum-row"><span>{{ $i->title }} × {{ num($i->quantity) }}</span><span>{{ money($i->total) }}</span></div>@endforeach</div>
         <div class="sum-row total"><span>{{ __('Total') }}</span><span>{{ money($o->total) }}</span></div>

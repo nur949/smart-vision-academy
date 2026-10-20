@@ -16,7 +16,7 @@
     </div>
     <div class="form-row">
         <div class="field"><label for="date_of_birth">{{ __('Date of birth') }}</label><input type="date" class="input" id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth', optional($user->date_of_birth)->toDateString()) }}"></div>
-        <div class="field"><label for="district">{{ __('District') }}</label><select class="select" id="district" name="district"><option value="">{{ __('Choose') }}</option>@foreach (\App\Models\Taxonomy::DISTRICTS as $d)<option @selected(old('district', $user->district) === $d)>{{ $d }}</option>@endforeach</select></div>
+        <div class="field"><label for="district">{{ __('District') }}</label><select class="select" id="district" name="district"><option value="">{{ __('Choose') }}</option>@foreach (\App\Models\Taxonomy::DISTRICTS as $d)<option value="{{ $d }}" @selected(old('district', $user->district) === $d)>{{ __($d) }}</option>@endforeach</select></div>
     </div>
     <div class="form-row">
         <div class="field"><label for="institution">{{ __('Institution') }}</label><input class="input" id="institution" name="institution" value="{{ old('institution', $user->institution) }}"></div>

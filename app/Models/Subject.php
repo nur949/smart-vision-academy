@@ -26,7 +26,7 @@ class Subject extends Model
     /** Bangla name in Bangla mode when one is set. */
     public function label(): string
     {
-        return is_bn() && $this->name_bn ? $this->name_bn : $this->name;
+        return is_bn() ? ($this->name_bn ?: __($this->name)) : $this->name;
     }
 
     public function questions()

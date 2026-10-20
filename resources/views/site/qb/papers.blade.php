@@ -50,7 +50,7 @@
                             <select name="year" class="select" data-autosubmit><option value="">{{ __('All years') }}</option>@foreach ($years as $y)<option value="{{ $y }}" @selected((string) request('year') === (string) $y)>{{ num($y) }}</option>@endforeach</select>
                         </label>
                         <label class="tp-fld"><span>{{ __('Paper type') }}</span>
-                            <select name="type" class="select" data-autosubmit><option value="">{{ __('All types') }}</option>@foreach (\App\Models\Paper::TYPES as $k => $l)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $l }}</option>@endforeach</select>
+                            <select name="type" class="select" data-autosubmit><option value="">{{ __('All types') }}</option>@foreach (\App\Models\Paper::TYPES as $k => $l)<option value="{{ $k }}" @selected(request('type') === $k)>{{ __($l) }}</option>@endforeach</select>
                         </label>
                         @if (request()->hasAny(['category', 'institution', 'post', 'subject', 'year', 'type', 'q']))
                             <a href="{{ route('qb.papers') }}" class="tp-clear">{{ __('Clear filters') }}</a>
@@ -67,7 +67,7 @@
                             <div class="qb-row-meta">
                                 @if ($paper->institution)<span>{{ $paper->institution->short_name ?: $paper->institution->label() }}</span>@endif
                                 @if ($paper->exam_date)<span>{{ local_date($paper->exam_date, 'd M Y') }}</span>@elseif ($paper->year)<span>{{ num($paper->year) }}</span>@endif
-                                <span>{{ $paper->typeLabel() }}</span>
+                                <span>{{ __($paper->typeLabel()) }}</span>
                                 <span>{{ num($paper->questions_count) }} {{ __('questions') }}</span>
                                 <span class="qb-origin qb-origin-{{ $paper->origin }}">{{ __($paper->originLabel()) }}</span>
                             </div>

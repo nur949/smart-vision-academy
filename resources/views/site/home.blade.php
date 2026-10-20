@@ -64,15 +64,15 @@
                     @if (($s->layout ?? 'image') === 'card')
                         <a href="{{ $url }}" class="hb-card {{ $i === 0 ? 'is-active' : '' }}" data-slide aria-hidden="{{ $i === 0 ? 'false' : 'true' }}" style="--c: {{ $s->color ?: '#C62F33' }}">
                             <span class="hb-text">
-                                @if ($s->tag)<span class="hb-tag">{{ $s->tag }}</span>@endif
-                                <strong class="hb-title">{{ $s->title }}</strong>
-                                @if ($s->subtitle)<span class="hb-sub">{{ $s->subtitle }}</span>@endif
+                                @if ($s->tag)<span class="hb-tag">{{ __($s->tag) }}</span>@endif
+                                <strong class="hb-title">{{ __($s->title) }}</strong>
+                                @if ($s->subtitle)<span class="hb-sub">{{ __($s->subtitle) }}</span>@endif
                                 @if ($meta)<span class="hb-meta">{{ implode(' · ', $meta) }}</span>@endif
                                 <span class="hb-foot">
                                     @if ($c)
                                         <span class="hb-price">@if ($c->isFree()){{ __('Free') }}@else{{ money($c->price()) }}@if ($c->hasDiscount())<del>{{ money($c->fee) }}</del>@endif @endif</span>
                                     @endif
-                                    <span class="hb-btn">{{ $s->button_text ?: __('See details') }} {!! icon('arrow-right') !!}</span>
+                                    <span class="hb-btn">{{ $s->button_text ? __($s->button_text) : __('See details') }} {!! icon('arrow-right') !!}</span>
                                 </span>
                             </span>
                             @if ($s->image)<span class="hb-photo"><img src="{{ media($s->image) }}" alt="" width="640" height="640" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif></span>@endif

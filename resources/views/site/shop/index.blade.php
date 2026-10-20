@@ -67,7 +67,7 @@
                             <span>{{ __('Year / Semester') }}</span>
                             <select name="year" class="select" data-autosubmit data-reset="subject" @disabled($years->isEmpty())>
                                 <option value="">{{ __('All years') }}</option>
-                                @foreach ($years as $y)<option value="{{ $y->id }}" @selected((string) request('year') === (string) $y->id)>{{ $y->name }}</option>@endforeach
+                                @foreach ($years as $y)<option value="{{ $y->id }}" @selected((string) request('year') === (string) $y->id)>{{ __($y->name) }}</option>@endforeach
                             </select>
                         </label>
                         <label class="tp-fld">
@@ -86,7 +86,7 @@
                             <span>{{ __('Book type') }}</span>
                             <select name="type" class="select" data-autosubmit>
                                 <option value="">{{ __('All types') }}</option>
-                                @foreach ($bookTypes as $k => $l)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $l }}</option>@endforeach
+                                @foreach ($bookTypes as $k => $l)<option value="{{ $k }}" @selected(request('type') === $k)>{{ __($l) }}</option>@endforeach
                             </select>
                         </label>
                         <label class="check tp-stock">

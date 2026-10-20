@@ -64,7 +64,7 @@ class Resource extends Model
     public function accessError(?User $user): ?string
     {
         if (! $this->is_active) {
-            return 'This resource is not available.';
+            return __('This resource is not available.');
         }
         if ($this->access === 'public') {
             return null;
@@ -81,7 +81,7 @@ class Resource extends Model
         if ($this->access === 'batch' && $user->hasCourseAccess($this->batch?->course_id, $this->batch_id)) {
             return null;
         }
-        return 'This resource is only for approved students of '.($this->course?->title ?? $this->batch?->course?->title ?? 'the course').'.';
+        return __('This resource is only for approved students of :course.', ['course' => $this->course?->title ?? $this->batch?->course?->title ?? __('the course')]);
     }
 
     /** Public files live in public/uploads; restricted files are stored privately. */

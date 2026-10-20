@@ -111,13 +111,13 @@ class Exam extends Model
     public function accessError(?User $user): ?string
     {
         if (! $this->is_active) {
-            return 'This exam is not available.';
+            return __('This exam is not available.');
         }
         if ($this->starts_at && $this->starts_at->isFuture()) {
-            return 'This exam starts on '.dhaka_time($this->starts_at).'.';
+            return __('This exam starts on :time.', ['time' => dhaka_time($this->starts_at)]);
         }
         if ($this->ends_at && $this->ends_at->isPast()) {
-            return 'This exam has ended.';
+            return __('This exam has ended.');
         }
         if ($this->access !== 'public' && ! $user) {
             return 'login';
@@ -126,7 +126,7 @@ class Exam extends Model
             return __('This practice set belongs to another student.');
         }
         if ($this->access === 'course' && ! $user->isStaff() && ! $user->hasCourseAccess($this->course_id, $this->batch_id)) {
-            return 'This exam is only for approved students of '.($this->course?->title ?? 'the course').'.';
+            return __('This exam is only for approved students of :course.', ['course' => $this->course?->title ?? __('the course')]);
         }
 
         return null;

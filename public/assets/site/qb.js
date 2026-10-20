@@ -17,7 +17,7 @@
       var open = ans.hasAttribute('hidden');
       if (open) { ans.removeAttribute('hidden'); } else { ans.setAttribute('hidden', ''); }
       card.classList.toggle('answer-open', open);
-      var sp = show.querySelector('span'); if (sp) sp.textContent = open ? 'Hide answer' : 'Show answer';
+      var sp = show.querySelector('span'); if (sp) sp.textContent = open ? window.svaT('Hide answer') : window.svaT('Show answer');
       return;
     }
     var bm = e.target.closest('[data-bookmark]');
@@ -34,7 +34,7 @@
       post(rd.dataset.read, { read: nowRead }).then(function () {
         rd.classList.toggle('on', nowRead);
         if (card2) card2.classList.toggle('is-read', nowRead);
-        var sp2 = rd.querySelector('span'); if (sp2) sp2.textContent = nowRead ? 'Read' : 'Mark read';
+        var sp2 = rd.querySelector('span'); if (sp2) sp2.textContent = nowRead ? window.svaT('Read') : window.svaT('Mark read');
       }).catch(function () {});
       return;
     }
@@ -72,8 +72,8 @@
       document.querySelectorAll('.qb-q').forEach(function (c) {
         var ans = c.querySelector('.qb-answer'), btn = c.querySelector('[data-show-answer] span');
         if (!ans) return;
-        if (all.checked) { ans.removeAttribute('hidden'); c.classList.add('answer-open'); if (btn) btn.textContent = 'Hide answer'; }
-        else { ans.setAttribute('hidden', ''); c.classList.remove('answer-open'); if (btn) btn.textContent = 'Show answer'; }
+        if (all.checked) { ans.removeAttribute('hidden'); c.classList.add('answer-open'); if (btn) btn.textContent = window.svaT('Hide answer'); }
+        else { ans.setAttribute('hidden', ''); c.classList.remove('answer-open'); if (btn) btn.textContent = window.svaT('Show answer'); }
       });
     });
   }
