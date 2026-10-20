@@ -67,6 +67,11 @@
   document.addEventListener('change', function (e) {
     var el = e.target.closest ? e.target.closest('[data-autosubmit]') : null;
     if (!el || !el.form) return;
+    // Dependent filters (e.g. year under programme) are cleared so a stale choice cannot empty the list.
+    (el.getAttribute('data-reset') || '').split(',').forEach(function (name) {
+      var dep = name && el.form.elements[name.trim()];
+      if (dep) dep.value = '';
+    });
     if (el.form.requestSubmit) el.form.requestSubmit(); else el.form.submit();
   });
 

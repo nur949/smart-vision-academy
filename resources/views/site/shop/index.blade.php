@@ -58,23 +58,28 @@
                         @foreach (request()->except(['programme', 'year', 'subject', 'type', 'in_stock', 'page']) as $k => $v)@if (is_string($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif @endforeach
                         <label class="tp-fld">
                             <span>{{ __('Programme') }}</span>
-                            <select name="programme" class="select" data-autosubmit>
+                            <select name="programme" class="select" data-autosubmit data-reset="year,subject">
                                 <option value="">{{ __('All programmes') }}</option>
                                 @foreach ($programmes as $p)<option value="{{ $p->slug }}" @selected(request('programme') === $p->slug)>{{ $p->short_name ?: $p->name }}</option>@endforeach
                             </select>
                         </label>
                         <label class="tp-fld">
                             <span>{{ __('Year / Semester') }}</span>
-                            <select name="year" class="select" data-autosubmit @disabled(! $programme)>
+                            <select name="year" class="select" data-autosubmit data-reset="subject" @disabled($years->isEmpty())>
                                 <option value="">{{ __('All years') }}</option>
-                                @if ($programme)@foreach ($programme->years as $y)<option value="{{ $y->id }}" @selected((string) request('year') === (string) $y->id)>{{ $y->name }}</option>@endforeach @endif
+                                @foreach ($years as $y)<option value="{{ $y->id }}" @selected((string) request('year') === (string) $y->id)>{{ $y->name }}</option>@endforeach
                             </select>
                         </label>
                         <label class="tp-fld">
                             <span>{{ __('Subject') }}</span>
                             <select name="subject" class="select" data-autosubmit>
                                 <option value="">{{ __('All subjects') }}</option>
-                                @foreach ($subjects as $s)<option value="{{ $s->id }}" @selected((string) request('subject') === (string) $s->id)>{{ $s->label() }}</option>@endforeach
+                                {{-- Same subject name can exist under several programmes, so group them when no programme is chosen. --}}
+                                @foreach ($subjects->groupBy(fn ($s) => $programme ? '' : ($s->programme?->short_name ?: $s->programme?->name ?: __('General'))) as $group => $items)
+                                    @if ($group !== '')<optgroup label="{{ $group }}">@endif
+                                    @foreach ($items as $s)<option value="{{ $s->id }}" @selected((string) request('subject') === (string) $s->id)>{{ $s->label() }}</option>@endforeach
+                                    @if ($group !== '')</optgroup>@endif
+                                @endforeach
                             </select>
                         </label>
                         <label class="tp-fld">
@@ -88,7 +93,7 @@
                             <input type="checkbox" name="in_stock" value="1" data-autosubmit @checked(request('in_stock'))>
                             <span>{{ __('In stock only') }}</span>
                         </label>
-                        @if (request()->hasAny(['programme', 'year', 'subject', 'type', 'in_stock']))
+                        @if (collect(['programme', 'year', 'subject', 'type', 'in_stock'])->contains(fn ($k) => request()->filled($k)))
                             <a href="{{ request()->fullUrlWithQuery(['programme' => null, 'year' => null, 'subject' => null, 'type' => null, 'in_stock' => null, 'page' => null]) }}" class="tp-clear">{{ __('Clear filters') }}</a>
                         @endif
                     </form>

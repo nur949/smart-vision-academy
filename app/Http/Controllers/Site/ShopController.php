@@ -30,11 +30,16 @@ class ShopController extends Controller
         if ($programme) {
             $query->where('programme_id', $programme->id);
         }
-        if ($request->filled('year')) {
-            $query->where('academic_year_id', (int) $request->get('year'));
+        // A year only counts when it belongs to the chosen programme (stale after a programme change).
+        $yearId = $programme && $request->filled('year')
+            ? \App\Models\AcademicYear::where('programme_id', $programme->id)->whereKey((int) $request->get('year'))->value('id')
+            : null;
+        if ($yearId) {
+            $query->where('academic_year_id', $yearId);
         }
-        if ($request->filled('subject')) {
-            $query->where('subject_id', (int) $request->get('subject'));
+        $subjectId = $request->filled('subject') ? (int) $request->get('subject') : null;
+        if ($subjectId) {
+            $query->where('subject_id', $subjectId);
         }
         if (($t = $request->get('type')) && isset(Taxonomy::BOOK_TYPES[$t])) {
             $query->where('book_type', $t);
@@ -62,11 +67,19 @@ class ShopController extends Controller
             ->filter(fn ($m) => collect($m->familyIds())->intersect($catIdsWithBooks)->isNotEmpty())->values();
 
         $allCount = Book::active()->count();
-        $bookTypes = Taxonomy::BOOK_TYPES;
-        $programmes = Programme::active()->with(['years' => fn ($q) => $q->ordered(), 'subjects' => fn ($q) => $q->active()])->ordered()->get();
-        $subjects = Subject::active()->ordered()->get();
+        // Filter options list only values that have active books, so no choice leads to an empty page.
+        $bookFacets = Book::active();
+        $bookTypes = array_intersect_key(Taxonomy::BOOK_TYPES, array_flip((clone $bookFacets)->distinct()->pluck('book_type')->filter()->all()));
+        $programmes = Programme::active()->whereIn('id', (clone $bookFacets)->whereNotNull('programme_id')->distinct()->pluck('programme_id'))->ordered()->get();
+        $years = $programme
+            ? \App\Models\AcademicYear::where('programme_id', $programme->id)->whereIn('id', (clone $bookFacets)->where('programme_id', $programme->id)->whereNotNull('academic_year_id')->distinct()->pluck('academic_year_id'))->ordered()->get()
+            : collect();
+        $subjects = Subject::whereIn('id', (clone $bookFacets)
+            ->when($programme, fn ($q) => $q->where('programme_id', $programme->id))
+            ->when($yearId, fn ($q) => $q->where('academic_year_id', $yearId))
+            ->whereNotNull('subject_id')->distinct()->pluck('subject_id'))->with('programme:id,short_name,name')->orderBy('name')->get();
 
-        return view('site.shop.index', compact('books', 'groups', 'allCount', 'category', 'programme', 'bookTypes', 'programmes', 'subjects'));
+        return view('site.shop.index', compact('books', 'groups', 'allCount', 'category', 'programme', 'bookTypes', 'programmes', 'years', 'subjects'));
     }
 
     public function show(string $slug)

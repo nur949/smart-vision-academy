@@ -88,6 +88,7 @@ class DatabaseSeeder extends Seeder
         $this->call(BranchSeeder::class);
         // Publications: representative books across the five book categories.
         $this->call(BooksCatalogSeeder::class);
+        $this->call(BookFacetsSeeder::class);
         // Question Bank & Practice: categories, institutions, posts, papers, model tests.
         $this->call(QuestionBankSeeder::class);
         // Career & Research, Training and More pages.
