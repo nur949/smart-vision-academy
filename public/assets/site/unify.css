@@ -111,7 +111,7 @@
 :root { --lav: #F5F6F8; --lav-2: #E8EAEE; --tint-a: #F5F6F8; --teal-soft: #F5F6F8; }
 .tp-filters details { background: var(--u-grey); border-color: var(--u-line); }
 .tp-filters summary { color: var(--u-ink); }
-@media (max-width: 991px) {
+@media (max-width: 860px) {
   /* Stacked layout: two filters per row so the book list starts sooner */
   .tp-filter-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
   .tp-filter-form .tp-stock, .tp-filter-form .tp-clear { grid-column: 1 / -1; }
@@ -266,3 +266,5 @@ h1, h2, h3, p, li, td, dd, a { overflow-wrap: break-word; }
   .bk-panel .ml-arrow { display: none; }
   .bk-all { height: 34px; padding: 0 12px; font-size: .85rem; }
 }
+/* Bangla: tracking splits conjunct clusters visually, keep it at zero */
+body.lang-bn h4, body.lang-bn h5, body.lang-bn h6, body.lang-bn .tbtn, body.lang-bn .btn, body.lang-bn .ml-btn { letter-spacing: 0; }

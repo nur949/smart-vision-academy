@@ -15,7 +15,7 @@
   --teal: #0f766e; --teal-2: #14b8a6; --teal-soft: #e6f6f3;
   --lav: #ede9fe; --lav-2: #ddd6fe; --lav-ink: #4c3fb5;
   --tint-a: #e6f6f3; --tint-b: #eef1fb; --tint-c: #fdecec; --tint-d: #fff4e6;
-  --font: "Plus Jakarta Sans", "Bornomala", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Bornomala", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 .stu-body.lang-bn { --font: "Bornomala", "Plus Jakarta Sans", system-ui, sans-serif; }
 .stu-body .icon { flex-shrink: 0; }

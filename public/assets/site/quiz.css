@@ -7,7 +7,7 @@
   --teal: #0f766e; --teal-2: #14b8a6; --teal-soft: #e6f6f3;
   --purple: #5B3DF5; --purple-soft: #EEEAFE;
   --dark: #0B0F19; --ink: #111827; --text: #374151; --muted: #6B7280; --line: #E8EAEE; --grey: #F5F6F8;
-  --font: "Plus Jakarta Sans", "Bornomala", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Bornomala", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 110px; }

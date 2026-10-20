@@ -1,11 +1,11 @@
-/* Bornomala, self-hosted. Limited to the Bengali block so Latin text keeps Plus Jakarta Sans / Montserrat. */
+/* Bornomala, self-hosted. Bengali block plus the space (Latin spaces are too narrow between Bangla words); other Latin text keeps Plus Jakarta Sans / Montserrat. */
 @font-face {
   font-family: "Bornomala";
   src: url("Bornomala-Regular.ttf") format("truetype");
   font-weight: 100 500;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+  unicode-range: U+0020, U+00A0, U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
 }
 @font-face {
   font-family: "Bornomala";
@@ -13,5 +13,5 @@
   font-weight: 600 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+  unicode-range: U+0020, U+00A0, U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
 }

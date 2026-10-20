@@ -29,7 +29,7 @@
   --shadow-sm: 0 1px 2px rgba(15, 42, 68, .06), 0 1px 1px rgba(15, 42, 68, .04);
   --shadow: 0 10px 30px -12px rgba(15, 42, 68, .22);
   --shadow-lg: 0 30px 60px -24px rgba(15, 42, 68, .35);
-  --font: "Plus Jakarta Sans", "Bornomala", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Bornomala", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --bn: "Bornomala", "Plus Jakarta Sans", sans-serif;
   --header-h: 72px;
 }
@@ -920,7 +920,7 @@ body.no-scroll { overflow: hidden; }
    flat buttons, plain section headings (no handwriting, grain or doodles).
    =================================================================== */
 :root {
-  --font: "Plus Jakarta Sans", "Bornomala", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Bornomala", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --navy: #13235f; --navy-2: #1a2b6d; --navy-3: #0c1845;
   --teal: #0f766e; --teal-2: #14b8a6; --teal-soft: #e6f6f3;
   --orange: #b51d21; --orange-2: #9e1b1c;

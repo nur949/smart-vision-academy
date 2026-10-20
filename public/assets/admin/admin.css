@@ -17,7 +17,7 @@
   --tblr-primary: #13235f;
   --tblr-primary-rgb: 19, 35, 95;
   --tblr-primary-darken: #0c1845;
-  --tblr-font-sans-serif: "Montserrat", "Bornomala", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --tblr-font-sans-serif: "Bornomala", "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --tblr-border-radius: 8px;
   --tblr-body-color: #1f2937;
 }
