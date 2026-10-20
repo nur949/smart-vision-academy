@@ -16,9 +16,12 @@ class NavbarTest extends TestCase
 
     public function test_live_search_returns_grouped_results(): void
     {
+        // Group labels follow the visitor's language (Bangla by default, English via the locale cookie).
         $this->getJson('/nav/suggest?q=bnmc')->assertOk()
-            ->assertJsonPath('groups.0.label', 'Courses')
+            ->assertJsonPath('groups.0.label', 'কোর্স')
             ->assertJsonStructure(['groups' => [['label', 'items' => [['title', 'meta', 'url']]]], 'all']);
+        $this->withCredentials()->withUnencryptedCookie('locale', 'en')->getJson('/nav/suggest?q=bnmc')->assertOk()
+            ->assertJsonPath('groups.0.label', 'Courses');
         $this->getJson('/nav/suggest?q=a')->assertOk()->assertJsonPath('groups', []);
     }
 

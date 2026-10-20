@@ -274,24 +274,41 @@ body.lang-bn h4, body.lang-bn h5, body.lang-bn h6, body.lang-bn .tbtn, body.lang
 
 /* ---------- Navbar + page width ----------
    One container width for header and content so the logo lines up with
-   page content. The full menu needs ~1250px, so the header search is an
-   icon (search page) and the drawer takes over below 1240px. */
+   page content. Main links: Home, Coaching, Publications, More (the rest
+   live in More), which leaves room for the live search box. Below 1100px
+   the drawer takes over and the search icon opens the same live search
+   under the header. */
 .container { max-width: 1320px; }
 .tn-inner { gap: 14px; }
-.tn-nav { gap: 0; }
-.tn-nav .nav-link { padding: .5rem .55rem; font-size: .9rem; }
-.tn-actions { gap: 4px; flex-shrink: 0; }
 .tn .brand { flex-shrink: 0; }
-.tn .tn-search { display: none; }
-.tn-search-ic { display: inline-grid; }
-@media (max-width: 1320px) { .tn-nav .nav-link { padding: .5rem .4rem; font-size: .86rem; } }
-@media (max-width: 1240px) {
+.tn-nav { gap: 0; }
+.tn-nav .nav-link { padding: .5rem .6rem; font-size: .92rem; }
+.tn-actions { gap: 4px; flex-shrink: 0; }
+.tn .tn-search { display: block; flex: 1 1 320px; max-width: 420px; min-width: 200px; position: relative; }
+.tn-search-ic { display: none; }
+.tn-search-pop { position: relative; }
+.tn-results { width: 100%; min-width: 320px; }
+.tn-nav .drop a.is-current { color: var(--u-red); background: var(--u-grey); }
+.drop-sep { display: block; height: 1px; background: var(--u-line); margin: 6px 4px; }
+@media (max-width: 1100px) {
   .tn-nav { display: none; }
   .tn .menu-btn { display: inline-grid; }
-  .tn-actions { margin-left: auto; }
+  .tn .tn-search { flex: 0 0 auto; min-width: 0; max-width: none; margin-left: auto; position: static; }
+  .tn-actions { margin-left: 0; }
+  .tn-search-ic { display: inline-grid; }
+  /* The box drops in under the header and spans the screen */
+  .tn-search-pop { display: none; position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-bottom: 1px solid var(--u-line); box-shadow: 0 16px 30px -20px rgba(17, 24, 39, .45); padding: 12px 16px 14px; z-index: 75; }
+  .tn-search.is-open .tn-search-pop { display: block; }
+  .tn-search.is-open .tn-search-ic { background: var(--u-grey); color: var(--u-ink); }
+  .tn-search-pop .tn-search-box { height: 48px; }
+  .tn-search-pop .tn-search-box input { font-size: 16px; }
+  .tn-results { position: static; width: 100%; min-width: 0; margin-top: 8px; max-height: 60vh; box-shadow: none; }
 }
-/* Smallest phones: search lives in the drawer */
-@media (max-width: 359px) { .tn .tn-search-ic { display: none; } }
+@media (max-width: 359px) {
+  .tn .tn-search-ic, .tn-actions .icon-btn, .tn .menu-btn { width: 32px; height: 32px; }
+  .tn-login { padding: 0 .6rem; font-size: .82rem; }
+  .tn .brand-logo-full { height: 30px; }
+}
 
 /* Training card footer: when price and two buttons do not fit (longer Bangla labels), the buttons move to their own row */
 .tr-foot { flex-wrap: wrap; }

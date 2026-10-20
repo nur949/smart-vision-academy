@@ -37,6 +37,8 @@
         get showHint() { return this.q.length < 2; },
         get allUrl() { return this.all || ('/search?q=' + encodeURIComponent(this.q)); },
         get showPanel() { return this.open && this.q.length >= 2; },
+        get boxClass() { return this.open ? 'is-open' : ''; },
+        get expandedAttr() { return this.open ? 'true' : 'false'; },
         openPanel: function () { this.open = true; },
         toggle: function () {
           this.open = !this.open;

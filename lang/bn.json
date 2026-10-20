@@ -1624,5 +1624,8 @@
     ":title is out of stock.": ":title স্টকে নেই।",
     "Only :n copies of :title are available.": ":title এর মাত্র :n কপি আছে।",
     "Choose a payment method.": "একটি পেমেন্ট মাধ্যম বেছে নাও।",
-    "Transaction ID can contain only letters, numbers and dashes.": "ট্রানজ্যাকশন আইডিতে শুধু অক্ষর, সংখ্যা আর ড্যাশ থাকতে পারে।"
+    "Transaction ID can contain only letters, numbers and dashes.": "ট্রানজ্যাকশন আইডিতে শুধু অক্ষর, সংখ্যা আর ড্যাশ থাকতে পারে।",
+    ":n min test": ":n মিনিটের টেস্ট",
+    "Question paper": "প্রশ্নপত্র",
+    "Trainings": "ট্রেনিং"
 }
