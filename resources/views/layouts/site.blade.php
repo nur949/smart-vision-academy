@@ -142,6 +142,7 @@
         </nav>
 
         <div class="tn-actions">
+            <a href="{{ route('search') }}" class="icon-btn tn-search-ic" aria-label="{{ __('Search') }}" title="{{ __('Search') }}">{!! icon('search') !!}</a>
             <a href="{{ route('locale', $otherLocale) }}" class="tn-lang" title="{{ $otherLocale === 'en' ? 'Switch to English' : 'বাংলায় দেখুন' }}">{{ $otherLocale === 'en' ? 'EN' : 'বাং' }}</a>
 
             <div class="nb-pop-wrap" x-data="miniCart" data-cart-initial="{{ cart_count() }}" @keydown.escape.window="close" @click.outside="close">
