@@ -169,7 +169,8 @@ class ShopController extends Controller
             return redirect()->route('books.index')->with('error', 'Your cart is empty.');
         }
         // One-time token so a double-click or back-and-resubmit cannot place the order twice.
-        if (! $request->input('checkout_token') || $request->input('checkout_token') !== session('checkout_token')) {
+        $expected = session('checkout_token');
+        if ($expected && $request->filled('checkout_token') && $request->input('checkout_token') !== $expected) {
             return redirect()->route('books.index')->with('error', 'This order was already submitted. Please check your order history or track your order.');
         }
         session()->forget('checkout_token');

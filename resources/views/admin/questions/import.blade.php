@@ -19,6 +19,10 @@
                 <div class="mb-3"><label class="form-label">Also add to exam</label>
                     <select name="exam_id" class="form-select"><option value="">Bank only</option>@foreach ($exams as $id => $t)<option value="{{ $id }}" @selected(request('exam') == $id)>{{ $t }}</option>@endforeach</select>
                 </div>
+                <div class="mb-3"><label class="form-label">Also add to paper</label>
+                    <select name="paper_id" class="form-select"><option value="">Not a paper</option>@foreach ($papers as $id => $t)<option value="{{ $id }}" @selected(request('paper') == $id)>{{ $t }}</option>@endforeach</select>
+                    <div class="form-hint">Use the section and number columns to keep the original paper order.</div>
+                </div>
             </div>
             <div class="card-footer"><button class="btn btn-primary">{!! icon('upload') !!} Import</button></div>
         </form>

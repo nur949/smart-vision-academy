@@ -98,6 +98,7 @@ class Exam extends Model
         if ($this->ends_at && $this->ends_at->isPast()) {
             return 'Ended';
         }
+
         return 'Live';
     }
 
@@ -127,6 +128,7 @@ class Exam extends Model
         if ($this->access === 'course' && ! $user->isStaff() && ! $user->hasCourseAccess($this->course_id, $this->batch_id)) {
             return 'This exam is only for approved students of '.($this->course?->title ?? 'the course').'.';
         }
+
         return null;
     }
 

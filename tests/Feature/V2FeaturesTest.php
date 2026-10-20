@@ -31,7 +31,7 @@ class V2FeaturesTest extends TestCase
     {
         $this->get('/all-course')->assertOk()->assertSee('সকল কোর্স');
         $this->get('/practice')->assertOk()->assertSee('ফ্রি MCQ প্র্যাকটিস');
-        $this->get('/shop')->assertOk()->assertSee('শপ');
+        $this->get('/shop')->assertOk()->assertSee('ভর্তি বই');
         $this->get('/faq')->assertOk();
         $this->get('/coaching')->assertRedirect('/all-course');
         $this->get('/publications')->assertRedirect('/shop');

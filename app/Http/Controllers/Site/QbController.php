@@ -8,6 +8,8 @@ use App\Models\Paper;
 use App\Models\QbCategory;
 use App\Models\QbInstitution;
 use App\Models\QbPost;
+use App\Models\QbPracticeAnswer;
+use App\Models\QbStudyLog;
 use App\Models\Question;
 use App\Models\QuestionReport;
 use App\Models\Subject;
@@ -15,6 +17,7 @@ use App\Services\ExamRunner;
 use App\Support\Uploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /** Question Bank & Practice: paper catalogue, read and solve, navigation and learner actions. */
@@ -245,14 +248,14 @@ class QbController extends Controller
         $correct = (int) $data['selected'] === (int) $question->correct_option;
         $user = $request->user();
         if ($user) {
-            $row = \App\Models\QbPracticeAnswer::firstOrNew(['user_id' => $user->id, 'question_id' => $question->id]);
+            $row = QbPracticeAnswer::firstOrNew(['user_id' => $user->id, 'question_id' => $question->id]);
             $row->selected_option = (int) $data['selected'];
             $row->is_correct = $correct;
             $row->attempts = ($row->attempts ?? 0) + 1;
             $row->correct_count = ($row->correct_count ?? 0) + ($correct ? 1 : 0);
             $row->save();
             DB::table('qb_reads')->updateOrInsert(['user_id' => $user->id, 'question_id' => $question->id], ['created_at' => now()]);
-            \App\Models\QbStudyLog::track($user->id, 20, 1, $correct ? 1 : 0);
+            QbStudyLog::track($user->id, 20, 1, $correct ? 1 : 0);
         }
 
         return response()->json([
@@ -341,7 +344,7 @@ class QbController extends Controller
             abort_unless($paper->canDownload(), 403);
             $paper->increment('download_count');
 
-            return response()->download($abs, \Illuminate\Support\Str::slug($paper->title_en ?: $paper->slug).'.pdf');
+            return response()->download($abs, Str::slug($paper->title_en ?: $paper->slug).'.pdf');
         }
 
         return response()->file($abs, ['Content-Disposition' => 'inline', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);

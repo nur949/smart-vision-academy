@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Question extends Model
@@ -76,6 +75,7 @@ class Question extends Model
     {
         if ($this->type !== 'mcq') {
             $this->forceFill(['options' => null, 'correct_option' => null])->save();
+
             return;
         }
         $raw = array_map(fn ($o) => clean_dashes(trim((string) $o)), (array) $request->input('options', []));
@@ -92,6 +92,7 @@ class Question extends Model
             return [];
         }
         $filled = array_filter((array) $request->input('options', []), fn ($o) => trim((string) $o) !== '');
+
         return [
             'options' => [function ($attr, $v, $fail) use ($filled) {
                 if (count($filled) < 2) {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Exam;
+use App\Models\Paper;
 use App\Models\Question;
 use App\Models\Subject;
 use App\Support\Spreadsheet;
@@ -17,13 +18,15 @@ use Illuminate\Support\Facades\DB;
  */
 class QuestionImportController extends Controller
 {
-    public const HEADERS = ['type', 'subject', 'topic', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'answer', 'marks', 'explanation', 'difficulty'];
+    public const HEADERS = ['type', 'subject', 'topic', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'option_e', 'answer', 'marks', 'explanation', 'difficulty', 'origin', 'model_answer', 'guidance', 'section', 'number'];
 
     public function form(Request $request)
     {
         $exams = Exam::forStaff($request->user())->orderBy('title')->pluck('title', 'id');
         $subjects = Subject::orderBy('name')->pluck('name', 'id');
-        return view('admin.questions.import', compact('exams', 'subjects'));
+        $papers = Paper::orderByDesc('exam_date')->pluck('title', 'id');
+
+        return view('admin.questions.import', compact('exams', 'subjects', 'papers'));
     }
 
     public function template(Request $request)
@@ -33,6 +36,7 @@ class QuestionImportController extends Controller
             ['mcq', 'Anatomy and Physiology', 'Heart', 'Which chamber of the heart pumps blood to the body?', 'Right atrium', 'Right ventricle', 'Left atrium', 'Left ventricle', '', 'D', '1', 'The left ventricle pumps oxygenated blood into the aorta.', 'medium'],
             ['written', 'Community Health Nursing', 'Primary health care', 'Write five elements of primary health care.', '', '', '', '', '', '', '5', '', 'medium'],
         ];
+
         return Spreadsheet::download('question-import-template', self::HEADERS, $rows, $request->get('format') === 'csv' ? 'csv' : 'xlsx');
     }
 
@@ -42,6 +46,7 @@ class QuestionImportController extends Controller
             'file' => 'required|file|mimes:xlsx,csv,txt|max:10240',
             'subject_id' => 'nullable|exists:subjects,id',
             'exam_id' => 'nullable|exists:exams,id',
+            'paper_id' => 'nullable|exists:papers,id',
         ]);
         $file = $request->file('file');
         $ext = strtolower($file->getClientOriginalExtension());
@@ -63,6 +68,7 @@ class QuestionImportController extends Controller
                 $text = clean_dashes($r['question'] ?? '');
                 if ($text === '') {
                     $errors[] = "Row {$line}: question is empty.";
+
                     continue;
                 }
                 $type = strtolower($r['type'] ?? 'mcq') === 'written' ? 'written' : 'mcq';
@@ -91,32 +97,44 @@ class QuestionImportController extends Controller
                     $correct = $map[$ans] ?? null;
                     if (count($options) < 2) {
                         $errors[] = "Row {$line}: an MCQ needs at least two options.";
+
                         continue;
                     }
                     if ($correct === null || $correct >= count($options)) {
                         $errors[] = "Row {$line}: answer must be A, B, C or D and match a filled option.";
+
                         continue;
                     }
                 }
 
+                $origin = in_array($r['origin'] ?? '', ['previous', 'reconstructed', 'model'], true) ? $r['origin'] : 'model';
                 $q = Question::create([
                     'subject_id' => $subjectId, 'topic' => $r['topic'] ?? null, 'type' => $type, 'question' => $text,
                     'options' => $options, 'correct_option' => $correct,
                     'marks' => is_numeric($r['marks'] ?? null) ? (float) $r['marks'] : 1,
                     'explanation' => ($r['explanation'] ?? '') !== '' ? clean_dashes($r['explanation']) : null,
+                    'model_answer' => ($r['model_answer'] ?? '') !== '' ? clean_dashes($r['model_answer']) : null,
+                    'answer_guidance' => ($r['guidance'] ?? '') !== '' ? clean_dashes($r['guidance']) : null,
+                    'origin' => $origin,
                     'difficulty' => in_array($r['difficulty'] ?? '', ['easy', 'medium', 'hard'], true) ? $r['difficulty'] : 'medium',
                     'created_by' => $request->user()->id, 'is_active' => true,
                 ]);
-                $ids[] = $q->id;
+                $ids[$q->id] = ['section' => trim((string) ($r['section'] ?? '')) ?: null, 'number' => is_numeric($r['number'] ?? null) ? (int) $r['number'] : null];
                 $created++;
             }
         });
 
-        if ($exam && $ids) {
+        $qIds = array_keys($ids);
+        if ($exam && $qIds) {
             $next = (int) $exam->questions()->max('exam_question.sort_order');
-            $exam->questions()->syncWithoutDetaching(collect($ids)->mapWithKeys(fn ($id) => [$id => ['sort_order' => ++$next]])->all());
+            $exam->questions()->syncWithoutDetaching(collect($qIds)->mapWithKeys(fn ($id) => [$id => ['sort_order' => ++$next]])->all());
         }
-        ActivityLog::record('questions.import', $exam, "Imported {$created} questions".($exam ? " into {$exam->title}" : '').', '.count($errors).' rows skipped');
+        $paper = $request->filled('paper_id') ? Paper::find($request->input('paper_id')) : null;
+        if ($paper && $qIds) {
+            $next = (int) DB::table('paper_question')->where('paper_id', $paper->id)->max('number');
+            $paper->questions()->syncWithoutDetaching(collect($ids)->mapWithKeys(fn ($m, $id) => [$id => ['number' => $m['number'] ?? ++$next, 'section' => $m['section']]])->all());
+        }
+        ActivityLog::record('questions.import', $exam ?? $paper, "Imported {$created} questions".($exam ? " into {$exam->title}" : ($paper ? " into {$paper->title}" : '')).', '.count($errors).' rows skipped');
 
         return back()->with($created ? 'success' : 'error', "{$created} questions imported.".($errors ? ' '.count($errors).' rows were skipped.' : ''))
             ->with('import_errors', array_slice($errors, 0, 50));
