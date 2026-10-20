@@ -69,6 +69,8 @@
                         <td>
                             <form method="POST" action="{{ route('admin.payments.training', $r) }}" class="btn-list flex-nowrap">@csrf
                                 <button name="result" value="approved" class="btn btn-sm btn-outline-success">Approve</button>
+                                <input name="reason" class="form-control form-control-sm" placeholder="Reason (for correction/reject)" style="max-width:180px">
+                                <button name="result" value="correction" class="btn btn-sm btn-outline-warning">Ask correction</button>
                                 <button name="result" value="rejected" class="btn btn-sm btn-outline-danger">Reject</button>
                             </form>
                         </td>

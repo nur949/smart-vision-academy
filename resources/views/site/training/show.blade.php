@@ -3,73 +3,114 @@
 @section('description', $training->meta_description ?: $training->excerpt)
 @section('og_image', media($training->image) ?? '')
 
+@php
+    $av = $training->availability();
+    $editable = $mine && $mine->kind === 'registration' && $mine->status === 'correction';
+@endphp
+
 @section('content')
-@include('site.partials.page-hero', ['crumbs' => ['Training' => route('trainings.index'), $training->title => null], 'kicker' => 'Professional training', 'title' => $training->title, 'text' => $training->excerpt])
+@include('site.partials.page-hero', ['crumbs' => ['Professional Training' => route('trainings.index'), $training->title => null], 'title' => $training->title, 'text' => $training->excerpt])
 
 <section class="page-body">
-    <div class="container cart-layout">
-        <div>
-            <div class="fact-grid content-block">
-                <div class="fact"><small>Starts</small><strong>{{ $training->starts_at ? dhaka_time($training->starts_at) : 'To be announced' }}</strong></div>
-                <div class="fact"><small>Schedule</small><strong>{{ $training->schedule ?: '-' }}</strong></div>
-                <div class="fact"><small>{{ $training->mode === 'online' ? 'Platform' : 'Venue' }}</small><strong>{{ $training->mode === 'online' ? ($training->platform ?: 'Online') : ($training->venue ?: '-') }}</strong></div>
-                <div class="fact"><small>Fee</small><strong>{{ (float) $training->fee > 0 ? money($training->fee) : 'Free' }}</strong></div>
-                <div class="fact"><small>Seats left</small><strong>{{ $training->seatsLeft() ?? 'Open' }}</strong></div>
-                <div class="fact"><small>Register by</small><strong>{{ $training->registration_deadline ? dhaka_date($training->registration_deadline) : 'Until full' }}</strong></div>
-            </div>
-            @if ($training->image)<img src="{{ media($training->image) }}" alt="{{ $training->title }}" style="border-radius:22px" class="mb-3">@endif
-            @if ($training->outcomes)<div class="content-block"><h2>What you will learn</h2><ul class="include-list">@foreach ($training->outcomes as $o)<li>{!! icon('check-circle') !!} {{ $o }}</li>@endforeach</ul></div>@endif
-            @if ($training->description)<div class="content-block"><h2>Details</h2><div class="prose">{!! $training->description !!}</div></div>@endif
+    <div class="container detail-layout">
+        <article>
+            <dl class="sv-factgrid">
+                <div><dt>Status</dt><dd><span class="tr-badge {{ $av }}">{{ $training->availabilityLabel() }}</span></dd></div>
+                @if ($training->categoryLabel())<div><dt>Category</dt><dd>{{ $training->categoryLabel() }}</dd></div>@endif
+                <div><dt>Mode</dt><dd>{{ \App\Models\Taxonomy::TRAINING_MODES[$training->mode] ?? 'Offline' }}</dd></div>
+                <div><dt>Date</dt><dd>{{ $training->starts_at ? local_date($training->starts_at, 'd M Y, h:i A') : 'To be confirmed' }}</dd></div>
+                @if ($training->duration_hours)<div><dt>Learning hours</dt><dd>{{ num((float) $training->duration_hours) }} hours</dd></div>@endif
+                <div><dt>Fee</dt><dd>{{ $training->isFree() ? 'Free' : money($training->fee) }}</dd></div>
+                @if ($training->seats)<div><dt>Seats left</dt><dd>{{ num($training->seatsLeft()) }} of {{ num($training->seats) }}</dd></div>@endif
+            </dl>
+
+            @if ($training->image)<img src="{{ media($training->image) }}" alt="{{ $training->title }}" style="border-radius:14px;margin-bottom:1rem">@endif
+            @if ($training->description)<div class="sv-block"><h2>Overview</h2><div class="prose">{!! $training->description !!}</div></div>@endif
+            @if ($training->audience)<div class="sv-block sv-tint-a"><h2>Who should attend</h2><p>{{ $training->audience }}</p></div>@endif
+            @if ($training->outcomes)<div class="sv-block"><h2>Learning outcomes</h2><ul class="include-list">@foreach ($training->outcomes as $o)<li>{!! icon('check-circle') !!} {{ $o }}</li>@endforeach</ul></div>@endif
+            @if ($training->modules)
+                <div class="sv-block"><h2>Sessions</h2><div class="tr-modules">@foreach ($training->modules as $i => $m)<div class="tr-module"><strong>{{ $i + 1 }}. {{ $m['label'] ?? '' }}</strong><span>{{ $m['value'] ?? '' }}</span></div>@endforeach</div></div>
+            @endif
+            @if ($training->practical)<div class="sv-block sv-tint-b"><h2>Practical learning</h2><p>{{ $training->practical }}</p></div>@endif
             @if ($training->trainer)
-                <div class="content-block">
-                    <h2>Trainer</h2>
-                    <div class="instructor-card">
-                        <span class="pic">@if ($training->trainer_photo)<img src="{{ media($training->trainer_photo) }}" alt="{{ $training->trainer }}">@else{{ initials($training->trainer) }}@endif</span>
-                        <div><strong style="color:var(--ink)">{{ $training->trainer }}</strong><p class="small muted mb-0 mt-1">{{ $training->trainer_bio }}</p></div>
-                    </div>
+                <div class="sv-block sv-mentor">
+                    @if ($training->trainer_photo)<img src="{{ media($training->trainer_photo) }}" alt="{{ $training->trainer }}" loading="lazy">@else<span class="sv-ic">{!! icon('user') !!}</span>@endif
+                    <div><h2>{{ $training->trainer }}</h2>@if ($training->trainer_bio)<p>{{ $training->trainer_bio }}</p>@endif @if ($training->provider)<p class="small muted">Provider: {{ $training->provider }}</p>@endif</div>
                 </div>
             @endif
-        </div>
+            @if ($training->schedule || $training->venue || $training->platform)
+                <div class="sv-block"><h2>Schedule and venue</h2>
+                    @if ($training->schedule)<p>{!! icon('clock') !!} {{ $training->schedule }}</p>@endif
+                    @if ($training->venue)<p>{!! icon('map-pin') !!} {{ $training->venue }}</p>@endif
+                    @if ($training->platform)<p>{!! icon('monitor') !!} {{ $training->platform }}</p>@endif
+                </div>
+            @endif
+            @if ($training->assessment || $training->certificate_note)
+                <div class="sv-block sv-tint-c"><h2>Assessment and certificate</h2>@if ($training->assessment)<p>{{ $training->assessment }}</p>@endif @if ($training->certificate_note)<p>{{ $training->certificate_note }}</p>@endif</div>
+            @endif
+            @if ($training->cancellation_terms)<div class="sv-block"><h2>Cancellation terms</h2><p>{{ $training->cancellation_terms }}</p></div>@endif
+            @if ($training->gallery)<div class="sv-block"><h2>Gallery</h2><div class="sv-gallery">@foreach ($training->gallery as $g)<figure><img src="{{ media(is_array($g) ? ($g['value'] ?? '') : $g) }}" alt="" loading="lazy">@if (is_array($g) && ! empty($g['label']))<figcaption>{{ $g['label'] }}</figcaption>@endif</figure>@endforeach</div></div>@endif
+            @if ($training->faqs)<div class="sv-block"><h2>Questions</h2>@foreach ($training->faqs as $f)<details class="sv-faq"><summary>{{ $f['label'] ?? '' }}</summary><p>{{ $f['value'] ?? '' }}</p></details>@endforeach</div>@endif
+        </article>
+
         <aside>
-            @if ($mine)
-                <div class="summary-card mb-3"><h3>You are registered</h3><p class="mb-0">Registration <strong>{{ $mine->registration_no }}</strong> · {{ \App\Models\TrainingRegistration::STATUSES[$mine->status] ?? $mine->status }}</p></div>
-            @endif
-            @if ($training->resource_file)
-                <div class="summary-card mb-3">
-                    <h3>{!! icon('download') !!} Training resources</h3>
-                    @if ($mine && in_array($mine->status, ['approved', 'attended'], true))
-                        <a href="{{ route('trainings.resources', $training->slug) }}" class="btn btn-primary btn-block">Download resources</a>
+            <div class="summary-card" id="register">
+                <h3>{{ $training->isFree() ? 'Free' : money($training->fee) }}</h3>
+                <p class="small muted">{{ $training->availabilityLabel() }}@if ($training->registration_deadline) · Register by {{ local_date($training->registration_deadline, 'd M Y') }}@endif</p>
+
+                @if ($mine && ! $editable)
+                    <div class="alert alert-info">Your {{ $mine->kind === 'interest' ? 'interest' : 'registration' }} <strong>{{ $mine->registration_no }}</strong>: {{ \App\Models\TrainingRegistration::STATUSES[$mine->status] ?? $mine->status }}</div>
+                    <a href="{{ route('student.trainings') }}" class="btn btn-outline btn-block">My trainings</a>
+                @elseif ($av === 'open' || $editable)
+                    @guest
+                        <p class="small">Sign in to register. New learners can create an account with their mobile number.</p>
+                        <a href="{{ route('login') }}" class="btn btn-accent btn-block">Sign in to register</a>
                     @else
-                        <p class="small muted">For confirmed participants. Enter your registration number and mobile.</p>
-                        <form method="GET" action="{{ route('trainings.resources', $training->slug) }}">
-                            <div class="field"><input class="input" name="reg" placeholder="SVA-TR-26-00001" required style="text-transform:uppercase"></div>
-                            <div class="field"><input class="input" name="phone" placeholder="01XXXXXXXXX" required inputmode="tel"></div>
-                            <button class="btn btn-outline btn-block">Download</button>
+                        @if ($editable)<div class="alert alert-warn">Correction needed: {{ $mine->admin_note }}</div>@endif
+                        <form method="POST" action="{{ route('trainings.register', $training->slug) }}" enctype="multipart/form-data">
+                            @csrf
+                            @include('site.partials.errors')
+                            <div class="field"><label>Name</label><input class="input" name="name" value="{{ old('name', $mine->name ?? auth()->user()->name) }}" required></div>
+                            <div class="field"><label>Mobile</label><input class="input" name="phone" value="{{ old('phone', $mine->phone ?? auth()->user()->phone) }}" required inputmode="tel"></div>
+                            <div class="field"><label>Email</label><input type="email" class="input" name="email" value="{{ old('email', $mine->email ?? auth()->user()->email) }}"></div>
+                            <div class="field"><label>Workplace / institution</label><input class="input" name="organization" value="{{ old('organization', $mine->organization ?? '') }}"></div>
+                            <div class="field"><label>Designation</label><input class="input" name="designation" value="{{ old('designation', $mine->designation ?? '') }}"></div>
+                            @unless ($training->isFree())@include('site.partials.payment-fields', ['methods' => $methods, 'amount' => $training->fee])@endunless
+                            <label class="check"><input type="checkbox" name="confirm" value="1" required> <span>I have reviewed my details{{ $training->isFree() ? '' : ' and understand registration is confirmed after payment verification' }}.</span></label>
+                            <button class="btn btn-primary btn-block mt-2">{{ $editable ? 'Resubmit registration' : 'Submit registration' }}</button>
                         </form>
-                    @endif
-                </div>
-            @endif
-            @if ($training->isOpen())
-                <form method="POST" action="{{ route('trainings.register', $training->slug) }}" enctype="multipart/form-data" class="form-card">
-                    @csrf
-                    <h2 style="font-size:1.25rem">Register</h2>
-                    @include('site.partials.errors')
-                    <div class="field"><label for="t_name">Full name <span class="req">*</span></label><input class="input" id="t_name" name="name" value="{{ old('name', auth()->user()?->name) }}" required></div>
-                    <div class="field"><label for="t_phone">Mobile <span class="req">*</span></label><input class="input" id="t_phone" name="phone" value="{{ old('phone', auth()->user()?->phone) }}" required inputmode="tel"></div>
-                    <div class="field"><label for="t_email">Email</label><input type="email" class="input" id="t_email" name="email" value="{{ old('email', auth()->user()?->email) }}"></div>
-                    <div class="field"><label for="t_org">Organization</label><input class="input" id="t_org" name="organization" value="{{ old('organization', auth()->user()?->institution) }}"></div>
-                    <div class="field"><label for="t_des">Designation</label><input class="input" id="t_des" name="designation" value="{{ old('designation') }}"></div>
-                    @if ((float) $training->fee > 0 && $methods->isNotEmpty())
-                        <span class="label-text">Payment of {{ money($training->fee) }}</span>
-                        @include('site.partials.payment-fields', ['methods' => $methods, 'amount' => $training->fee])
-                    @endif
-                    <div class="field"><label for="t_note">Note</label><textarea class="textarea" id="t_note" name="note" rows="2" style="min-height:60px">{{ old('note') }}</textarea></div>
-                    <button class="btn btn-accent btn-block btn-lg">Submit registration</button>
-                </form>
-            @else
-                <div class="summary-card"><h3>Registration closed</h3><p class="muted small mb-0">This programme is full or the deadline has passed.</p></div>
-            @endif
+                    @endguest
+                @elseif ($av === 'coming_soon')
+                    <p class="small">Dates are not confirmed yet. Leave your details and we will contact you.</p>
+                    <form method="POST" action="{{ route('trainings.interest', $training->slug) }}" id="interest">
+                        @csrf
+                        <div class="field"><input class="input" name="name" placeholder="Name" value="{{ auth()->user()?->name }}" required></div>
+                        <div class="field"><input class="input" name="phone" placeholder="Mobile" value="{{ auth()->user()?->phone }}" required inputmode="tel"></div>
+                        <div class="field"><input type="email" class="input" name="email" placeholder="Email (optional)" value="{{ auth()->user()?->email }}"></div>
+                        <button class="btn btn-primary btn-block">Express interest</button>
+                    </form>
+                @else
+                    <div class="alert alert-info">Registration is {{ $av === 'full' ? 'full' : 'closed' }} for this batch.</div>
+                @endif
+
+                @if ($training->resource_file)
+                    <hr>
+                    <p class="small muted">Participant materials</p>
+                    <form method="GET" action="{{ route('trainings.resources', $training->slug) }}">
+                        <div class="field"><input class="input" name="reg" placeholder="Registration number" style="text-transform:uppercase"></div>
+                        <div class="field"><input class="input" name="phone" placeholder="Mobile used"></div>
+                        <button class="btn btn-outline btn-block">Get materials</button>
+                    </form>
+                @endif
+            </div>
+            @foreach ($related as $r)
+                <a href="{{ $r->url() }}" class="res-card mt-2"><span class="res-icon">{!! icon('award') !!}</span><span><span class="tag tag-teal">{{ $r->availabilityLabel() }}</span><h3>{{ $r->title }}</h3></span></a>
+            @endforeach
+            <a href="{{ route('trainings.index') }}" class="btn btn-outline btn-block mt-2">All trainings</a>
         </aside>
     </div>
 </section>
+@if (in_array($av, ['open', 'coming_soon'], true))
+    <div class="tr-sticky"><strong>{{ $training->isFree() ? 'Free' : money($training->fee) }}</strong><a href="#{{ $av === 'open' ? 'register' : 'interest' }}" class="btn btn-primary">{{ $av === 'open' ? 'Register' : 'Express interest' }}</a></div>
+@endif
 @endsection

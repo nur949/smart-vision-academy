@@ -30,7 +30,7 @@ class Training extends Model
         if (! $this->seats) {
             return null;
         }
-        return max(0, $this->seats - $this->registrations()->whereIn('status', ['pending', 'approved', 'attended'])->count());
+        return max(0, $this->seats - $this->registrations()->where('kind', 'registration')->whereIn('status', ['pending', 'correction', 'approved', 'attended'])->count());
     }
 
     public function isOpen(): bool

@@ -32,6 +32,7 @@
         ['student.materials', ['student.materials'], 'file-text', __('Materials')],
         ['student.exams', ['student.exams'], 'trophy', __('Exams and results')],
         ['student.orders', ['student.orders'], 'cart', __('Book orders')],
+        ['student.trainings', ['student.trainings*'], 'award', __('My trainings')],
         ['student.notifications', ['student.notifications'], 'bell', __('Notifications')],
         ['student.profile', ['student.profile'], 'user', __('Profile and password')],
     ];

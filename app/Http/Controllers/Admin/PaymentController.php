@@ -53,14 +53,24 @@ class PaymentController extends Controller
     public function verifyTraining(Request $request, TrainingRegistration $registration)
     {
         abort_unless($request->user()->hasPermission('career') || $request->user()->hasPermission('payments'), 403);
-        $ok = $request->input('result') === 'approved';
-        $registration->status = $ok ? 'approved' : 'rejected';
+        $data = $request->validate(['result' => 'required|in:approved,correction,rejected', 'reason' => 'nullable|string|max:500']);
+        if ($data['result'] !== 'approved' && empty($data['reason'])) {
+            return back()->with('error', 'Give a reason so the participant knows what to fix.');
+        }
+        $registration->status = $data['result'];
+        $registration->admin_note = $data['reason'] ?? $registration->admin_note;
         $registration->save();
-        ActivityLog::record('training.payment', $registration, 'Training registration '.$registration->registration_no.' '.($ok ? 'approved' : 'rejected'));
-        Notifier::person($registration->email, 'Training registration '.($ok ? 'confirmed' : 'update'), $ok
-            ? "Your registration {$registration->registration_no} for {$registration->training->title} is confirmed."
-            : "Your registration {$registration->registration_no} for {$registration->training->title} could not be confirmed. Please contact us.");
-        $registration->user?->notify(new StudentNotice('Training registration '.($ok ? 'confirmed' : 'not confirmed'), $registration->training->title, route('trainings.show', $registration->training->slug)));
+        $training = $registration->training;
+        ActivityLog::record('training.payment', $registration, 'Training registration '.$registration->registration_no.' '.$data['result']);
+        $rows = ['Registration' => $registration->registration_no, 'Training' => $training->title,
+            'Schedule' => $training->starts_at ? local_date($training->starts_at, 'd M Y, h:i A') : 'To be announced', 'Status' => TrainingRegistration::STATUSES[$registration->status] ?? $registration->status];
+        if ($data['result'] === 'approved') {
+            \App\Support\Mailer::event($registration->email, 'Registration Confirmed | '.$training->title.' | '.($training->starts_at ? local_date($training->starts_at, 'd M Y') : 'TBA'), 'Payment verified, registration confirmed', $rows + ['Amount' => money($registration->amount)], 'training', 'View my trainings', route('student.trainings'));
+        } else {
+            \App\Support\Mailer::event($registration->email, 'Training registration update | '.$training->title, $data['result'] === 'correction' ? 'Please correct your registration' : 'Registration not confirmed', $rows + ['Reason' => $data['reason']], 'training', $data['result'] === 'correction' ? 'Fix my registration' : null, $data['result'] === 'correction' ? route('trainings.show', $training->slug).'#register' : null);
+        }
+        $registration->user?->notify(new StudentNotice('Training registration: '.(TrainingRegistration::STATUSES[$registration->status] ?? $registration->status), $training->title, route('student.trainings')));
+
         return back()->with('success', 'Registration updated.');
     }
 

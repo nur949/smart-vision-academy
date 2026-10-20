@@ -1,15 +1,19 @@
-<article class="card">
-    <a href="{{ route('trainings.show', $t->slug) }}" class="card-media">@if ($t->image)<img src="{{ media($t->image) }}" alt="{{ $t->title }}" loading="lazy">@else{!! icon('award', 'icon art-icon') !!}@endif</a>
-    <div class="card-body">
-        <div class="chips">
-            <span class="tag tag-blue">{{ \App\Models\Taxonomy::COURSE_MODES[$t->mode] ?? 'Offline' }}</span>
-            @if ($t->starts_at)<span class="tag tag-teal">{!! icon('calendar') !!} {{ dhaka_time($t->starts_at, 'd M Y') }}</span>@endif
+@php $av = $t->availability(); @endphp
+<article class="tr-card">
+    <a href="{{ $t->url() }}" class="ph">@if ($t->image)<img src="{{ media($t->image) }}" alt="{{ $t->title }}" loading="lazy">@else<span class="sv-ph">{!! icon('award') !!}</span>@endif</a>
+    <div class="bd">
+        <div class="tr-meta"><span class="tr-badge {{ $av }}">{{ $t->availabilityLabel() }}</span>@if ($t->categoryLabel())<span>{{ $t->categoryLabel() }}</span>@endif</div>
+        <h3><a href="{{ $t->url() }}">{{ $t->title }}</a></h3>
+        <div class="tr-meta">
+            <span>{!! icon('monitor') !!} {{ \App\Models\Taxonomy::TRAINING_MODES[$t->mode] ?? 'Offline' }}</span>
+            @if ($t->starts_at)<span>{!! icon('calendar') !!} {{ local_date($t->starts_at, 'd M Y') }}</span>@endif
+            @if ($t->duration_hours)<span>{!! icon('clock') !!} {{ num((float) $t->duration_hours) }} h</span>@endif
+            @if ($t->trainer)<span>{!! icon('user') !!} {{ $t->trainer }}</span>@endif
         </div>
-        <h3><a href="{{ route('trainings.show', $t->slug) }}">{{ $t->title }}</a></h3>
-        <p>{{ \Illuminate\Support\Str::limit($t->excerpt, 100) }}</p>
-        <div class="course-foot">
-            <div class="price">@if ((float) $t->fee > 0)<strong>{{ money($t->fee) }}</strong>@else<strong class="free">Free</strong>@endif</div>
-            <a href="{{ route('trainings.show', $t->slug) }}" class="btn btn-sm btn-ghost">{{ $t->isOpen() ? 'Register' : 'Details' }} {!! icon('arrow-right') !!}</a>
+        @if ($t->audience)<p class="small muted" style="margin:0">{{ \Illuminate\Support\Str::limit($t->audience, 90) }}</p>@endif
+        <div class="tr-foot">
+            <strong>{{ $t->isFree() ? 'Free' : money($t->fee) }}</strong>
+            <span class="sv-actions"><a href="{{ $t->url() }}" class="btn btn-sm btn-outline">View details</a>@if ($av === 'open')<a href="{{ $t->url() }}#register" class="btn btn-sm btn-primary">Register</a>@elseif ($av === 'coming_soon')<a href="{{ $t->url() }}#interest" class="btn btn-sm btn-primary">Express interest</a>@endif</span>
         </div>
     </div>
 </article>

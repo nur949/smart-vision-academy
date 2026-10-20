@@ -169,6 +169,8 @@ Route::prefix('my')->name('student.')->middleware(['auth', 'student'])->group(fu
     Route::get('orders', [Student\DashboardController::class, 'orders'])->name('orders');
     Route::get('notifications', [Student\DashboardController::class, 'notifications'])->name('notifications');
     Route::get('profile', [Student\DashboardController::class, 'profile'])->name('profile');
+    Route::get('trainings', [Student\TrainingDashboardController::class, 'index'])->name('trainings');
+    Route::get('trainings/{registration}/certificate', [Student\TrainingDashboardController::class, 'certificate'])->name('trainings.certificate');
     Route::put('profile', [Student\DashboardController::class, 'updateProfile'])->name('profile.update');
     Route::post('profile/devices/logout', [Student\DashboardController::class, 'logoutDevices'])->name('profile.devices.logout');
 });
@@ -284,7 +286,9 @@ Route::get('career/{slug}', [Site\PageController::class, 'careerPost'])->name('c
 Route::get('training', [Site\TrainingController::class, 'index'])->name('trainings.index');
 Route::get('training/{slug}', [Site\TrainingController::class, 'show'])->name('trainings.show');
 Route::get('training/{slug}/resources', [Site\TrainingController::class, 'resources'])->name('trainings.resources')->middleware('throttle:20,1');
-Route::post('training/{slug}/register', [Site\TrainingController::class, 'register'])->name('trainings.register')->middleware('throttle:6,1');
+Route::post('training/{slug}/register', [Site\TrainingController::class, 'register'])->name('trainings.register')->middleware(['auth', 'throttle:6,1']);
+Route::post('training/{slug}/interest', [Site\TrainingController::class, 'interest'])->name('trainings.interest')->middleware('throttle:6,1');
+Route::get('certificate/{no}', [Student\TrainingDashboardController::class, 'verify'])->name('certificates.verify');
 Route::get('research-consultancy', [Site\PageController::class, 'research'])->name('research');
 Route::get('services/{slug}', [Site\PageController::class, 'service'])->name('services.show');
 Route::get('news-activities', [Site\MoreController::class, 'news'])->name('news.index');
