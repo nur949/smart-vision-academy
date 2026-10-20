@@ -314,3 +314,7 @@ body.lang-bn h4, body.lang-bn h5, body.lang-bn h6, body.lang-bn .tbtn, body.lang
 .tr-foot { flex-wrap: wrap; }
 .tr-foot .sv-actions { display: flex; gap: 6px; margin-left: auto; flex-wrap: nowrap; }
 .tr-foot .sv-actions .btn { white-space: nowrap; }
+
+/* AJAX cart: the update button is only a no-JS fallback; dim while saving */
+.cart-ajax.is-live [data-update-btn] { display: none; }
+.cart-ajax.is-busy .form-card, .cart-ajax.is-busy .summary-card { opacity: .6; transition: opacity .15s; }

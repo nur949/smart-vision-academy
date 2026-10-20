@@ -1627,5 +1627,6 @@
     "Transaction ID can contain only letters, numbers and dashes.": "ট্রানজ্যাকশন আইডিতে শুধু অক্ষর, সংখ্যা আর ড্যাশ থাকতে পারে।",
     ":n min test": ":n মিনিটের টেস্ট",
     "Question paper": "প্রশ্নপত্র",
-    "Trainings": "ট্রেনিং"
+    "Trainings": "ট্রেনিং",
+    "Removed from cart.": "কার্ট থেকে সরানো হয়েছে।"
 }

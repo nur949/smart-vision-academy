@@ -172,6 +172,67 @@
       };
     });
 
+    /* Cart page: quantity steps, typed quantities, remove and coupon all save through AJAX and redraw the cart. */
+    Alpine.data('cartPage', function () {
+      var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+      return {
+        busy: false, timer: null, seq: 0,
+        get busyClass() { return 'is-live' + (this.busy ? ' is-busy' : ''); },
+        onClick: function (e) {
+          var step = e.target.closest('[data-cart-qty] [data-step]');
+          if (step) {
+            var input = step.closest('[data-cart-qty]').querySelector('input');
+            var v = (parseInt(input.value, 10) || 0) + parseInt(step.dataset.step, 10);
+            input.value = Math.max(parseInt(input.min || '0', 10), Math.min(parseInt(input.max || '20', 10), v));
+            this.queue();
+            return;
+          }
+          var remove = e.target.closest('button[name="remove"]');
+          if (remove) {
+            e.preventDefault();
+            var fd = new FormData(remove.form);
+            fd.append('remove', remove.value);
+            this.send(remove.form.action, fd);
+          }
+        },
+        onChange: function (e) {
+          if (e.target.closest('[data-cart-qty]')) this.queue();
+        },
+        onSubmit: function (e) {
+          var form = e.target;
+          if (!form.matches('[data-cart-form], [data-coupon-form]')) return;
+          e.preventDefault();
+          var fd = new FormData(form);
+          if (e.submitter && e.submitter.name) fd.append(e.submitter.name, e.submitter.value);
+          this.send(form.action, fd);
+        },
+        /* Rapid clicks on + / - collapse into one request. */
+        queue: function () {
+          var self = this;
+          clearTimeout(this.timer);
+          this.timer = setTimeout(function () {
+            var form = self.$root.querySelector('[data-cart-form]');
+            if (form) self.send(form.action, new FormData(form));
+          }, 350);
+        },
+        send: function (url, body) {
+          var self = this, my = ++this.seq;
+          this.busy = true;
+          postJSON(url, body).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
+            if (my !== self.seq) return;
+            self.$root.innerHTML = d.html;
+            var hero = document.querySelector('.page-hero p');
+            if (hero && d.heading) hero.textContent = d.heading;
+            window.dispatchEvent(new CustomEvent('cart-updated', { detail: { count: d.count } }));
+            document.querySelectorAll('[data-cart-count]').forEach(function (c) { c.textContent = d.count; c.hidden = !d.count; });
+            if (d.message && window.svaToast) window.svaToast(esc(d.message));
+          }).catch(function () {
+            if (window.svaToast) window.svaToast(esc(window.svaT('Could not update the cart. Please try again.')));
+          }).finally(function () { if (my === self.seq) self.busy = false; });
+        },
+      };
+    });
+
     /* Sticky in-page menu: highlights the section in view and scrolls smoothly below the sticky header. */
     Alpine.data('sectionNav', function () {
       return {

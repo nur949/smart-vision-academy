@@ -135,7 +135,24 @@ class ShopController extends Controller
         if ($remove = $request->input('remove')) {
             Cart::set((int) $remove, 0);
         }
+        if ($request->expectsJson()) {
+            return $this->cartJson($remove ? __('Removed from cart.') : null);
+        }
         return redirect()->route('cart')->with('success', __('Cart updated.'));
+    }
+
+    /** Fresh cart markup for the AJAX cart page, plus the header count and an optional toast message. */
+    protected function cartJson(?string $message = null, bool $error = false)
+    {
+        $summary = Cart::summary(session('zone', 'inside'));
+
+        return response()->json([
+            'html' => view('site.shop.partials.cart-body', compact('summary'))->render(),
+            'count' => $summary['count'],
+            'heading' => $summary['count'] ? __(':n items ready for checkout', ['n' => num($summary['count'])]) : __('Your cart is empty'),
+            'message' => $message,
+            'error' => $error,
+        ]);
     }
 
     public function cart()
@@ -149,15 +166,16 @@ class ShopController extends Controller
         $code = strtoupper(trim((string) $request->input('code')));
         if ($request->boolean('remove') || $code === '') {
             session()->forget('coupon');
-            return back()->with('success', __('Coupon removed.'));
+            return $request->expectsJson() ? $this->cartJson(__('Coupon removed.')) : back()->with('success', __('Coupon removed.'));
         }
         $coupon = Coupon::where('code', $code)->first();
         $result = $coupon ? $coupon->discountFor(Cart::summary()['subtotal']) : __('This coupon code is not valid.');
         if (is_string($result)) {
-            return back()->with('error', $result);
+            return $request->expectsJson() ? $this->cartJson($result, true) : back()->with('error', $result);
         }
         session(['coupon' => $code]);
-        return back()->with('success', __('Coupon applied: you save :amount.', ['amount' => money($result)]));
+        $message = __('Coupon applied: you save :amount.', ['amount' => money($result)]);
+        return $request->expectsJson() ? $this->cartJson($message) : back()->with('success', $message);
     }
 
     public function checkout(Request $request)

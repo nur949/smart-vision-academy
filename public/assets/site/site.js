@@ -13,7 +13,8 @@ window.svaT = (function () {
     'Show answer': 'উত্তর দেখো',
     'Hide answer': 'উত্তর লুকাও',
     'Read': 'পড়া হয়েছে',
-    'Mark read': 'পড়া হয়েছে চিহ্নিত করো'
+    'Mark read': 'পড়া হয়েছে চিহ্নিত করো',
+    'Could not update the cart. Please try again.': 'কার্ট আপডেট করা যায়নি। আবার চেষ্টা করো।'
   };
   var isBn = document.documentElement.lang === 'bn';
   return function (en) { return isBn && bn[en] ? bn[en] : en; };
