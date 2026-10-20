@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="{{ asset('assets/site/navbar.css') }}?v={{ filemtime(public_path('assets/site/navbar.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/theme.css') }}?v={{ filemtime(public_path('assets/site/theme.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/qb.css') }}?v={{ filemtime(public_path('assets/site/qb.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/more.css') }}?v={{ filemtime(public_path('assets/site/more.css')) }}">
     @stack('head')
     @if ($ga = setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>
@@ -109,6 +110,7 @@
                     </div>
                 @endunless
             @endauth
+            <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">{{ __('Home') }}</a>
             <div class="nav-item has-drop">
                 <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}">{{ __('Coaching') }} {!! icon('chevron-down', 'icon caret') !!}</a>
                 <div class="drop">
@@ -120,26 +122,17 @@
             </div>
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
             <a href="{{ route('qb.hub') }}" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*') ? 'active' : '' }}">{{ __('Question Bank & Practice') }}</a>
-            @guest
-                <a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}">{{ __('Contact') }}</a>
-            @endguest
+            <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research') ? 'active' : '' }}">{{ __('Career & Research') }}</a>
+            <a href="{{ route('trainings.index') }}" class="nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}">{{ __('Professional Training') }}</a>
             <div class="nav-item has-drop">
-                <button type="button" class="nav-link">{{ __('More') }} {!! icon('chevron-down', 'icon caret') !!}</button>
+                <button type="button" class="nav-link {{ request()->routeIs('resources.*', 'news.*', 'notices.*', 'about', 'links.*', 'contact') ? 'active' : '' }}">{{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</button>
                 <div class="drop">
-                    @auth
-                        <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notice') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
-                        <a href="{{ route('contact') }}">{!! icon('phone') !!} {{ __('Contact') }}</a>
-                    @else
-                        <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }}</a>
-                    @endauth
-                    <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
-                    <a href="{{ route('qb.hub') }}">{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }}</a>
-                    <a href="{{ route('courses.fees') }}">{!! icon('tag') !!} {{ __('Course fees') }}</a>
-                    <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free resources') }}</a>
-                    <a href="{{ route('orders.track') }}">{!! icon('truck') !!} {{ __('Track an order') }}</a>
-                    <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Career and higher education') }}</a>
-                    <a href="{{ route('trainings.index') }}">{!! icon('award') !!} {{ __('Professional training') }}</a>
-                    <a href="{{ route('about') }}">{!! icon('building') !!} {{ __('About us') }}</a>
+                    <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free Resources') }}</a>
+                    <a href="{{ route('news.index') }}">{!! icon('image') !!} {{ __('News & Activities') }}</a>
+                    <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notices') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
+                    <a href="{{ route('about') }}">{!! icon('building') !!} {{ __('About Us') }}</a>
+                    <a href="{{ route('links.index') }}">{!! icon('qr') !!} {{ __('Official Links & QR') }}</a>
+                    <a href="{{ route('contact') }}">{!! icon('phone') !!} {{ __('Contact') }}</a>
                 </div>
             </div>
         </nav>
@@ -229,16 +222,20 @@
                     <a href="{{ route('courses.index', ['category' => $group->slug]) }}" class="sub">{{ $group->label() }}</a>
                 @endforeach
             </details>
+            <a href="{{ route('home') }}">{!! icon('home') !!} {{ __('Home') }}</a>
             <a href="{{ route('books.index') }}">{!! icon('book') !!} {{ __('Publications') }}</a>
-            <a href="{{ route('practice.index') }}">{!! icon('timer') !!} {{ __('MCQ Practice') }} <b class="tn-free">{{ __('Free') }}</b></a>
-            <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notice') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
-            <a href="{{ route('exams.lookup') }}">{!! icon('trophy') !!} {{ __('Find a result') }}</a>
-                    <a href="{{ route('qb.hub') }}">{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }}</a>
-            <a href="{{ route('courses.fees') }}">{!! icon('tag') !!} {{ __('Course fees') }}</a>
-            <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free resources') }}</a>
-            <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Career and higher education') }}</a>
-            <a href="{{ route('about') }}">{!! icon('building') !!} {{ __('About us') }}</a>
-            <a href="{{ route('contact') }}">{!! icon('phone') !!} {{ __('Contact') }}</a>
+            <a href="{{ route('qb.hub') }}">{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }}</a>
+            <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Career & Research') }}</a>
+            <a href="{{ route('trainings.index') }}">{!! icon('award') !!} {{ __('Professional Training') }}</a>
+            <details>
+                <summary>{!! icon('grid') !!} {{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</summary>
+                <a href="{{ route('resources.index') }}" class="sub">{{ __('Free Resources') }}</a>
+                <a href="{{ route('news.index') }}" class="sub">{{ __('News & Activities') }}</a>
+                <a href="{{ route('notices.index') }}" class="sub">{{ __('Notices') }}</a>
+                <a href="{{ route('about') }}" class="sub">{{ __('About Us') }}</a>
+                <a href="{{ route('links.index') }}" class="sub">{{ __('Official Links & QR') }}</a>
+                <a href="{{ route('contact') }}" class="sub">{{ __('Contact') }}</a>
+            </details>
             <a href="{{ route('locale', $otherLocale) }}">{!! icon('globe') !!} {{ $otherLocale === 'en' ? 'English' : 'বাংলা' }}</a>
         </nav>
         <div class="drawer-foot">
@@ -280,20 +277,22 @@
                 @endif
             </div>
             <div>
-                <h3>{{ __('Company') }}</h3>
-                <a href="{{ route('about') }}">{{ __('About us') }}</a>
-                <a href="{{ route('notices.index') }}">{{ __('Notice') }}</a>
-                <a href="{{ route('career') }}">{{ __('Career and higher education') }}</a>
-                <a href="{{ route('research') }}">{{ __('Research and consultancy') }}</a>
-                <a href="{{ route('contact') }}">{{ __('Contact') }}</a>
+                <h3>{{ __('Sections') }}</h3>
+                <a href="{{ route('courses.index') }}">{{ __('Coaching') }}</a>
+                <a href="{{ route('books.index') }}">{{ __('Publications') }}</a>
+                <a href="{{ route('qb.hub') }}">{{ __('Question Bank & Practice') }}</a>
+                <a href="{{ route('career') }}">{{ __('Career & Research') }}</a>
+                <a href="{{ route('trainings.index') }}">{{ __('Professional Training') }}</a>
+                <a href="{{ route('resources.index') }}">{{ __('Free Resources') }}</a>
+                <a href="{{ route('orders.track') }}">{{ __('Track an order') }}</a>
             </div>
             <div>
-                <h3>{{ __('Others') }}</h3>
-                <a href="{{ route('courses.index') }}">{{ __('All courses') }}</a>
-                <a href="{{ route('practice.index') }}">{{ __('MCQ Practice') }}</a>
-                <a href="{{ route('books.index') }}">{{ __('Publications') }}</a>
-                <a href="{{ route('resources.index') }}">{{ __('Free resources') }}</a>
-                <a href="{{ route('orders.track') }}">{{ __('Track an order') }}</a>
+                <h3>{{ __('Academy') }}</h3>
+                <a href="{{ route('about') }}">{{ __('About Us') }}</a>
+                <a href="{{ route('news.index') }}">{{ __('News & Activities') }}</a>
+                <a href="{{ route('notices.index') }}">{{ __('Notices') }}</a>
+                <a href="{{ route('links.index') }}">{{ __('Official Links & QR') }}</a>
+                <a href="{{ route('contact') }}">{{ __('Contact') }}</a>
                 @foreach ($footerPages as $p)<a href="{{ route('page', $p->slug) }}">{{ __($p->title) }}</a>@endforeach
             </div>
             <div class="tf-contact">
@@ -301,6 +300,9 @@
                 @if (setting('phone'))<p>{!! icon('phone') !!} <a href="tel:{{ preg_replace('/[^\d+]/', '', setting('phone')) }}">{{ setting('phone') }}</a></p>@endif
                 @if (setting('email'))<p>{!! icon('mail') !!} <a href="mailto:{{ setting('email') }}">{{ setting('email') }}</a></p>@endif
                 @if (setting('address'))<p>{!! icon('map-pin') !!} <span>{{ setting('address') }}</span></p>@endif
+                @foreach (cache()->remember('footer_branches_v2', 600, fn () => \App\Models\Branch::active()->ordered()->get()->map(fn ($b) => ['name' => $b->name, 'name_bn' => $b->name_bn, 'phone' => $b->phone])->all()) as $fb)
+                    <p class="tf-branch">{!! icon('building') !!} <span><b>{{ is_bn() && $fb['name_bn'] ? $fb['name_bn'] : $fb['name'] }}</b>@if ($fb['phone']) · <a href="tel:{{ preg_replace('/[^\d+]/', '', $fb['phone']) }}">{{ $fb['phone'] }}</a>@endif</span></p>
+                @endforeach
                 <div class="socials">
                     @foreach (['facebook' => 'facebook', 'youtube' => 'youtube', 'linkedin' => 'linkedin'] as $key => $ic)
                         @if (setting($key))<a href="{{ setting($key) }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($key) }}">{!! icon($ic) !!}</a>@endif

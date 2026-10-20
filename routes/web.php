@@ -286,6 +286,12 @@ Route::get('training/{slug}', [Site\TrainingController::class, 'show'])->name('t
 Route::get('training/{slug}/resources', [Site\TrainingController::class, 'resources'])->name('trainings.resources')->middleware('throttle:20,1');
 Route::post('training/{slug}/register', [Site\TrainingController::class, 'register'])->name('trainings.register')->middleware('throttle:6,1');
 Route::get('research-consultancy', [Site\PageController::class, 'research'])->name('research');
+Route::get('services/{slug}', [Site\PageController::class, 'service'])->name('services.show');
+Route::get('news-activities', [Site\MoreController::class, 'news'])->name('news.index');
+Route::get('news-activities/{slug}', [Site\MoreController::class, 'newsShow'])->name('news.show');
+Route::get('official-links', [Site\MoreController::class, 'links'])->name('links.index');
+Route::get('go/{slug}', [Site\MoreController::class, 'go'])->name('links.go');
+Route::get('go/{slug}/qr', [Site\MoreController::class, 'qr'])->name('links.qr');
 Route::get('notices', [Site\PageController::class, 'notices'])->name('notices.index');
 Route::get('notices/{slug}', [Site\PageController::class, 'notice'])->name('notices.show');
 Route::get('contact', [Site\PageController::class, 'contact'])->name('contact');

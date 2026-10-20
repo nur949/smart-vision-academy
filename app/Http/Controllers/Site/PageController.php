@@ -35,22 +35,37 @@ class PageController extends Controller
 
     public function career(Request $request)
     {
-        $posts = CareerPost::active()->when($request->get('type'), fn ($q, $t) => $q->where('type', $t))->orderByDesc('is_featured')->ordered()->paginate(12)->withQueryString();
+        $posts = CareerPost::active()->when($request->get('type'), fn ($q, $t) => $q->where('type', $t))
+            ->when(trim((string) $request->get('q')), fn ($q, $term) => $q->where(fn ($w) => $w->where('title', 'like', "%$term%")->orWhere('excerpt', 'like', "%$term%")))
+            ->orderByDesc('is_featured')->ordered()->paginate(12)->withQueryString();
+        // Entry cards: services with a full detail page (overview, support, process).
+        $services = ConsultancyService::active()->whereNotNull('support')->ordered()->get();
         $resources = Resource::listed()->where('type', 'cv')->latest()->limit(6)->get();
         $books = Book::active()->where('book_type', 'career')->limit(4)->get();
-        return view('site.pages.career', compact('posts', 'resources', 'books'));
+        return view('site.pages.career', compact('posts', 'resources', 'books', 'services'));
     }
 
     public function careerPost(string $slug)
     {
         $post = CareerPost::active()->where('slug', $slug)->firstOrFail();
-        $more = CareerPost::active()->where('id', '!=', $post->id)->ordered()->limit(3)->get();
+        $more = CareerPost::active()->where('id', '!=', $post->id)->where(fn ($q) => $q->where('type', $post->type)->orWhere('consultancy_service_id', $post->consultancy_service_id))->ordered()->limit(3)->get();
+        $post->load('service');
         return view('site.pages.career-post', compact('post', 'more'));
     }
 
     public function research()
     {
         return view('site.pages.research', ['services' => ConsultancyService::active()->ordered()->get()]);
+    }
+
+    /** Service detail: overview, audience, support, process, mentor, fees, FAQ, enquiry. */
+    public function service(string $slug)
+    {
+        $service = ConsultancyService::active()->where('slug', $slug)->firstOrFail();
+        $articles = CareerPost::active()->where('consultancy_service_id', $service->id)->ordered()->limit(6)->get();
+        $others = ConsultancyService::active()->where('id', '!=', $service->id)->ordered()->get();
+
+        return view('site.pages.service', compact('service', 'articles', 'others'));
     }
 
     public function notices(Request $request)
@@ -100,7 +115,17 @@ class PageController extends Controller
             'email' => 'nullable|email|max:190',
             'subject' => 'nullable|string|max:200',
             'message' => 'required|string|max:5000',
+            'consultancy_service_id' => 'nullable|exists:consultancy_services,id',
+            'training_id' => 'nullable|exists:trainings,id',
+            'qualification' => 'nullable|string|max:190',
+            'preferred_contact' => ['nullable', Rule::in(['phone', 'whatsapp', 'email', 'online', 'campus'])],
+            'preferred_time' => 'nullable|string|max:120',
         ]);
+        $service = isset($data['consultancy_service_id']) ? ConsultancyService::find($data['consultancy_service_id']) : null;
+        if ($service) {
+            // Route by service: career and higher education to career, research to research.
+            $data['department'] = $service->group === 'research' ? 'research' : 'career';
+        }
         $phone = bd_phone($data['phone']);
         if (! $phone) {
             return back()->withInput()->withErrors(['phone' => 'Enter a valid Bangladeshi mobile number.']);
@@ -109,7 +134,14 @@ class PageController extends Controller
             'reference' => Numbering::inquiry(), 'department' => $data['department'], 'name' => clean_dashes($data['name']),
             'phone' => $phone, 'email' => $data['email'] ?? null, 'subject' => isset($data['subject']) ? clean_dashes($data['subject']) : null,
             'message' => clean_dashes($data['message']), 'source' => mb_substr((string) url()->previous(), 0, 250), 'user_id' => $request->user()?->id,
+            'consultancy_service_id' => $service?->id, 'training_id' => $data['training_id'] ?? null,
+            'qualification' => $data['qualification'] ?? null, 'preferred_contact' => $data['preferred_contact'] ?? null, 'preferred_time' => $data['preferred_time'] ?? null,
         ]);
+        \App\Models\InquiryUpdate::create(['inquiry_id' => $inq->id, 'status' => 'new', 'note' => 'Submitted on the website', 'created_at' => now()]);
+        \App\Support\Mailer::event($inq->email, 'Enquiry received | '.$inq->reference, 'We received your enquiry', [
+            'Reference' => $inq->reference, 'Service' => $service?->title ?? $inq->departmentLabel(), 'Your request' => \Illuminate\Support\Str::limit($inq->message, 300),
+            'Preferred time' => $inq->preferred_time, 'Next step' => 'Our team will contact you. A preferred time is a request until we confirm it.',
+        ], $inq->department);
         Notifier::staff($inq->department, '['.$inq->departmentLabel().'] '.($inq->subject ?: 'New inquiry').' from '.$inq->name, [
             'Reference' => $inq->reference, 'Department' => $inq->departmentLabel(), 'Name' => $inq->name, 'Mobile' => $inq->phone,
             'Email' => $inq->email, 'Subject' => $inq->subject, 'Message' => $inq->message, 'Sent from' => $inq->source,

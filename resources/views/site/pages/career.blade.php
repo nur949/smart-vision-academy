@@ -3,10 +3,28 @@
 @section('description', setting('career_text', 'Post Basic, MPH and MSN pathways, scholarships, job opportunities, CV and interview guidance.'))
 
 @section('content')
-@include('site.partials.page-hero', ['crumbs' => ['Career and higher education' => null], 'title' => setting('career_title', 'Plan your *next step*'), 'text' => setting('career_text', 'Post Basic, MPH and MSN pathways, scholarships, opportunities and CV help. Book a counselling session any time.')])
+@include('site.partials.page-hero', ['crumbs' => ['Career and Research' => null], 'title' => setting('career_title', 'Career, Higher Education and Research'), 'text' => setting('career_text', 'Choose your goal, explore guidance and request relevant support.')])
 
 <section class="page-body" id="list-region" x-data="ajaxRegion" :class="busyClass">
     <div class="container">
+        @if ($services->isNotEmpty())
+            <div class="sv-services">
+                @foreach ($services as $s)
+                    <article class="sv-service sv-{{ $s->group }}">
+                        <span class="sv-ic">{!! icon($s->icon ?: 'compass') !!}</span>
+                        <h2>{{ $s->title }}</h2>
+                        <p>{{ $s->excerpt }}</p>
+                        <div class="sv-actions"><a href="{{ $s->url() }}" class="btn btn-outline btn-sm">View details</a><a href="{{ $s->url() }}#enquiry" class="btn btn-primary btn-sm">Request guidance</a></div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+
+        <div class="ml-head mt-4"><h2>Guides and opportunities</h2></div>
+        <form class="tl-search mb-2" method="GET" role="search" style="max-width:420px">
+            @if (request('type'))<input type="hidden" name="type" value="{{ request('type') }}">@endif
+            {!! icon('search') !!}<input type="search" name="q" value="{{ request('q') }}" placeholder="Search guides, scholarships, research">
+        </form>
         <div class="blog-bar">
             <a href="{{ route('career') }}" class="{{ request('type') ? '' : 'active' }}">All</a>
             @foreach (\App\Models\Taxonomy::CAREER_TYPES as $k => $l)<a href="{{ route('career', ['type' => $k]) }}" class="{{ request('type') === $k ? 'active' : '' }}">{{ $l }}</a>@endforeach
@@ -34,7 +52,7 @@
                     @foreach ($rest as $p)
                         <a href="{{ route('career.show', $p->slug) }}" class="blog-card">
                             <span class="ph">@if ($p->image)<img src="{{ media($p->image) }}" alt="{{ $p->title }}" loading="lazy">@endif</span>
-                            <span class="bd"><span class="meta"><span class="tg">{{ $p->typeLabel() }}</span>@if ($p->deadline)<span>{!! icon('calendar') !!} {{ dhaka_date($p->deadline) }}</span>@endif</span><strong>{{ $p->title }}</strong><span class="ex">{{ \Illuminate\Support\Str::limit($p->excerpt, 120) }}</span></span>
+                            <span class="bd"><span class="meta"><span class="tg">{{ $p->typeLabel() }}</span>@if ($p->deadline)<span>{!! icon('calendar') !!} {{ dhaka_date($p->deadline) }}</span><span class="sv-status {{ $p->isOpen() ? 'open' : 'closed' }}">{{ $p->isOpen() ? 'Open' : 'Closed' }}</span>@endif</span><strong>{{ $p->title }}</strong>@if ($p->country || $p->study_level)<span class="sv-facts">{{ collect([$p->country, $p->study_level, $p->funding_type])->filter()->implode(' · ') }}</span>@endif<span class="ex">{{ \Illuminate\Support\Str::limit($p->excerpt, 120) }}</span></span>
                         </a>
                     @endforeach
                 </div>
