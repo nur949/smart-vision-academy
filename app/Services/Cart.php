@@ -55,7 +55,7 @@ class Cart
             }
             $qty = max(1, (int) $qty);
             if ($book->stock < $qty) {
-                $problems[$book->id] = $book->stock <= 0 ? "{$book->title} is out of stock." : "Only {$book->stock} copies of {$book->title} are available.";
+                $problems[$book->id] = $book->stock <= 0 ? __(':title is out of stock.', ['title' => $book->title]) : __('Only :n copies of :title are available.', ['n' => num($book->stock), 'title' => $book->title]);
             }
             $lines[] = ['book' => $book, 'qty' => $qty, 'price' => $book->price(), 'total' => round($book->price() * $qty, 2)];
         }

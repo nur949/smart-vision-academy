@@ -58,7 +58,7 @@ class Orders
             'transaction_id' => [$method?->needs_transaction ? 'required' : 'nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9\-]+$/'],
             'payment_proof' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'note' => 'nullable|string|max:1000',
-        ], ['payment_method.in' => 'Choose a payment method.', 'transaction_id.regex' => 'Transaction ID can contain only letters, numbers and dashes.'])->validate();
+        ], ['payment_method.in' => __('Choose a payment method.'), 'transaction_id.regex' => __('Transaction ID can contain only letters, numbers and dashes.')])->validate();
 
         $phone = bd_phone($data['phone']);
         if (! $phone) {
