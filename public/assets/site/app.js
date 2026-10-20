@@ -170,6 +170,68 @@
       };
     });
 
+    /* Sticky in-page menu: highlights the section in view and scrolls smoothly below the sticky header. */
+    Alpine.data('sectionNav', function () {
+      return {
+        init: function () {
+          var root = this.$root, links = root.querySelectorAll('a[href^="#"]');
+          var mark = function (id) {
+            links.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + id); });
+          };
+          if (links.length) mark(links[0].getAttribute('href').slice(1));
+          if (!('IntersectionObserver' in window)) return;
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
+          }, { rootMargin: '-30% 0px -60% 0px' });
+          links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) io.observe(s); });
+        },
+        go: function (e) {
+          var a = e.target.closest('a'), s = a && document.getElementById(a.getAttribute('href').slice(1));
+          if (!s) return;
+          e.preventDefault();
+          var offset = (document.querySelector('[data-header]') || { offsetHeight: 0 }).offsetHeight + this.$root.offsetHeight + 12;
+          window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+          history.replaceState(null, '', a.getAttribute('href'));
+        },
+      };
+    });
+
+    /* "3 days 5 hours left" until data-deadline (ISO date-time); labels come from data attributes so they follow the page language. */
+    Alpine.data('countdown', function () {
+      var bn = document.documentElement.lang === 'bn';
+      var digits = function (s) { return bn ? String(s).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(s); };
+      return {
+        label: '', ended: false,
+        init: function () {
+          var self = this;
+          this.tick();
+          this.timer = setInterval(function () { self.tick(); }, 60000);
+        },
+        destroy: function () { clearInterval(this.timer); },
+        tick: function () {
+          var d = this.$root.dataset, ms = new Date(d.deadline).getTime() - Date.now();
+          if (!(ms > 0)) { this.ended = true; this.label = d.endedLabel || ''; return; }
+          var days = Math.floor(ms / 864e5), hours = Math.floor(ms % 864e5 / 36e5), mins = Math.floor(ms % 36e5 / 6e4);
+          var parts = days > 0 ? [digits(days) + ' ' + d.days, digits(hours) + ' ' + d.hours] : [digits(hours) + ' ' + d.hours, digits(mins) + ' ' + d.mins];
+          this.label = parts.join(' ') + ' ' + d.left;
+        },
+      };
+    });
+
+    /* One FAQ row that opens with a height animation. */
+    Alpine.data('accordion', function () {
+      return {
+        open: false,
+        get expanded() { return this.open ? 'true' : 'false'; },
+        get stateClass() { return this.open ? 'is-open' : ''; },
+        toggle: function () {
+          var p = this.$refs.panel;
+          this.open = !this.open;
+          p.style.maxHeight = this.open ? p.scrollHeight + 'px' : '0px';
+        },
+      };
+    });
+
     /* Lecture video (YouTube embed): playback speed, resume point, position saved every 10 seconds. */
     Alpine.data('lessonPlayer', function () {
       return {

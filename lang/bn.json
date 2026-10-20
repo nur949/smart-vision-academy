@@ -1607,5 +1607,18 @@
     "Biology": "জীববিজ্ঞান",
     "Chemistry": "রসায়ন",
     "Physics": "পদার্থবিজ্ঞান",
-    "Bangladesh Affairs": "বাংলাদেশ বিষয়াবলি"
+    "Bangladesh Affairs": "বাংলাদেশ বিষয়াবলি",
+    "Trainer": "ট্রেইনার",
+    "Registration": "রেজিস্ট্রেশন",
+    "On this page": "এই পেজে",
+    "Schedule": "সময়সূচি",
+    "Platform": "প্ল্যাটফর্ম",
+    "days": "দিন",
+    "hours": "ঘণ্টা",
+    "left": "বাকি",
+    "Registration closed": "রেজিস্ট্রেশন বন্ধ",
+    "Seats filled": "সিট পূর্ণ",
+    "Certificate of participation": "অংশগ্রহণের সার্টিফিকেট",
+    "Register now": "এখনই রেজিস্ট্রেশন করো",
+    "Related trainings": "আরো ট্রেনিং"
 }
