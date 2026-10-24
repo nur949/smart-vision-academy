@@ -397,3 +397,8 @@ table td { border-color: var(--ph-line); color: var(--ph-text); }
 @media (max-width: 900px) { .ct-box, .auth-split { grid-template-columns: minmax(0, 1fr); } }
 /* unify.css zeroes section-head margins, which also cancelled the .mt-4 spacing above a second head */
 .ml-head.mt-4, .hm-head.mt-4, .thead.mt-4 { margin-top: 1.5rem; }
+
+/* "See more" fades: the light theme faded text into white */
+.rm.is-tall:not(.is-open) .rm-body::after, .tc-clamp:not(.open)::after { background: linear-gradient(180deg, rgba(10, 1, 24, 0) 0%, var(--ph-bg) 100%); }
+.rm-btn { background: var(--ph-surface2); border-color: var(--ph-line2); color: #fff; }
+.rm-btn:hover { border-color: var(--ph-magenta); color: #fff; box-shadow: 0 0 0 3px rgba(225, 28, 242, .15); }
