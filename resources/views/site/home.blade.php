@@ -21,6 +21,8 @@
 {{-- Hero --}}
 <section class="hv">
     {{-- Neon icons and the grid floor are decoration only --}}
+    <canvas class="hd-fx" aria-hidden="true"></canvas>
+    <div class="hd-spot" aria-hidden="true"></div>
     <div class="hd-ring" aria-hidden="true"></div>
     <div class="hd-neon" aria-hidden="true"><span class="float-card n1">{!! icon('stethoscope') !!}</span><span class="float-card n2">{!! icon('pulse') !!}</span><span class="float-card n3">{!! icon('book-open') !!}</span><span class="float-card n4">{!! icon('pill') !!}</span></div>
     <div class="container hv-grid">
@@ -300,6 +302,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('assets/site/hero-fx.js') }}?v={{ filemtime(public_path('assets/site/hero-fx.js')) }}" nonce="{{ $cspNonce ?? '' }}" defer></script>
 <script nonce="{{ $cspNonce ?? '' }}">
 (function () {
     var box = document.querySelector('[data-sample]');

@@ -402,3 +402,21 @@ table td { border-color: var(--ph-line); color: var(--ph-text); }
 .rm.is-tall:not(.is-open) .rm-body::after, .tc-clamp:not(.open)::after { background: linear-gradient(180deg, rgba(10, 1, 24, 0) 0%, var(--ph-bg) 100%); }
 .rm-btn { background: var(--ph-surface2); border-color: var(--ph-line2); color: #fff; }
 .rm-btn:hover { border-color: var(--ph-magenta); color: #fff; box-shadow: 0 0 0 3px rgba(225, 28, 242, .15); }
+
+/* ---------- Home hero: interactive background (hero-fx.js) ---------- */
+.page-home .hv { --mx: 50%; --my: 40%; --px: 0; --py: 0; }
+.hd-fx, .hd-spot { display: none; }
+.page-home .hd-fx { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* Soft light that trails the pointer */
+.page-home .hd-spot { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(360px circle at var(--mx) var(--my), rgba(225, 28, 242, .2), rgba(138, 43, 245, .08) 45%, transparent 70%); }
+.page-home .hv.is-pointer .hd-spot { opacity: 1; }
+/* Parallax uses the separate translate property so it stacks with the GSAP float and the ring spin */
+.page-home .hd-neon .n1, .page-home .hd-neon .n3 { translate: calc(var(--px) * -22px) calc(var(--py) * -16px); transition: translate .25s ease-out; }
+.page-home .hd-neon .n2, .page-home .hd-neon .n4 { translate: calc(var(--px) * 22px) calc(var(--py) * 16px); transition: translate .25s ease-out; }
+.page-home .hv::before { translate: calc(var(--px) * 14px) calc(var(--py) * 10px); }
+.page-home .hd-ring { translate: calc(var(--px) * -14px) calc(var(--py) * 10px); }
+@media (prefers-reduced-motion: reduce) {
+  .page-home .hd-spot { display: none; }
+  .page-home .hd-neon span, .page-home .hv::before, .page-home .hd-ring { translate: none; }
+}
