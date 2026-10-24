@@ -23,7 +23,7 @@
     <meta property="og:site_name" content="{{ $siteName }}">
     @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#0A0118">
     @if (setting('gsc_verification'))<meta name="google-site-verification" content="{{ setting('gsc_verification') }}">@endif
     @if (icon_url())
         <link rel="icon" type="image/png" href="{{ icon_url() }}">
@@ -35,7 +35,7 @@
     @stack('robots')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="preload" href="{{ asset('assets/fonts/bornomala/Bornomala-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="{{ asset('assets/fonts/bornomala/Bornomala-Bold.ttf') }}" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="{{ asset('assets/fonts/bornomala/bornomala.css') }}?v={{ filemtime(public_path('assets/fonts/bornomala/bornomala.css')) }}">
@@ -47,6 +47,13 @@
     <link rel="stylesheet" href="{{ asset('assets/site/more.css') }}?v={{ filemtime(public_path('assets/site/more.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/unify.css') }}?v={{ filemtime(public_path('assets/site/unify.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/color.css') }}?v={{ filemtime(public_path('assets/site/color.css')) }}">
+    {{-- Night theme: generated dark surfaces for the older layers, then the theme itself --}}
+    <link rel="stylesheet" href="{{ asset('assets/site/ph-auto.css') }}?v={{ filemtime(public_path('assets/site/ph-auto.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/ph-theme.css') }}?v={{ filemtime(public_path('assets/site/ph-theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/ph-courses.css') }}?v={{ filemtime(public_path('assets/site/ph-courses.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/ph-shop.css') }}?v={{ filemtime(public_path('assets/site/ph-shop.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/ph-qb.css') }}?v={{ filemtime(public_path('assets/site/ph-qb.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/ph-pages.css') }}?v={{ filemtime(public_path('assets/site/ph-pages.css')) }}">
     @stack('head')
     @if ($ga = setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>

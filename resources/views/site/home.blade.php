@@ -2,7 +2,6 @@
 @section('body_class', 'page-home')
 
 @push('head')
-<link rel="stylesheet" href="{{ asset('assets/site/home-dark.css') }}?v={{ filemtime(public_path('assets/site/home-dark.css')) }}">
 @if ($slides->first()?->image)<link rel="preload" as="image" href="{{ media($slides->first()->image) }}">@endif
 @endpush
 
@@ -22,6 +21,7 @@
 {{-- Hero --}}
 <section class="hv">
     {{-- Neon icons and the grid floor are decoration only --}}
+    <div class="hd-ring" aria-hidden="true"></div>
     <div class="hd-neon" aria-hidden="true"><span class="float-card n1">{!! icon('stethoscope') !!}</span><span class="float-card n2">{!! icon('pulse') !!}</span><span class="float-card n3">{!! icon('book-open') !!}</span><span class="float-card n4">{!! icon('pill') !!}</span></div>
     <div class="container hv-grid">
         <div class="hv-copy">
