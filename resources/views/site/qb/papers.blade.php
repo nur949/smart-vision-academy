@@ -10,7 +10,7 @@
     </div>
 </section>
 
-<section class="tl-body">
+<section class="tl-body qb-body qb-papers">
     <div class="container">
         <div class="tl-tools">
             <form class="tl-search" method="GET" role="search">

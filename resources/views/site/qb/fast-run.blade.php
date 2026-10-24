@@ -3,7 +3,7 @@
 @push('robots')<meta name="robots" content="noindex">@endpush
 @section('content')
 <section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light"><a href="{{ route('qb.fast') }}">{{ __('Fast practice') }}</a>{!! icon('chevron-right') !!}<span>{{ $subject->label() }}</span></nav><h1>{{ $subject->label() }}@if ($topic) · {{ $topic }}@endif</h1><p>{{ __('Answered :d of :t', ['d' => num($done), 't' => num($total)]) }} · {{ __('Tap an option for instant feedback.') }}</p></div></section>
-<section class="tl-body"><div class="container" style="max-width:820px">
+<section class="tl-body qb-body"><div class="container" style="max-width:820px">
 @forelse ($questions as $i => $q)
 <article class="qb-q qb-fast-q" data-fast="{{ route('qb.fast.answer', $q) }}" id="q{{ $q->id }}">
   <div class="qb-q-head"><span class="qb-q-no">{{ num($i + 1) }}</span><div class="qb-q-text"><p>{{ $q->question }}</p>@if ($q->image)<img src="{{ media($q->image) }}" class="qb-q-img" alt="">@endif</div></div>

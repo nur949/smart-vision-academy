@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-search')
 @section('title', $q ? __('Search: :q', ['q' => $q]) : __('Search'))
 @push('robots')<meta name="robots" content="noindex">@endpush
 

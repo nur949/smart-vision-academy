@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-courses')
 @section('title', __('Free model tests and exams'))
 @section('description', __(setting('tests_text', 'Free online model tests with timer, negative marking, instant results and merit lists.')))
 

@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', $notice->meta_title ?: $notice->title)
 @section('description', $notice->meta_description ?: \Illuminate\Support\Str::limit(strip_tags($notice->body), 160))
 

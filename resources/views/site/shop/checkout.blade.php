@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-shop')
 @section('title', __('Checkout'))
 @push('robots')<meta name="robots" content="noindex">@endpush
 
@@ -50,7 +51,7 @@
         <aside class="summary-card">
             <h3>{{ __('Your order') }}</h3>
             @foreach ($summary['lines'] as $l)
-                <div class="sum-row"><span>{{ \Illuminate\Support\Str::limit($l['book']->title, 34) }} × {{ $l['qty'] }}</span><span>{{ money($l['total']) }}</span></div>
+                <div class="sum-row"><span>{{ \Illuminate\Support\Str::limit($l['book']->title, 34) }}&nbsp;×&nbsp;{{ $l['qty'] }}</span><span>{{ money($l['total']) }}</span></div>
             @endforeach
             <div class="sum-row" style="border-top:1px solid var(--line);margin-top:.5rem;padding-top:.8rem"><span>{{ __('Subtotal') }}</span><span>{{ money($summary['subtotal']) }}</span></div>
             <div class="sum-row"><span>{{ __('Delivery (:z)', ['z' => __(\App\Models\Order::ZONES[$zone])]) }}</span><span>{{ $summary['delivery'] > 0 ? money($summary['delivery']) : __('Free') }}</span></div>

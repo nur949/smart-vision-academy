@@ -1,1 +1,198 @@
-/* Night theme fixes for the shop pages. */
+/* Night theme fixes for the shop pages: /shop, book page, cart, checkout,
+   track order, thank-you (body.pg-shop) and site search (body.pg-search).
+   The body classes are set in those views so nothing here leaks elsewhere. */
+
+/* Light tokens of site.css that ph-theme.css does not re-point; inline
+   styles in the cart and checkout views read them (color: var(--red)). */
+.pg-shop, .pg-search {
+  --red: #FF6B87; --green: #2ED38A; --amber: #FFC94A; --blue: #A9B3FF;
+  --orange-soft: rgba(255, 138, 76, .14); --blue-soft: rgba(74, 91, 255, .16);
+  --shadow-sm: none; --shadow: 0 18px 38px -20px rgba(225, 28, 242, .45);
+}
+
+/* ---------- Shared: fields ---------- */
+/* site.css sets .select with the background shorthand, so the chevron from
+   ph-theme.css tiled across the field next to the native arrow. */
+.pg-shop .select, .pg-search .select {
+  -webkit-appearance: none; appearance: none; padding-right: 2.4rem;
+  background-repeat: no-repeat; background-position: right .8rem center; background-size: 16px;
+}
+.pg-shop .select:disabled { opacity: .55; cursor: not-allowed; }
+.pg-shop .input.is-invalid, .pg-shop .select.is-invalid, .pg-shop .textarea.is-invalid { border-color: var(--ph-red); box-shadow: 0 0 0 3px rgba(255, 77, 109, .18); }
+.pg-shop input[type="file"].input { padding: .55rem .6rem; color: var(--ph-muted); cursor: pointer; }
+.pg-shop input[type="file"]::file-selector-button {
+  margin-right: .8rem; padding: .45rem .9rem; border: 1px solid var(--ph-line2); border-radius: 8px;
+  background: var(--ph-surface2); color: #fff; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.pg-shop input[type="file"]::file-selector-button:hover { background: var(--ph-surface3); border-color: var(--ph-magenta); }
+.pg-shop .alert a { color: #F08CFF; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pg-shop .alert a:hover { color: #fff; }
+.pg-shop .qty button:hover { background: rgba(225, 28, 242, .14); }
+.pg-shop .qty:focus-within { border-color: var(--ph-magenta); box-shadow: 0 0 0 3px rgba(225, 28, 242, .2); }
+.pg-shop .qty input:focus { box-shadow: none; }
+.pg-shop .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pg-shop .order-id { color: #F08CFF; background: rgba(225, 28, 242, .1); border: 1px solid var(--ph-line2); }
+
+/* ---------- Book cards (shop grid, related books, search) ---------- */
+.pg-shop .book-card, .pg-search .book-card { background: var(--ph-surface); border: 1px solid var(--ph-line); transition: border-color .2s, box-shadow .2s; }
+.pg-shop .bk-panel .book-card { background: var(--ph-surface2); }
+.pg-shop .book-card .book-stock, .pg-search .book-card .book-stock { color: var(--ph-yellow); }
+@media (hover: hover) {
+  .pg-shop .book-card:hover, .pg-search .book-card:hover { border-color: rgba(225, 28, 242, .55); box-shadow: 0 18px 38px -20px rgba(225, 28, 242, .55); }
+}
+.pg-shop .book-card .add-btn:not([disabled]):hover, .pg-search .book-card .add-btn:not([disabled]):hover { background: var(--ph-grad); border-color: transparent; color: #fff; }
+.pg-shop .book-card .add-btn[disabled], .pg-search .book-card .add-btn[disabled] { background: rgba(255, 255, 255, .04); border-color: var(--ph-line); color: var(--ph-muted); }
+
+/* ---------- Shop listing ---------- */
+.pg-shop .tl-search { background: rgba(255, 255, 255, .04); border-color: var(--ph-line2); }
+.pg-shop .tl-search:focus-within { border-color: var(--ph-magenta); box-shadow: 0 0 0 3px rgba(225, 28, 242, .2); }
+.pg-shop .tl-search .icon { color: var(--ph-muted); }
+/* The global input rule gave the bare field its own box inside the search pill */
+.pg-shop .tl-search input, .pg-shop .tl-search input:focus { background: transparent; border: 0; box-shadow: none; color: #fff; min-width: 0; }
+.pg-shop .tl-count { color: var(--ph-muted); }
+.pg-shop .tl-chips a b { background: rgba(255, 255, 255, .1); color: #fff; }
+.pg-shop .tl-chips a:hover:not(.active) { border-color: var(--ph-line2); color: #fff; }
+.pg-shop .tp-filters details { border-color: var(--ph-line); }
+.pg-shop .tp-filters summary { color: #fff; }
+.pg-shop .tp-filters summary .icon { color: #F08CFF; }
+.pg-shop .tp-fld span { color: var(--ph-text); }
+.pg-shop .tp-fld .select { background-color: var(--ph-surface); }
+.pg-shop .tp-stock span { color: var(--ph-text); }
+.pg-shop .tp-clear { color: #F08CFF; font-weight: 600; }
+.pg-shop .tp-clear:hover { color: #fff; }
+.pg-shop .tp-empty { background: var(--ph-surface); border: 1px dashed var(--ph-line2); color: var(--ph-muted); }
+.pg-shop .tp-empty .icon { color: #F08CFF; }
+.pg-shop .tp-empty h3 { color: #fff; }
+.pg-shop .tp-empty a { color: #F08CFF; font-weight: 600; }
+.pg-shop .ts-promise > div { background: var(--ph-surface); border: 1px solid var(--ph-line); }
+.pg-shop .ts-promise .icon { color: #F08CFF; }
+.pg-shop .ts-promise strong { color: #fff; }
+.pg-shop .ts-promise small { color: var(--ph-muted); }
+
+/* ---------- Book page ---------- */
+.pg-shop .tb-cover { background: var(--ph-surface); border: 1px solid var(--ph-line); }
+.pg-shop .tb-tags span { background: rgba(255, 255, 255, .06); color: var(--ph-text); }
+.pg-shop .tb-tags span:first-child { background: rgba(225, 28, 242, .14); color: #F08CFF; }
+.pg-shop .tb-sub, .pg-shop .tb-by { color: var(--ph-muted); }
+.pg-shop .tb-buy { background: var(--ph-surface); border-color: var(--ph-line); }
+.pg-shop .tc-price strong { color: #fff; }
+.pg-shop .tc-price del { color: var(--ph-muted); }
+/* White on the flat pink chip was too faint for small text */
+.pg-shop .tc-price .off { background: rgba(255, 79, 163, .16); color: #FF9FCB; border: 1px solid rgba(255, 79, 163, .4); }
+.pg-shop .tb-save { color: #D9A6FF; }
+.pg-shop .tb-stock .ok { color: var(--ph-green); }
+.pg-shop .tb-stock .low { color: var(--ph-yellow); }
+.pg-shop .tb-stock .out { color: #FF8FA8; }
+.pg-shop .tb-stock .pre { color: #D9B8FF; }
+.pg-shop .tb-prenote { background: rgba(138, 43, 245, .14); border-color: var(--ph-line2); color: #E6CCFF; }
+.pg-shop .tb-perks { border-top-color: var(--ph-line); }
+.pg-shop .tb-perks li { color: var(--ph-text); }
+.pg-shop .tb-perks .icon { color: #F08CFF; }
+.pg-shop .tb-perks b { color: #fff; }
+.pg-shop .tb-perks a { color: #F08CFF; }
+.pg-shop .tb-perks a:hover { color: #fff; }
+.pg-shop .tb-bundle { background: rgba(46, 211, 138, .1); border: 1px solid rgba(46, 211, 138, .3); }
+.pg-shop .tb-bundle > .icon { color: var(--ph-green); }
+.pg-shop .tb-bundle strong { color: #fff; }
+.pg-shop .tb-bundle a { color: #7BE8B8; }
+.pg-shop .tb-bundle a:hover { color: #fff; }
+.pg-shop .tb-tabnav { border-bottom-color: var(--ph-line); }
+.pg-shop .tb-tabnav button { color: var(--ph-muted); }
+.pg-shop .tb-tabnav button:hover { color: #fff; }
+.pg-shop .tb-tabnav button.active { color: #fff; border-bottom-color: var(--ph-magenta); }
+.pg-shop .tb-tabnav button:focus-visible { outline: 2px solid var(--ph-magenta); outline-offset: 2px; border-radius: 4px; }
+.pg-shop .tb-panel { color: var(--ph-text); }
+.pg-shop .tc-learn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pg-shop .tc-learn li { color: var(--ph-text); }
+.pg-shop .tc-learn .icon { color: #F08CFF; opacity: 1; }
+.pg-shop .tb-toc li::marker { color: #F08CFF; }
+.pg-shop .tb-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.pg-shop .tb-dl > div { border-bottom-color: var(--ph-line); }
+.pg-shop .tb-dl dt { color: var(--ph-muted); }
+.pg-shop .tb-dl dd { color: #fff; min-width: 0; overflow-wrap: anywhere; }
+.pg-shop .tb-dl dd a { color: #F08CFF; }
+.pg-shop .lc-empty { color: var(--ph-muted); }
+.pg-shop .tb-corrections li { background: var(--ph-surface); border-color: var(--ph-line); color: var(--ph-text); }
+.pg-shop .tb-corrections strong { color: #fff; }
+.pg-shop .tb-corrections small { color: var(--ph-muted); }
+.pg-shop .tb-corrections p { color: var(--ph-text); }
+/* Sample reader: dark frame, the pages themselves stay as uploaded */
+.pg-shop .tb-modal { background: rgba(5, 0, 15, .82); }
+.pg-shop .tb-modal-box { background: var(--ph-surface); border: 1px solid var(--ph-line2); box-shadow: 0 30px 80px -30px rgba(225, 28, 242, .5); }
+.pg-shop .tb-modal-head { border-bottom-color: var(--ph-line); }
+.pg-shop .tb-modal-head strong { color: #fff; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-shop .tb-modal-head button, .pg-shop .tb-modal-tools button { background: var(--ph-surface2); border: 1px solid var(--ph-line2); color: #fff; }
+.pg-shop .tb-modal-head button:hover, .pg-shop .tb-modal-tools button:hover { background: var(--ph-grad); border-color: transparent; }
+.pg-shop .tb-modal-img { background: var(--ph-bg2); }
+
+/* ---------- Cart ---------- */
+.pg-shop .cart-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+.pg-shop .cart-item { grid-template-columns: 76px minmax(0, 1fr) auto; background: transparent; border-color: var(--ph-line); }
+.pg-shop .cart-item h3 a { color: #fff; }
+.pg-shop .cart-item h3 a:hover { color: #F08CFF; }
+.pg-shop .cart-remove { background: transparent; border: 0; box-shadow: none; }
+.pg-shop .cart-remove:hover { background: transparent; color: #fff !important; }
+.pg-shop .summary-card h3 { color: #fff; }
+.pg-shop .sum-row { color: var(--ph-text); }
+.pg-shop .sum-row span { min-width: 0; overflow-wrap: anywhere; }
+.pg-shop .sum-row > :last-child { flex-shrink: 0; padding-left: 12px; }
+.pg-shop .sum-row.total { color: #fff; border-top-color: var(--ph-line); }
+.pg-shop .sum-row.total > :last-child { color: #F08CFF; }
+.pg-shop .coupon-form .input { min-width: 0; }
+.pg-shop .coupon-form .btn { flex-shrink: 0; }
+.pg-shop .empty { background: var(--ph-surface); border-color: var(--ph-line2); color: var(--ph-muted); }
+.pg-shop .empty .icon { color: #F08CFF; }
+.pg-shop .empty h3 { color: #fff; }
+
+/* ---------- Checkout ---------- */
+.pg-shop .pay-opt label span { color: var(--ph-muted); }
+.pg-shop .pay-opt label:hover { border-color: rgba(225, 28, 242, .5); }
+.pg-shop .pay-opt input:focus-visible + label { outline: 2px solid var(--ph-magenta); outline-offset: 2px; }
+.pg-shop .pay-opt input:checked + label span { color: var(--ph-text); }
+.pg-shop .pay-detail { background: rgba(138, 43, 245, .1); border-color: var(--ph-line2); color: var(--ph-text); }
+.pg-shop .pay-detail strong { color: #fff; }
+.pg-shop .pay-detail strong.acc { color: #F08CFF; }
+
+/* ---------- Track order, thank-you ---------- */
+.pg-shop .track-step { color: var(--ph-muted); }
+.pg-shop .track-step .dot { background: var(--ph-surface2); color: var(--ph-muted); border: 1px solid var(--ph-line2); }
+.pg-shop .track-step.done { color: #F08CFF; }
+.pg-shop .track-step.done .dot { background: var(--ph-grad); color: #fff; border-color: transparent; box-shadow: 0 8px 20px -8px rgba(225, 28, 242, .7); }
+/* Track result: the ID chip sat on the label's line and covered it */
+.pg-shop .form-card .muted.small + .order-id { display: block; width: fit-content; max-width: 100%; margin-top: 4px !important; overflow-wrap: anywhere; }
+.pg-shop .order-success .big-icon { background: rgba(46, 211, 138, .14); color: var(--ph-green); box-shadow: 0 0 0 1px rgba(46, 211, 138, .3), 0 0 34px -8px rgba(46, 211, 138, .6); }
+.pg-shop .order-success h1 { color: #fff; }
+.pg-shop .order-success .sum-row { border-bottom: 1px solid var(--ph-line); }
+
+/* ---------- Search ---------- */
+.pg-search .search-inline .input { min-width: 0; }
+.pg-search .search-inline .btn { flex-shrink: 0; }
+.pg-search .res-icon { background: rgba(255, 138, 76, .14); color: #FFB38A; }
+.pg-search .res-icon.video { background: rgba(255, 77, 109, .14); color: #FF8FA8; }
+.pg-search .res-icon.test { background: rgba(74, 91, 255, .16); color: #A9B3FF; }
+.pg-search .test-btn:not(.line) { background: var(--ph-grad); border-color: transparent; box-shadow: var(--ph-glow); }
+.pg-search .test-btn:not(.line):hover { background: var(--ph-grad); filter: brightness(1.12); }
+.pg-search .empty { background: var(--ph-surface); border-color: var(--ph-line2); }
+.pg-search .empty .icon { color: #F08CFF; }
+.pg-search .empty a { color: #F08CFF; font-weight: 600; }
+
+/* ---------- Small screens (same breakpoints as site.css and theme.css) ---------- */
+@media (max-width: 1024px) {
+  .pg-shop .cart-layout, .pg-shop .tc-learn { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .pg-shop .form-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .pg-shop .tb-dl { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .pg-shop .cart-item { grid-template-columns: 60px minmax(0, 1fr); }
+  /* The 76px thumb overflowed its 60px column into the title */
+  .pg-shop .cart-item .thumb { width: 100%; }
+  .pg-shop .cart-item .item-actions { gap: 8px 12px; flex-wrap: wrap; }
+  /* Five labels side by side ran into each other below 480px, so the steps stack */
+  .pg-shop .track-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 1.2rem 0; }
+  .pg-shop .track-step { display: flex; align-items: center; gap: 12px; text-align: left; font-size: .9rem; }
+  .pg-shop .track-step .dot { margin: 0; flex-shrink: 0; }
+}

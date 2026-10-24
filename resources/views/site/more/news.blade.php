@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', __('News and Activities'))
 @section('content')
 @include('site.partials.page-hero', ['crumbs' => ['News and Activities' => null], 'title' => 'News and Activities', 'text' => 'Academy news, videos, events and social activities.'])

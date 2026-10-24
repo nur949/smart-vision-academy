@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-shop')
 @section('title', $category ? $category->label() : __('Publications'))
 @section('description', __('Smart Vision Publications: nursing admission, job, academic, licensing and career books with delivery across Bangladesh. Pay by bKash or cash on delivery.'))
 

@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-courses')
 @section('title', __('Course fees'))
 @section('description', __('Fees, discounts and admission deadlines for every Smart Vision Academy course.'))
 

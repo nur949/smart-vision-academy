@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-courses')
 @section('title', $category ? $category->label() : __('All courses'))
 @section('description', __('Nursing admission, licensing, recruitment and academic courses with live classes, lecture sheets and model tests.'))
 

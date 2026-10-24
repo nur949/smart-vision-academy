@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', __('Career and higher education'))
 @section('description', __(setting('career_text', 'Post Basic, MPH and MSN pathways, scholarships, job opportunities, CV and interview guidance.')))
 

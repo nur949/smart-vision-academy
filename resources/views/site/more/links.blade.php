@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', __('Official Links and QR'))
 @section('content')
 @include('site.partials.page-hero', ['crumbs' => ['Official Links and QR' => null], 'title' => 'Official Links and QR', 'text' => 'Verified Smart Vision channels. QR codes use permanent website links, so they keep working if a channel changes.'])

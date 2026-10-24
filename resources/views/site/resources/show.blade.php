@@ -12,7 +12,7 @@
 @section('content')
 @include('site.partials.page-hero', ['crumbs' => ['Free resources' => route('resources.index'), $resource->title => null], 'kicker' => $resource->typeLabel(), 'title' => $resource->title, 'text' => $resource->description])
 
-<section class="page-body">
+<section class="page-body res-page">
     <div class="container lesson-layout">
         <div>
             @if ($error)

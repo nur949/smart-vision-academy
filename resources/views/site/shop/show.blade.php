@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-shop')
 @section('title', $book->meta_title ?: $book->title)
 @section('description', $book->meta_description ?: ($book->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($book->description), 160)))
 @section('og_image', media($book->cover) ?? '')

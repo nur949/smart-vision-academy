@@ -24,7 +24,7 @@
     </div>
 </section>
 
-<section class="tl-body">
+<section class="tl-body qb-body">
     <div class="container qb-paper-grid">
         <div class="qb-paper-main">
             @if ($paper->source_note)<div class="qb-sourcebar">{!! icon('info') !!} {{ $paper->source_note }}</div>@endif

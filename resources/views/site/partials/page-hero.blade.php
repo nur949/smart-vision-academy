@@ -12,7 +12,7 @@
                 @if ($url)<a href="{{ $url }}">{{ __($label) }}</a>@else<span>{{ __($label) }}</span>@endif
             @endforeach
         </nav>
-        <h1>{!! accent(__($title)) !!}</h1>
+        <h1>{!! accent(__($title)) !!}<span class="hd-cur" aria-hidden="true">_</span></h1>
         @if (! empty($text))<p>{{ __($text) }}</p>@endif
         {{ $slot ?? '' }}
     </div>

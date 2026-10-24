@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', __('Professional Training'))
 @section('description', __('Professional training for nurses, midwives and health professionals: clinical, research, teaching and digital skills.'))
 @section('content')

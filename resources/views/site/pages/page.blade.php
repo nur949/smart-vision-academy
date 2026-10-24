@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', $page->meta_title ?: $page->title)
 @section('description', $page->meta_description ?: $page->excerpt)
 

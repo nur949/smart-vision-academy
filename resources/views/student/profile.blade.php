@@ -40,7 +40,7 @@
     </div>
     <p class="small muted">{{ __('Your account can stay logged in on :n devices at a time. Logging in on a new one signs out the oldest.', ['n' => num((int) setting('max_devices', 2))]) }}</p>
     @foreach ($devices as $d)
-        <div class="schedule-item"><span class="when" style="background:#f3f4f6;color:#111827">{!! icon(str_contains($d->label, 'Android') || str_contains($d->label, 'iPhone') ? 'smartphone' : 'monitor') !!}</span><div style="flex:1;min-width:0"><strong style="color:var(--ink)">{{ $d->label }}</strong>@if ($d->id === $currentSession) <span class="tag tag-green">{{ __('This device') }}</span>@endif<div class="small muted">{{ $d->ip }} · {{ __('last active :time', ['time' => local_date($d->at, 'd M Y, h:i A')]) }}</div></div></div>
+        <div class="schedule-item"><span class="when when-device" style="background:#f3f4f6;color:#111827">{!! icon(str_contains($d->label, 'Android') || str_contains($d->label, 'iPhone') ? 'smartphone' : 'monitor') !!}</span><div style="flex:1;min-width:0"><strong style="color:var(--ink)">{{ $d->label }}</strong>@if ($d->id === $currentSession) <span class="tag tag-green">{{ __('This device') }}</span>@endif<div class="small muted">{{ $d->ip }} · {{ __('last active :time', ['time' => local_date($d->at, 'd M Y, h:i A')]) }}</div></div></div>
     @endforeach
 </div>
 @endif

@@ -5,7 +5,7 @@
 @section('content')
 @include('site.partials.page-hero', ['crumbs' => ['Free resources' => null], 'kicker' => 'Free resources', 'title' => setting('resources_title', 'Study material, *free for everyone*'), 'text' => setting('resources_text', 'PDFs, sample chapters, syllabus, routines, recorded classes, guidelines and book supplements.')])
 
-<section class="page-body" id="list-region" x-data="ajaxRegion" :class="busyClass">
+<section class="page-body res-page" id="list-region" x-data="ajaxRegion" :class="busyClass">
     <div class="container">
         <div class="list-toolbar">
             <div class="chips">

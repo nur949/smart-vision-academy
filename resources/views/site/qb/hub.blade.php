@@ -16,7 +16,7 @@
     </div>
 </section>
 
-<section class="tl-body">
+<section class="tl-body qb-body">
     <div class="container">
         <div class="qb-hub-tiles">
             <a href="{{ route('qb.papers') }}" class="qb-tile t-a">{!! icon('clipboard') !!}<strong>{{ __('All papers') }}</strong><small>{{ __('Browse and solve past papers') }}</small></a>

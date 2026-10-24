@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', __('About us'))
 @section('description', __(setting('about_intro', 'Smart Vision Academy connects nursing coaching, online examinations and publications in one platform.')))
 

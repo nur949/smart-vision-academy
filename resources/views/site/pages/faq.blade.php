@@ -1,11 +1,12 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', __('Frequently asked questions'))
 
 @section('content')
 <section class="tl-head">
     <div class="container">
         <nav class="tl-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('home') }}">{{ __('Home') }}</a> {!! icon('chevron-right') !!} <span>{{ __('FAQ') }}</span></nav>
-        <h1>{{ __('Frequently asked questions') }}</h1>
+        <h1>{{ __('Frequently asked questions') }}<span class="hd-cur" aria-hidden="true">_</span></h1>
         <p>{{ __('Answers about admission, payment, classes, exams and book delivery.') }}</p>
     </div>
 </section>

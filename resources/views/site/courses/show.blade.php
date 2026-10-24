@@ -2,7 +2,7 @@
 @section('title', $course->meta_title ?: $course->title)
 @section('description', $course->meta_description ?: ($course->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($course->description), 160)))
 @section('og_image', media($course->thumbnail) ?? '')
-@section('body_class', 'has-mobile-cta')
+@section('body_class', 'has-mobile-cta pg-courses')
 
 @php
     $active = $enrollment && $enrollment->grantsAccess();

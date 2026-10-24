@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', __('Research and consultancy'))
 @section('description', __(setting('research_text', 'Research proposals, data collection and analysis, academic guidance and institutional consultancy for nursing and health.')))
 

@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', $training->meta_title ?: $training->title)
 @section('description', $training->meta_description ?: $training->excerpt)
 @section('og_image', media($training->image) ?? '')
@@ -33,7 +34,7 @@
                 <span class="tr-badge {{ $av }}">{{ __($training->availabilityLabel()) }}</span>
                 @if ($training->categoryLabel())<span class="trd-cat">{{ __($training->categoryLabel()) }}</span>@endif
             </div>
-            <h1>{{ $training->title }}</h1>
+            <h1>{{ $training->title }}<span class="hd-cur" aria-hidden="true">_</span></h1>
             @if ($training->excerpt)<p class="trd-lead">{{ $training->excerpt }}</p>@endif
             <ul class="trd-facts">
                 <li>{!! icon('calendar') !!}<span><small>{{ __('Date') }}</small>{{ $training->starts_at ? local_date($training->starts_at, 'd M Y, h:i A') : __('To be confirmed') }}</span></li>

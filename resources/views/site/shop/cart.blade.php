@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-shop')
 @section('title', __('Your cart'))
 @push('robots')<meta name="robots" content="noindex">@endpush
 

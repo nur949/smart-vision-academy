@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-courses')
 @section('title', __('Result: :t', ['t' => $exam->title]))
 @push('robots')<meta name="robots" content="noindex">@endpush
 

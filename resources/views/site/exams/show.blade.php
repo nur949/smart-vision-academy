@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-courses')
 @section('title', $exam->meta_title ?: $exam->title)
 @section('description', $exam->meta_description ?: ($exam->description ?: __('Online model test with timer, negative marking and merit list.')))
 

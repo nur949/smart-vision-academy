@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', $post->title)
 @section('description', $post->excerpt)
 @section('og_image', media($post->image) ?? '')

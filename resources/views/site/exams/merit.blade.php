@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-courses')
 @section('title', __('Leaderboard: :t', ['t' => $exam->title]))
 
 @php $top = $rows->take(3)->values(); $order = [1, 0, 2]; @endphp

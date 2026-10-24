@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#0A0118">
     <title>@yield('title', __('My Learning')) | {{ setting('site_name', 'Smart Vision Academy') }}</title>
     @if (icon_url())
         <link rel="icon" type="image/png" href="{{ icon_url() }}">
@@ -15,13 +15,14 @@
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="preload" href="{{ asset('assets/fonts/bornomala/Bornomala-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="{{ asset('assets/fonts/bornomala/Bornomala-Bold.ttf') }}" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="{{ asset('assets/fonts/bornomala/bornomala.css') }}?v={{ filemtime(public_path('assets/fonts/bornomala/bornomala.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/site.css') }}?v={{ filemtime(public_path('assets/site/site.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/student.css') }}?v={{ filemtime(public_path('assets/site/student.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/lms.css') }}?v={{ filemtime(public_path('assets/site/lms.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/ph-student.css') }}?v={{ filemtime(public_path('assets/site/ph-student.css')) }}">
     @stack('head')
 </head>
 <body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}">
@@ -44,7 +45,7 @@
     <aside class="stu-side" aria-label="{{ __('My account') }}">
         <div class="stu-brand">
             <a href="{{ route('home') }}">
-                @if (logo_url())<img src="{{ logo_url() }}" alt="{{ setting('site_name') }}" class="brand-logo-full">@else<span class="brand-mark" aria-hidden="true"><span></span></span><span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>{{ __('My Learning') }}</small></span>@endif
+                @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ setting('site_name') }}" class="brand-logo-full">@else<span class="brand-mark" aria-hidden="true"><span></span></span><span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>{{ __('My Learning') }}</small></span>@endif
             </a>
             <button type="button" class="stu-icon-btn stu-close" data-side-close aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
         </div>

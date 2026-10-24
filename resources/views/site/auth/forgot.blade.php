@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', __('Reset password'))
 @push('robots')<meta name="robots" content="noindex">@endpush
 

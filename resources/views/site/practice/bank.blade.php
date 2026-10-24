@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-courses')
 @section('title', __('Question Bank'))
 @section('description', __('Year-wise question bank by subject for nursing admission, licensing and recruitment preparation.'))
 

@@ -1,1 +1,259 @@
-/* Night theme fixes for the pages pages. */
+/* =====================================================================
+   Night theme for the info pages: about, contact, FAQ, notices, news,
+   official links, career, research and services, training, auth, CMS
+   pages and the error pages. Every rule is scoped to body.pg-info (set
+   in those views) so shared components on other pages stay untouched.
+   ===================================================================== */
+
+/* Tints the older layers never re-pointed: they still paint cream and
+   pale-blue chips behind icons. */
+.pg-info {
+  --orange-soft: rgba(225, 28, 242, .14);
+  --blue-soft: rgba(74, 91, 255, .18);
+  --blue: #A9B3FF;
+  --green: #2ED38A;
+  --red: #FF4D6D;
+  --shadow: 0 18px 40px -20px rgba(225, 28, 242, .5);
+  --shadow-lg: 0 30px 60px -30px rgba(0, 0, 0, .9);
+}
+
+/* ---------- Shared pieces ---------- */
+/* ph-theme gives .select a chevron image but no repeat/position, and the
+   native arrow still shows next to it. */
+.pg-info .select { -webkit-appearance: none; appearance: none; background-repeat: no-repeat; background-position: right .9rem center; background-size: 16px 16px; padding-right: 2.6rem; }
+/* unify.css resets .ml-head margins, which cancels the .mt-4 spacing */
+.pg-info .ml-head.mt-4 { margin-top: 2.5rem; }
+/* As inline-block the cursor can wrap onto a line of its own after a
+   long title; inline keeps it glued to the last word. */
+.pg-info .hd-cur { display: inline; }
+.pg-info .kicker { color: #F08CFF; }
+.pg-info .link-arrow, .pg-info .auth-alt a, .pg-info .tfaq-cta a, .pg-info .ta-note a, .pg-info .ta-row a, .pg-info .sv-share a { color: #F08CFF; }
+.pg-info .link-arrow:hover, .pg-info .auth-alt a:hover, .pg-info .tfaq-cta a:hover, .pg-info .ta-note a:hover, .pg-info .sv-share a:hover { color: #fff; }
+
+/* Cards: dark surface, violet border, glow on hover */
+.pg-info :is(.feature, .mv, .chairman, .faculty, .sv-service, .sv-link, .sv-branch, .sv-block, .sv-sources, .tr-card, .trd-card, .res-card, .notice-row, .ct-dept, .blog-card, .summary-card, .form-card, .ta-card, .tfaq-cta) {
+  background-color: var(--ph-surface); border: 1px solid var(--ph-line); color: var(--ph-text);
+}
+.pg-info :is(.feature, .sv-service, .sv-link, .sv-branch, .tr-card, .res-card, .notice-row, .ct-dept, .blog-card, .faculty) { transition: border-color .2s, box-shadow .2s, transform .2s; }
+.pg-info :is(.feature, .sv-service, .sv-link, .sv-branch, .tr-card, .res-card, .notice-row, .ct-dept, .blog-card, .faculty):hover {
+  border-color: rgba(225, 28, 242, .55); box-shadow: 0 18px 40px -20px rgba(225, 28, 242, .5); color: var(--ph-text);
+}
+.pg-info .sv-tint-a { background: radial-gradient(420px 200px at 0% 0%, rgba(184, 107, 255, .14), transparent 70%), var(--ph-surface2); }
+.pg-info .sv-tint-b { background: radial-gradient(420px 200px at 100% 0%, rgba(74, 91, 255, .16), transparent 70%), var(--ph-surface2); }
+.pg-info .sv-tint-c { background: radial-gradient(420px 200px at 0% 100%, rgba(225, 28, 242, .14), transparent 70%), var(--ph-surface2); }
+
+/* Tags keep their meaning through tint, not all the same violet */
+.pg-info .tag-teal { background: rgba(184, 107, 255, .16); color: #E6CCFF; }
+.pg-info .tag-orange { background: rgba(255, 79, 163, .18); color: #FFA3CF; }
+.pg-info .tag-blue { background: rgba(74, 91, 255, .22); color: #C2C9FF; }
+.pg-info .tag-green { background: rgba(46, 211, 138, .14); color: #7BE8B8; }
+.pg-info .tag-dark { background: rgba(255, 255, 255, .08); color: #E6E0FA; }
+.pg-info .sv-status.open, .pg-info .tr-badge.open { background: rgba(46, 211, 138, .14); color: #7BE8B8; }
+.pg-info .sv-status.closed, .pg-info .tr-badge.full, .pg-info .tr-badge.completed { background: rgba(255, 255, 255, .08); color: var(--ph-muted); }
+.pg-info .tr-badge, .pg-info .tr-badge.coming_soon { background: rgba(184, 107, 255, .16); color: #E6CCFF; }
+
+.pg-info .alert-ok { background: rgba(46, 211, 138, .12); border: 1px solid rgba(46, 211, 138, .35); color: #B6F5D8; }
+.pg-info .req { color: #FF8FA8; }
+
+/* Search fields that wrap a bare input */
+.pg-info .tl-search { background: rgba(255, 255, 255, .04); border-color: var(--ph-line2); }
+.pg-info .tl-search:focus-within { border-color: var(--ph-magenta); box-shadow: 0 0 0 3px rgba(225, 28, 242, .2); }
+.pg-info .tl-search .icon { color: var(--ph-muted); }
+.pg-info .tl-search input, .pg-info .tl-search input:focus { background: transparent; border: 0; box-shadow: none; padding: 0; color: #fff; min-width: 0; }
+
+/* Tab bars (news, career, notices) */
+.pg-info .blog-bar { background: var(--ph-surface); border: 1px solid var(--ph-line); }
+.pg-info .blog-bar a, .pg-info .blog-bar .chip { color: var(--ph-text); }
+.pg-info .blog-bar a:hover, .pg-info .blog-bar .chip:hover { color: #fff; background: rgba(225, 28, 242, .1); }
+.pg-info .blog-bar a.active, .pg-info .blog-bar .chip.active { background: var(--ph-grad); color: #fff; box-shadow: 0 8px 20px -10px rgba(225, 28, 242, .7); }
+
+/* FAQ accordions */
+.pg-info .faq-list details summary { color: #fff; }
+.pg-info .faq-list details summary .icon { color: #F08CFF; }
+.pg-info .faq-list details[open] { border-color: rgba(225, 28, 242, .45); box-shadow: 0 16px 34px -22px rgba(225, 28, 242, .55); }
+.pg-info .faq-list .answer { color: var(--ph-text); }
+.pg-info .sv-faq { border-bottom-color: var(--ph-line); }
+.pg-info .sv-faq summary { color: #fff; }
+.pg-info .sv-faq summary::marker { color: #F08CFF; }
+.pg-info .sv-faq p { color: var(--ph-text); }
+
+/* Placeholder media for posts without an image */
+.pg-info .sv-ph { background: radial-gradient(260px 160px at 50% 0%, rgba(225, 28, 242, .18), transparent 70%), var(--ph-surface2); color: #D9B8FF; }
+
+/* ---------- About ---------- */
+.pg-info .media-frame { background: var(--ph-surface2); }
+.pg-info .mv { background: var(--ph-surface2); }
+.pg-info .mv h3 { color: #fff; }
+.pg-info .mv .icon { color: #F08CFF; }
+.pg-info .stats-band { background: linear-gradient(110deg, #C014D6 0%, #7B2CF5 55%, #4A5BFF 100%); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(225, 28, 242, .7); }
+.pg-info .stat { color: rgba(255, 255, 255, .9); border-color: rgba(255, 255, 255, .2); }
+.pg-info .stat .s-icon { background: rgba(255, 255, 255, .16); color: #fff; }
+.pg-info .stat strong { color: #fff; }
+.pg-info .chairman .pic { background: var(--ph-grad); }
+.pg-info .chairman .kicker { color: #F08CFF; }
+.pg-info .faculty-photo { background: var(--ph-grad); box-shadow: 0 0 0 3px var(--ph-surface), 0 0 0 5px var(--ph-magenta), 0 0 24px -4px var(--ph-magenta); }
+.pg-info .faculty:nth-child(2n) .faculty-photo { box-shadow: 0 0 0 3px var(--ph-surface), 0 0 0 5px var(--ph-blue), 0 0 24px -4px var(--ph-blue); }
+
+/* ---------- Contact ---------- */
+.pg-info .ct-sec, .pg-info .ct-map { background: transparent; }
+.pg-info .ct-box { background: var(--ph-surface); border: 1px solid var(--ph-line); box-shadow: 0 30px 60px -36px rgba(225, 28, 242, .5); }
+.pg-info .ct-info { background: radial-gradient(420px 260px at 0% 0%, rgba(225, 28, 242, .4), transparent 70%), linear-gradient(160deg, #5B1A9E 0%, #2A0B5A 60%, #1A0838 100%); }
+.pg-info .ct-line .ic { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); }
+.pg-info .ct-social a { background: rgba(255, 255, 255, .1); }
+.pg-info .ct-social a:hover { background: var(--ph-grad); color: #fff; }
+.pg-info .ct-form .form-card { background: transparent; border: 0; }
+.pg-info .ct-form .form-card h2 { color: #fff; }
+.pg-info .ct-form .btn-primary, .pg-info .ct-form .btn-primary:hover { background: var(--ph-grad); }
+.pg-info .ct-dept .ic { background: rgba(225, 28, 242, .14); color: #F08CFF; }
+.pg-info .ct-dept strong { color: #fff; }
+.pg-info .ct-dept small { color: var(--ph-muted); }
+.pg-info .map-frame { border-color: var(--ph-line); }
+
+/* ---------- FAQ ---------- */
+.pg-info .tfaq-h { color: #fff; }
+.pg-info .tfaq-cta { background: radial-gradient(360px 140px at 50% 0%, rgba(225, 28, 242, .16), transparent 70%), var(--ph-surface); color: var(--ph-text); }
+
+/* ---------- Notices ---------- */
+.pg-info .notice-date { background: var(--ph-surface2); border: 1px solid var(--ph-line); }
+.pg-info .notice-date strong { color: #fff; }
+.pg-info .notice-date span { color: var(--ph-muted); }
+.pg-info .notice-row h3 { color: #fff; }
+.pg-info .notice-row .arrow { color: var(--ph-muted); }
+.pg-info .notice-row:hover .arrow { color: #F08CFF; }
+.pg-info .detail-layout aside > h3 { color: #fff; }
+
+/* ---------- News, career, services, links ---------- */
+.pg-info .sv-event { border-bottom-color: var(--ph-line); color: #fff; }
+.pg-info .sv-event b { background: var(--ph-grad); color: #fff; }
+.pg-info .sv-event small { color: var(--ph-muted); }
+.pg-info .sv-factgrid { background: var(--ph-surface2); border: 1px solid var(--ph-line); }
+.pg-info .sv-factgrid dt { color: var(--ph-muted); }
+.pg-info .sv-factgrid dd { color: #fff; }
+.pg-info .sv-byline { color: var(--ph-muted); }
+.pg-info .sv-sources h3 { color: #fff; }
+.pg-info .sv-gallery figcaption { color: var(--ph-muted); }
+.pg-info .sv-facts { color: #D9B8FF; }
+.pg-info .blog-card strong { color: #fff; }
+.pg-info .blog-card .ph { background: var(--ph-surface2); }
+.pg-info .sv-service h2, .pg-info .sv-link-body h2, .pg-info .sv-branch h3, .pg-info .sv-block h2, .pg-info .res-card h3 { color: #fff; }
+.pg-info .sv-service p, .pg-info .sv-link-body p, .pg-info .sv-branch p { color: var(--ph-text); }
+.pg-info .sv-branch .icon { color: #F08CFF; }
+.pg-info .sv-link-body code { color: var(--ph-muted); }
+/* Each service group keeps its own hint of colour, as the light theme did */
+.pg-info .sv-career { background: radial-gradient(340px 160px at 0% 0%, rgba(225, 28, 242, .16), transparent 70%), var(--ph-surface); }
+.pg-info .sv-higher_education { background: radial-gradient(340px 160px at 0% 0%, rgba(74, 91, 255, .2), transparent 70%), var(--ph-surface); }
+.pg-info .sv-research { background: radial-gradient(340px 160px at 0% 0%, rgba(138, 43, 245, .2), transparent 70%), var(--ph-surface); }
+.pg-info .sv-ic { background: rgba(225, 28, 242, .14); color: #F08CFF; border: 1px solid rgba(225, 28, 242, .25); }
+.pg-info .sv-steps b { background: var(--ph-grad); }
+.pg-info .sv-mentor .sv-ic { width: 56px; height: 56px; border-radius: 50%; }
+.pg-info .res-icon, .pg-info .res-icon.video, .pg-info .res-icon.test { background: rgba(225, 28, 242, .14); color: #F08CFF; }
+.pg-info .include-list .icon { color: #F08CFF; }
+
+/* ---------- Research ---------- */
+.pg-info .feature h3 { color: #fff; }
+.pg-info .feature p { color: var(--ph-muted); }
+.pg-info .feature .f-icon { background: rgba(184, 107, 255, .16); color: #D9B8FF; }
+.pg-info .feature:nth-child(3n+2) .f-icon { background: rgba(225, 28, 242, .14); color: #F08CFF; }
+.pg-info .feature:nth-child(3n) .f-icon { background: rgba(74, 91, 255, .2); color: #B4BDFF; }
+.pg-info .feature details summary { color: #F08CFF; }
+
+/* ---------- Training ---------- */
+.pg-info .tr-card .ph { background: var(--ph-surface2); }
+.pg-info .tr-card h3, .pg-info .tr-card h3 a { color: #fff; }
+.pg-info .tr-meta { color: var(--ph-muted); }
+.pg-info .tr-foot { border-top-color: var(--ph-line); }
+.pg-info .tr-foot strong { color: #F08CFF; }
+.pg-info .tr-sticky { background: rgba(10, 1, 24, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--ph-line2); color: #fff; }
+.pg-info .tr-sticky strong { color: #fff; }
+.pg-info .trd-nav { background: rgba(10, 1, 24, .88); -webkit-backdrop-filter: saturate(150%) blur(12px); backdrop-filter: saturate(150%) blur(12px); border-bottom: 1px solid var(--ph-line); }
+.pg-info .trd-nav a { color: var(--ph-muted); }
+.pg-info .trd-nav a:hover { color: #fff; }
+.pg-info .trd-nav a.is-active { color: #fff; border-bottom-color: var(--ph-magenta); }
+.pg-info .trd-media { background: var(--ph-surface2); box-shadow: 0 24px 50px -28px rgba(225, 28, 242, .55); border: 1px solid var(--ph-line); }
+.pg-info .trd-sec + .trd-sec { border-top-color: var(--ph-line); }
+.pg-info .trd-note { background: var(--ph-surface2); border: 1px solid var(--ph-line); }
+.pg-info .trd-note .icon, .pg-info .trd-info .icon, .pg-info .trd-facts .icon { color: #F08CFF; }
+.pg-info .trd-note strong, .pg-info .trd-steps strong, .pg-info .trd-trainer strong, .pg-info .trd-materials strong { color: #fff; }
+.pg-info .trd-steps span, .pg-info .trd-trainer small, .pg-info .trd-info small, .pg-info .trd-gallery figcaption { color: var(--ph-muted); }
+.pg-info .trd-steps b, .pg-info .trd-avatar { background: var(--ph-grad); color: #fff; }
+.pg-info .trd-steps li:not(:last-child)::before { background: var(--ph-line2); }
+.pg-info .trd-info > div { background: rgba(255, 255, 255, .02); color: var(--ph-text); }
+.pg-info .trd-faq, .pg-info .trd-faq-item { border-color: var(--ph-line); }
+.pg-info .trd-faq-item button { color: #fff; }
+.pg-info .trd-faq-item button .icon { color: #F08CFF; }
+.pg-info .trd-faq-panel p { color: var(--ph-text); }
+.pg-info .trd-signin { background: var(--ph-surface2); border: 1px solid var(--ph-line); }
+.pg-info .trd-card { box-shadow: 0 24px 50px -30px rgba(225, 28, 242, .5); }
+.pg-info .trd-price { color: #fff; }
+.pg-info .trd-countdown { color: #FFD98A; }
+.pg-info .trd-seats-row span { color: var(--ph-muted); }
+.pg-info .trd-bar { background: rgba(255, 255, 255, .08); }
+.pg-info .trd-bar i { background: var(--ph-grad); }
+.pg-info .trd-card-list .icon { color: var(--ph-muted); }
+.pg-info .trd-all { color: #F08CFF; }
+
+/* ---------- Sign in (one-step flow) ---------- */
+.pg-info .ta { background:
+  radial-gradient(560px 320px at 8% 0%, rgba(225, 28, 242, .18), transparent 70%),
+  radial-gradient(560px 320px at 92% 100%, rgba(74, 91, 255, .18), transparent 70%),
+  var(--ph-bg); }
+.pg-info .ta-welcome > p, .pg-info .ta-sub, .pg-info .ta-note, .pg-info .ta-hint { color: var(--ph-muted); }
+.pg-info .ta-welcome li { color: var(--ph-text); }
+.pg-info .ta-welcome li .icon, .pg-info .ta-chip .icon { color: #F08CFF; }
+.pg-info .ta-chip { background: rgba(10, 1, 24, .85); border: 1px solid var(--ph-line2); color: #fff; }
+.pg-info .ta-art img { border: 1px solid var(--ph-line); }
+/* theme.css strips .ta-card shadows with !important */
+.pg-info .ta-card { box-shadow: 0 30px 60px -30px rgba(225, 28, 242, .45) !important; }
+.pg-info .ta-card label { color: #fff; }
+.pg-info .ta-who { background: var(--ph-surface2); border: 1px solid var(--ph-line); }
+.pg-info .ta-who .ic { background: rgba(225, 28, 242, .14); color: #F08CFF; }
+.pg-info .ta-who strong { color: #fff; }
+.pg-info .ta-who small { color: var(--ph-muted); }
+.pg-info .ta-who a, .pg-info .ta-resend button { color: #F08CFF; }
+
+/* ---------- Register, forgot and reset (split layout) ---------- */
+.pg-info .auth-page, .pg-info .auth-split { background:
+  radial-gradient(520px 300px at 0% 0%, rgba(225, 28, 242, .16), transparent 70%),
+  var(--ph-bg); }
+.pg-info .auth-card h1 { color: #fff; }
+.pg-info .auth-card .sub, .pg-info .auth-alt { color: var(--ph-muted); }
+.pg-info .auth-split .btn-primary, .pg-info .auth-split .btn-accent, .pg-info .auth-split .btn-primary:hover, .pg-info .auth-split .btn-accent:hover { background: var(--ph-grad); }
+.pg-info .btn-ghost { background: rgba(255, 255, 255, .04); border: 1px solid var(--ph-line2); color: #F08CFF; }
+.pg-info .btn-ghost:hover { background: rgba(225, 28, 242, .12); border-color: rgba(225, 28, 242, .55); color: #fff; }
+.pg-info .auth-or { display: flex; align-items: center; gap: 12px; margin: 1.2rem 0; color: var(--ph-muted); font-size: .85rem; }
+.pg-info .auth-or::before, .pg-info .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--ph-line2); }
+.pg-info .auth-art { background: #1A0838; }
+.pg-info .auth-art::before { background: linear-gradient(160deg, rgba(91, 26, 158, .78) 0%, rgba(10, 1, 24, .88) 100%); }
+.pg-info .auth-art-text .bar { background: var(--ph-grad); box-shadow: 0 0 18px rgba(225, 28, 242, .7); }
+.pg-info .auth-art-text b { color: transparent; background: var(--ph-grad); -webkit-background-clip: text; background-clip: text; }
+
+/* ---------- Payment fields, result, empty and error states ---------- */
+.pg-info .pay-detail { background: var(--ph-surface2); border-color: var(--ph-line2); color: var(--ph-text); }
+.pg-info .pay-detail .acc { color: #fff; }
+.pg-info .tb-buy { background: var(--ph-surface); border: 1px solid var(--ph-line); }
+.pg-info .tb-buy code { color: #F08CFF; }
+.pg-info .empty { background: radial-gradient(420px 200px at 50% 0%, rgba(225, 28, 242, .14), transparent 70%), var(--ph-surface); border-color: var(--ph-line2); }
+.pg-info .empty > .icon { color: #F08CFF; filter: drop-shadow(0 0 10px rgba(225, 28, 242, .6)); }
+.pg-info .empty p { color: var(--ph-muted); }
+
+/* ---------- Grid tracks ---------- */
+/* The older layers use plain 1fr tracks, so a long email or byline makes
+   these grids wider than a 320px screen. */
+.pg-info .detail-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+.pg-info .split, .pg-info .ct-box, .pg-info .auth-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pg-info .ct-line > div { min-width: 0; }
+.pg-info .ct-line a, .pg-info .ct-line b, .pg-info .ct-dept small { overflow-wrap: anywhere; word-break: normal; }
+@media (max-width: 1024px) {
+  .pg-info .detail-layout, .pg-info .split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .pg-info .ct-box, .pg-info .auth-split { grid-template-columns: minmax(0, 1fr); }
+  .pg-info .ct-depts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .pg-info .ct-depts { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-info :is(.feature, .sv-service, .sv-link, .sv-branch, .tr-card, .res-card, .notice-row, .ct-dept, .blog-card, .faculty) { transition: none; }
+}

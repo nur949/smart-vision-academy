@@ -1,1 +1,170 @@
-/* Night theme fixes for the courses pages. */
+/* Night theme fixes for the courses, tests, results and practice pages.
+   Page rules are scoped to body.pg-courses; the course and test cards are
+   shared partials, so their fixes apply wherever the cards appear. */
+
+/* ---------- Shared on these pages ---------- */
+/* site.css gives .select the background shorthand, so the chevron from
+   ph-theme.css tiled across the whole field next to the native arrow. */
+.pg-courses .select {
+  -webkit-appearance: none; appearance: none; padding-right: 2.6rem;
+  background-repeat: no-repeat; background-position: right .9rem center; background-size: 16px 16px;
+}
+.pg-courses .req, .pg-courses label .req { color: #FF7A93; }
+.pg-courses input[type="file"].input { padding: .55rem .6rem; color: var(--ph-muted); cursor: pointer; }
+.pg-courses input[type="file"]::file-selector-button {
+  margin-right: .8rem; padding: .45rem .9rem; border: 1px solid var(--ph-line2); border-radius: 8px;
+  background: var(--ph-surface2); color: #fff; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.pg-courses input[type="file"]::file-selector-button:hover { background: var(--ph-surface3); border-color: var(--ph-magenta); }
+
+/* ---------- Course card (partial) ---------- */
+/* White on the stock pink and green badges fell under 4.5:1 */
+.cc-badge { background: #B5179E; }
+.cc-badge.free { background: #0F7A41; }
+.cc-badge.closed { background: rgba(10, 1, 24, .86); }
+
+/* ---------- Test card (partial) ---------- */
+.test-card { transition: border-color .2s, box-shadow .2s, transform .2s; }
+.test-card:hover { border-color: rgba(225, 28, 242, .55); box-shadow: 0 20px 44px -22px rgba(225, 28, 242, .55); }
+/* The count chips took the thumb colour as text, which vanished on the dark chip */
+.test-thumb .inc > span { background: rgba(10, 1, 24, .55); border: 1px solid rgba(255, 255, 255, .18); color: rgba(255, 255, 255, .78); }
+.test-thumb .inc b { color: #fff; }
+.test-thumb .lbl { background: rgba(10, 1, 24, .7); color: #fff; }
+.test-thumb::after { background: var(--ph-grad); }
+.test-thumb .flag { background: var(--ph-grad); }
+.test-btn { background: var(--ph-grad); border-color: transparent; color: #fff; box-shadow: var(--ph-glow); transition: filter .15s; }
+.test-btn:hover { background: var(--ph-grad); filter: brightness(1.12); color: #fff; }
+.test-btn.line { box-shadow: none; }
+
+/* ---------- Course page ---------- */
+.pg-courses .tc-teacher span { color: #F08CFF; }
+.pg-courses .tc-subject-head { background: rgba(184, 107, 255, .1); border-color: var(--ph-line2); }
+.pg-courses .tc-subject-head h3 { color: #fff; }
+.pg-courses .tc-subject-head span { color: #F08CFF; }
+.pg-courses .tc-subject .tc-acc { background: var(--ph-surface); border-color: var(--ph-line2); }
+.pg-courses .tc-acc details { border-color: var(--ph-line); background: rgba(255, 255, 255, .02); }
+.pg-courses .tc-acc summary { background: var(--ph-surface2); color: #fff; border-bottom-color: var(--ph-line); }
+.pg-courses .tc-acc summary:hover { background: var(--ph-surface3); }
+.pg-courses .tc-acc summary .c { color: #D9B8FF; }
+.pg-courses .tc-acc summary .caret { color: #D9B8FF; }
+.pg-courses .tc-acc li { border-bottom-color: var(--ph-line); color: var(--ph-text); }
+.pg-courses .tc-acc li > .icon, .pg-courses .tc-acc .lk { color: var(--ph-muted); }
+.pg-courses .tc-acc .pv { background: rgba(46, 211, 138, .14); color: #7BE8B8; }
+.pg-courses .tc-learn .icon, .pg-courses .tc-feat .icon { color: #F08CFF; opacity: 1; }
+.pg-courses .tc-card { box-shadow: 0 24px 50px -28px rgba(225, 28, 242, .45); }
+.pg-courses .tc-price strong.free { color: var(--ph-green); }
+.pg-courses .tc-price .off { background: #B5179E; }
+.pg-courses .tc-help { background: var(--ph-surface2); border: 1px solid var(--ph-line); }
+.pg-courses .tc-help .icon { color: #F08CFF; }
+.pg-courses .tc-rating strong, .pg-courses .tc-review strong { color: #fff; }
+.pg-courses .tc-review .av { background: rgba(225, 28, 242, .16); color: #F08CFF; }
+.pg-courses .tc-stars-pick label { color: #4A3B78; }
+.pg-courses .tc-stars-pick input:checked ~ label, .pg-courses .tc-stars-pick label:hover, .pg-courses .tc-stars-pick label:hover ~ label { color: var(--ph-yellow); }
+/* Bottom bar on phones */
+.pg-courses .mobile-cta { background: rgba(16, 5, 42, .94); border-top: 1px solid var(--ph-line2); box-shadow: 0 -12px 30px -12px rgba(0, 0, 0, .8); }
+.pg-courses .mobile-cta .price strong { color: #fff; }
+.pg-courses .mobile-cta .price strong.free { color: var(--ph-green); }
+.pg-courses .mobile-cta .price del { color: var(--ph-muted); }
+
+/* ---------- Course fees ---------- */
+.pg-courses .fees-tabs a { color: var(--ph-text); border-bottom-color: var(--ph-line2); }
+.pg-courses .fees-tabs a:hover { color: #F08CFF; border-color: var(--ph-magenta); }
+.pg-courses .btn-enroll { background: var(--ph-grad); color: #fff; box-shadow: var(--ph-glow); transition: filter .15s; }
+.pg-courses .btn-enroll:hover { background: var(--ph-grad); filter: brightness(1.12); color: #fff; }
+.pg-courses .fee-row { background: var(--ph-surface); border-color: var(--ph-line); box-shadow: none; }
+.pg-courses .fee-row:hover { border-color: rgba(225, 28, 242, .55); box-shadow: 0 18px 38px -22px rgba(225, 28, 242, .55); }
+.pg-courses .fee-row h3 { color: #fff; }
+.pg-courses .fee-row p, .pg-courses .fee-row .mode { color: var(--ph-text); }
+.pg-courses .fee-row .mode .icon { color: #F08CFF; }
+.pg-courses .fee-row .was, .pg-courses .fee-row small { color: var(--ph-muted); }
+.pg-courses .fee-row .was b { background: rgba(225, 28, 242, .14); color: #F08CFF; }
+.pg-courses .fee-row strong { color: #F08CFF; }
+.pg-courses .fees-note { color: var(--ph-text); }
+.pg-courses .fees-note .icon { color: var(--ph-green); }
+
+/* ---------- Tests hub ---------- */
+/* Bangla vowel signs rise above the line box, and background-clip: text
+   only paints inside the box, so the top of the first glyph was cut off. */
+.pg-courses .tx-hero h1 span { padding: .2em 0 .05em; }
+.pg-courses .tx-hero .ml-btn-white { background: var(--ph-grad); color: #fff; box-shadow: var(--ph-glow); }
+.pg-courses .tx-hero .ml-btn-white:hover { background: var(--ph-grad); filter: brightness(1.12); color: #fff; }
+.pg-courses .tx-how > div { background: var(--ph-surface); border-color: var(--ph-line); }
+.pg-courses .tx-how .n { background: var(--ph-bg2); border-color: var(--ph-line2); color: #F08CFF; box-shadow: 0 0 22px -6px rgba(225, 28, 242, .6); }
+.pg-courses .tx-how p { color: var(--ph-text); }
+.pg-courses .filter-opt { color: var(--ph-text); }
+.pg-courses .filter-opt:hover { background: rgba(225, 28, 242, .1); color: #fff; }
+
+/* ---------- Result ---------- */
+.pg-courses .tr-filter { background: var(--ph-surface); border-color: var(--ph-line); }
+.pg-courses .tr-filter button { color: var(--ph-text); }
+.pg-courses .tr-filter button:hover { color: #fff; }
+.pg-courses .tr-filter button.active { background: var(--ph-grad); color: #fff; }
+.pg-courses .tr-q { background: var(--ph-surface); border-color: var(--ph-line); }
+.pg-courses .tr-q.right { border-left-color: var(--ph-green); }
+.pg-courses .tr-q.wrong { border-left-color: var(--ph-red); }
+.pg-courses .tr-q-head .st { background: var(--ph-surface2); color: var(--ph-text); }
+.pg-courses .tr-q-head .st.g { background: rgba(46, 211, 138, .14); color: #7BE8B8; }
+.pg-courses .tr-q-head .st.r { background: rgba(255, 77, 109, .14); color: #FF9FB2; }
+.pg-courses .tr-q-text { color: #fff; }
+.pg-courses .tr-opt { border-color: var(--ph-line); color: var(--ph-text); }
+.pg-courses .tr-opt em { color: var(--ph-text); }
+.pg-courses .tr-opt.right { border-color: var(--ph-green); background: rgba(46, 211, 138, .12); color: #fff; }
+.pg-courses .tr-opt.right .l { background: var(--ph-green); border-color: var(--ph-green); color: #052814; }
+.pg-courses .tr-opt.wrong { border-color: var(--ph-red); background: rgba(255, 77, 109, .12); color: #fff; }
+.pg-courses .tr-opt.wrong .l { background: #D91F42; border-color: #D91F42; color: #fff; }
+.pg-courses .tr-opt.mine { border-color: var(--ph-violet); background: rgba(138, 43, 245, .16); }
+.pg-courses .tr-written { background: var(--ph-surface2); color: var(--ph-text); }
+.pg-courses .tr-explain { background: rgba(74, 91, 255, .1); border-left-color: var(--ph-blue); color: var(--ph-text); }
+.pg-courses .tr-explain b { color: #fff; }
+.pg-courses .tr-pop { background: rgba(10, 1, 24, .72); }
+.pg-courses .tr-pop-box { background: var(--ph-surface); border: 1px solid var(--ph-line2); box-shadow: 0 30px 70px -24px rgba(225, 28, 242, .5); }
+.pg-courses .tr-pop-box p { color: var(--ph-text); }
+.pg-courses .tr-ring.sm { background: conic-gradient(var(--ph-magenta) calc(var(--p) * 1%), rgba(255, 255, 255, .08) 0); }
+.pg-courses .tr-pop-stats div { background: var(--ph-surface2); }
+.pg-courses .tr-pop-stats b { color: #fff; }
+.pg-courses .tr-pop-stats .g b { color: var(--ph-green); }
+.pg-courses .tr-pop-stats .r b { color: #FF7A93; }
+.pg-courses .tr-pop-x { background: var(--ph-surface2); color: #fff; }
+
+/* ---------- Merit list ---------- */
+.pg-courses .lb-step .av { background: var(--ph-surface2); color: #fff; }
+.pg-courses .lb-step .av b { color: #1A0838; }
+.pg-courses .lb-step.p3 .av b { color: #fff; }
+/* Medal colours stay; their numbers need dark ink */
+.pg-courses .lb-rank { background: var(--ph-surface2); color: #fff; }
+.pg-courses .lb-rank.m1 { background: #FBBF24; color: #2A1A00; }
+.pg-courses .lb-rank.m2 { background: #D7DBE2; color: #1A0838; }
+.pg-courses .lb-rank.m3 { background: #F3B67A; color: #2A1300; }
+.pg-courses .lb-you { background: var(--ph-grad); }
+.pg-courses .lb-table-wrap { background: var(--ph-surface); border-color: var(--ph-line); }
+.pg-courses .lb-table tr:hover td { background: rgba(255, 255, 255, .03); }
+.pg-courses .lb-empty, .pg-courses .lb-note { color: var(--ph-muted); }
+
+/* ---------- Practice builder ---------- */
+.pg-courses .tp-step { background: var(--ph-surface); border-color: var(--ph-line); }
+.pg-courses .tp-step h2 span { background: var(--ph-grad); box-shadow: 0 0 18px -4px rgba(225, 28, 242, .7); }
+.pg-courses .tp-quick button { background: rgba(255, 255, 255, .04); border-color: var(--ph-line2); color: var(--ph-text); }
+.pg-courses .tp-quick button:hover { border-color: var(--ph-magenta); color: #fff; }
+.pg-courses .tp-track > span, .pg-courses .tp-mode { border-color: var(--ph-line2); }
+.pg-courses .tp-track:hover > span, .pg-courses .tp-mode:hover { border-color: rgba(225, 28, 242, .5); }
+.pg-courses .tp-track input:checked + span, .pg-courses .tp-mode:has(input:checked) { border-color: var(--ph-magenta); background: rgba(225, 28, 242, .1); box-shadow: 0 0 0 3px rgba(225, 28, 242, .16); }
+.pg-courses .tp-mode .ic { background: var(--ph-surface2); border-color: var(--ph-line2); color: #F08CFF; }
+.pg-courses .tp-subj { border-color: var(--ph-line); }
+.pg-courses .tp-subj summary { background: var(--ph-surface2); }
+.pg-courses .tp-check span, .pg-courses .tp-topic .box { background: rgba(255, 255, 255, .04); border-color: rgba(196, 140, 255, .5); }
+.pg-courses .tp-check input:checked + span, .pg-courses .tp-topic input:checked + .box, .pg-courses .tp-check input:indeterminate + span { background: var(--ph-magenta); border-color: var(--ph-magenta); }
+.pg-courses .tp-check input:focus-visible + span, .pg-courses .tp-topic input:focus-visible + .box { box-shadow: 0 0 0 3px rgba(225, 28, 242, .35); }
+.pg-courses .tp-range label b { color: #F08CFF; }
+.pg-courses .tp-range input[type=range] { accent-color: var(--ph-magenta); }
+.pg-courses .tp-seg { background: var(--ph-surface2); }
+/* .tp-field label turns these into flex rows, which shrank the selected chip to its text */
+.pg-courses .tp-seg label { display: block; margin: 0; }
+.pg-courses .tp-seg span { color: var(--ph-text); }
+.pg-courses .tp-seg input:checked + span { background: var(--ph-grad); color: #fff; box-shadow: var(--ph-glow); }
+.pg-courses .tp-seg input:focus-visible + span { outline: 2px solid #F08CFF; outline-offset: 2px; }
+.pg-courses .tp-sum { background: radial-gradient(320px 180px at 100% 0%, rgba(225, 28, 242, .2), transparent 70%), var(--ph-surface); border: 1px solid var(--ph-line2); color: var(--ph-text); }
+.pg-courses .tp-sum li { border-bottom-color: var(--ph-line); }
+.pg-courses .tp-recent { background: var(--ph-surface); border-color: var(--ph-line); }
+.pg-courses .tp-recent a { border-top-color: var(--ph-line); }
+.pg-courses .tp-recent a:hover strong { color: #F08CFF; }
+.pg-courses .tp-recent b { color: #F08CFF; }

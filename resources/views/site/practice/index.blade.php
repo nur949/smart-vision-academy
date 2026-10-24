@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-courses')
 @section('title', __('Free MCQ practice'))
 @section('description', __('Build your own MCQ practice set for nursing admission, licensing, midwifery and government jobs. Pick subjects, count, time and negative marking.'))
 

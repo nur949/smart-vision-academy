@@ -1,4 +1,5 @@
 @extends('layouts.site')
+@section('body_class', 'pg-info')
 @section('title', $archive ? __('Notice archive') : __('Notices'))
 
 @section('content')
