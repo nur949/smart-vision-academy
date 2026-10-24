@@ -1628,5 +1628,14 @@
     ":n min test": ":n মিনিটের টেস্ট",
     "Question paper": "প্রশ্নপত্র",
     "Trainings": "ট্রেনিং",
-    "Removed from cart.": "কার্ট থেকে সরানো হয়েছে।"
+    "Removed from cart.": "কার্ট থেকে সরানো হয়েছে।",
+    ":n courses": ":nটি কোর্স",
+    ":n papers": ":nটি প্রশ্নপত্র",
+    ":n tests": ":nটি টেস্ট",
+    ":n books": ":nটি বই",
+    ":n trainings": ":nটি ট্রেনিং",
+    ":n files": ":nটি ফাইল",
+    "Quick access": "দ্রুত যাও",
+    "Popular": "জনপ্রিয়",
+    "All :name courses": ":name এর সব কোর্স"
 }

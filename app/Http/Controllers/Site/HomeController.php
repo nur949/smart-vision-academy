@@ -60,6 +60,15 @@ class HomeController extends Controller
                 ->whereHas('course', fn ($c) => $c->where('is_active', true))
                 ->where(fn ($q) => $q->whereNull('start_date')->orWhere('start_date', '>=', now()->subDays(7)->toDateString()))
                 ->orderByRaw('start_date IS NULL')->orderBy('start_date')->limit(4)->get(),
+            // Live counts for the quick-access tiles; ten minutes stale is fine for a homepage.
+            'quick' => \Illuminate\Support\Facades\Cache::remember('home_quick_counts', 600, fn () => [
+                'courses' => Course::active()->count(),
+                'papers' => \App\Models\Paper::listed()->count(),
+                'tests' => Exam::where('is_active', true)->whereIn('access', ['public', 'login'])->count(),
+                'books' => Book::active()->count(),
+                'trainings' => Training::active()->count(),
+                'resources' => Resource::listed()->count(),
+            ]),
             'sampleQ' => \App\Models\Question::where('type', 'mcq')->where('is_active', true)->whereNotNull('explanation')->where('track', 'admission')->inRandomOrder()->first(),
         ]);
     }

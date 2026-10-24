@@ -9,7 +9,6 @@
     $heroTitle = __(setting('hero_title', 'Nursing admission and job preparation, now *everything in one platform*'));
     $phone = setting('phone');
     $nextBatch = $batches->first(fn ($b) => $b->start_date);
-    $heroPoints = $batches->pluck('course')->filter()->merge($courses)->unique('id')->take(4)->values();
     $L = is_bn() ? ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ'] : \App\Models\Question::LETTERS;
     $notesList = [
         __('Every class follows the exam syllabus, chapter by chapter. Nothing extra, nothing missing.'),
@@ -25,22 +24,40 @@
         <div class="hv-copy">
             <p class="hv-kicker">{{ __(setting('hero_kicker', 'For nursing, midwifery and health job candidates')) }}</p>
             <h1>{!! accent($heroTitle) !!}</h1>
-            @if ($heroPoints->isNotEmpty())
-                <ul class="hv-list">
-                    @foreach ($heroPoints as $p)
-                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 6 6.5.6-4.9 4.3 1.4 6.4L12 16.6l-5.7 3.3 1.4-6.4-4.9-4.3 6.5-.6z"/></svg><a href="{{ route('courses.show', $p->slug) }}">{{ $p->title }}</a></li>
-                    @endforeach
-                </ul>
-            @else
-                <p class="hv-lead">{{ __(setting('hero_text', 'Live classes, lecture sheets, MCQ practice, model tests with leaderboards and printed books, all designed for Bangladeshi nursing and health exams.')) }}</p>
-            @endif
+            <p class="hv-lead">{{ __(setting('hero_text', 'Live classes, lecture sheets, MCQ practice, model tests with leaderboards and printed books, all designed for Bangladeshi nursing and health exams.')) }}</p>
             <div class="th-actions">
                 <a href="{{ route('courses.index') }}" class="tbtn tbtn-red">{{ __('Explore courses') }} {!! icon('arrow-right') !!}</a>
                 <a href="{{ route('practice.index') }}" class="tbtn tbtn-ghostdark">{{ __('Free MCQ practice') }}</a>
             </div>
             @if ($phone)<p class="hv-call">{{ __('Questions about admission? Call') }} <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">{{ $phone }}</a></p>@endif
+            @if ($stats->isNotEmpty())
+                <ul class="hv-stats">
+                    @foreach ($stats->take(4) as $st)<li><strong>{{ num($st->value) }}</strong><span>{{ __($st->label) }}</span></li>@endforeach
+                </ul>
+            @endif
         </div>
         <div class="hv-media">@include('site.partials.hero-art')</div>
+    </div>
+</section>
+
+{{-- Quick access: the main areas with live counts --}}
+@php
+    $tiles = [
+        ['courses.index', 'graduation', __('Coaching'), __(':n courses', ['n' => num($quick['courses'])]), 'red'],
+        ['qb.hub', 'book-open', __('Question Bank'), __(':n papers', ['n' => num($quick['papers'])]), 'navy'],
+        ['exams.index', 'clipboard-check', __('Model tests'), __(':n tests', ['n' => num($quick['tests'])]), 'green'],
+        ['books.index', 'book', __('Publications'), __(':n books', ['n' => num($quick['books'])]), 'orange'],
+        ['trainings.index', 'award', __('Professional Training'), __(':n trainings', ['n' => num($quick['trainings'])]), 'purple'],
+        ['resources.index', 'file-text', __('Free Resources'), __(':n files', ['n' => num($quick['resources'])]), 'teal'],
+    ];
+@endphp
+<section class="hq">
+    <div class="container">
+        <nav class="hq-grid" aria-label="{{ __('Quick access') }}">
+            @foreach ($tiles as [$route, $ic, $label, $count, $tone])
+                <a href="{{ route($route) }}" class="hq-tile tone-{{ $tone }}"><span class="hq-ic">{!! icon($ic) !!}</span><span class="hq-tx"><strong>{{ $label }}</strong><small>{{ $count }}</small></span>{!! icon('arrow-right', 'icon hq-go') !!}</a>
+            @endforeach
+        </nav>
     </div>
 </section>
 
@@ -112,37 +129,33 @@
     </section>
 @endif
 
-{{-- Categories: real course pictures; empty categories in one plain line --}}
-@if (section_on('home_categories_show') && $groups->isNotEmpty())
+{{-- Courses by category: tabs switch the carousel in place (Alpine "tabs") --}}
+@if ((section_on('home_courses_show') || section_on('home_categories_show')) && $courses->isNotEmpty())
     @php
-        $liveCats = $groups->filter(fn ($g) => $g->homeCourses->isNotEmpty());
+        $liveCats = $groups->filter(fn ($g) => $g->homeCourses->isNotEmpty())->values();
         $soonCats = $groups->filter(fn ($g) => $g->homeCourses->isEmpty());
     @endphp
-    <section class="tsec">
-        <div class="container">
+    <section class="tsec tsec-tint-blue">
+        <div class="container" x-data="tabs" data-default="all">
             <div class="hm-head"><h2>{{ __('What are you preparing for?') }}</h2><a href="{{ route('courses.index') }}">{{ __('All courses') }}</a></div>
-            <div class="hc-grid">
+            <div class="ct-tabs" role="tablist" aria-label="{{ __('Course categories') }}" @click="pick" @keydown="onKey">
+                <button type="button" role="tab" data-tab="all" class="is-active" aria-selected="true">{!! icon('trophy') !!} {{ __('Popular') }}</button>
                 @foreach ($liveCats as $g)
-                    @php $pic = $g->homeCourses->first(fn ($c) => $c->thumbnail)?->thumbnail; $n = $g->homeCourses->count(); @endphp
-                    <a href="{{ route('courses.index', ['category' => $g->slug]) }}" class="hc">
-                        <span class="hc-pic">@if ($pic)<img src="{{ media($pic) }}" alt="" loading="lazy" width="400" height="250">@endif</span>
-                        <span class="hc-txt"><strong>{{ $g->label() }}</strong><small>{{ __(':count courses', ['count' => num($n)]) }}</small></span>
-                    </a>
+                    <button type="button" role="tab" data-tab="c{{ $g->id }}" aria-selected="false" tabindex="-1">{!! icon($g->icon ?: 'graduation') !!} {{ $g->label() }} <small>{{ num($g->homeCourses->count()) }}</small></button>
                 @endforeach
             </div>
+            <div data-panel="all" role="tabpanel">
+                @include('site.partials.carousel', ['items' => $courses, 'type' => 'course'])
+            </div>
+            @foreach ($liveCats as $g)
+                <div data-panel="c{{ $g->id }}" role="tabpanel" hidden>
+                    @include('site.partials.carousel', ['items' => $g->homeCourses, 'type' => 'course'])
+                    <p class="ct-more"><a href="{{ route('courses.index', ['category' => $g->slug]) }}">{{ __('All :name courses', ['name' => $g->label()]) }} {!! icon('arrow-right') !!}</a></p>
+                </div>
+            @endforeach
             @if ($soonCats->isNotEmpty())
                 <p class="hc-soon"><b>{{ __('Coming soon') }}:</b> {{ $soonCats->map->label()->implode(', ') }}</p>
             @endif
-        </div>
-    </section>
-@endif
-
-{{-- Courses --}}
-@if (section_on('home_courses_show') && $courses->isNotEmpty())
-    <section class="tsec tsec-tint-blue">
-        <div class="container">
-            <div class="hm-head"><h2>{{ __('Popular courses') }}</h2><a href="{{ route('courses.index') }}">{{ __('View all') }}</a></div>
-            @include('site.partials.carousel', ['items' => $courses, 'type' => 'course'])
         </div>
     </section>
 @endif
@@ -236,16 +249,20 @@
     <section class="tsec">
         <div class="container">
             <div class="hm-head"><h2>{{ __('From our students') }}</h2></div>
-            <div class="hm-quotes">
-                @foreach ($stories->take(6) as $s)
-                    <figure>
-                        <blockquote>{{ $s->quote }}</blockquote>
-                        <figcaption>
-                            @if ($s->photo)<img src="{{ media($s->photo) }}" alt="" loading="lazy" width="40" height="40">@else<span class="av">{{ initials($s->name) }}</span>@endif
-                            <span><strong>{{ $s->name }}</strong>{{ $s->achievement ?: $s->role }}</span>
-                        </figcaption>
-                    </figure>
-                @endforeach
+            <div class="ml-carousel hm-quotes-car" data-carousel>
+                <button type="button" class="ml-arrow prev" data-prev aria-label="{{ __('Previous') }}">{!! icon('chevron-left') !!}</button>
+                <div class="ml-track hm-quotes" data-track>
+                    @foreach ($stories as $s)
+                        <figure class="ml-item">
+                            <blockquote>{{ $s->quote }}</blockquote>
+                            <figcaption>
+                                @if ($s->photo)<img src="{{ media($s->photo) }}" alt="" loading="lazy" width="40" height="40">@else<span class="av">{{ initials($s->name) }}</span>@endif
+                                <span><strong>{{ $s->name }}</strong>{{ $s->achievement ?: $s->role }}</span>
+                            </figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+                <button type="button" class="ml-arrow next" data-next aria-label="{{ __('Next') }}">{!! icon('chevron-right') !!}</button>
             </div>
         </div>
     </section>

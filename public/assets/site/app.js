@@ -233,6 +233,40 @@
       };
     });
 
+    /* Tabs: [data-tab] buttons show the matching [data-panel]; arrow keys move between tabs. */
+    Alpine.data('tabs', function () {
+      return {
+        active: '',
+        init: function () { this.active = this.$root.dataset.default || ''; },
+        pick: function (e) {
+          var b = e.target.closest('[data-tab]');
+          if (b) this.show(b.dataset.tab);
+        },
+        onKey: function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          var tabs = Array.prototype.slice.call(this.$root.querySelectorAll('[data-tab]'));
+          var i = tabs.findIndex(function (t) { return t.classList.contains('is-active'); });
+          var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          e.preventDefault();
+          this.show(next.dataset.tab);
+          next.focus();
+        },
+        show: function (key) {
+          this.active = key;
+          this.$root.querySelectorAll('[data-tab]').forEach(function (t) {
+            var on = t.dataset.tab === key;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            if (on && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+          });
+          this.$root.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== key; });
+          // Carousels inside a panel measure themselves on resize; a newly shown one needs that once.
+          window.dispatchEvent(new Event('resize'));
+        },
+      };
+    });
+
     /* Sticky in-page menu: highlights the section in view and scrolls smoothly below the sticky header. */
     Alpine.data('sectionNav', function () {
       return {
