@@ -74,7 +74,8 @@
     <div class="container tn-inner">
         <a href="{{ route('home') }}" class="brand" aria-label="{{ $siteName }}">
             @if (logo_url())
-                <img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="924" height="264">
+                <img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full logo-on-light" width="924" height="264">
+                @if (setting('logo_light'))<img src="{{ media(setting('logo_light')) }}" alt="" class="brand-logo-full logo-on-dark" width="924" height="264" aria-hidden="true">@endif
             @else
                 <span class="brand-mark" aria-hidden="true"><span></span></span>
                 <span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>

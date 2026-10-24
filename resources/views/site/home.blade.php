@@ -2,6 +2,7 @@
 @section('body_class', 'page-home')
 
 @push('head')
+<link rel="stylesheet" href="{{ asset('assets/site/home-dark.css') }}?v={{ filemtime(public_path('assets/site/home-dark.css')) }}">
 @if ($slides->first()?->image)<link rel="preload" as="image" href="{{ media($slides->first()->image) }}">@endif
 @endpush
 
@@ -20,23 +21,25 @@
 @section('content')
 {{-- Hero --}}
 <section class="hv">
+    {{-- Neon icons and the grid floor are decoration only --}}
+    <div class="hd-neon" aria-hidden="true"><span class="float-card n1">{!! icon('stethoscope') !!}</span><span class="float-card n2">{!! icon('pulse') !!}</span><span class="float-card n3">{!! icon('book-open') !!}</span><span class="float-card n4">{!! icon('pill') !!}</span></div>
     <div class="container hv-grid">
         <div class="hv-copy">
-            <p class="hv-kicker">{{ __(setting('hero_kicker', 'For nursing, midwifery and health job candidates')) }}</p>
-            <h1>{!! accent($heroTitle) !!}</h1>
-            <p class="hv-lead">{{ __(setting('hero_text', 'Live classes, lecture sheets, MCQ practice, model tests with leaderboards and printed books, all designed for Bangladeshi nursing and health exams.')) }}</p>
-            <div class="th-actions">
+            <p class="hv-kicker" data-hero-in>{{ __(setting('hero_kicker', 'For nursing, midwifery and health job candidates')) }}</p>
+            <h1 data-hero-in>{!! accent($heroTitle) !!}<span class="hd-cur" aria-hidden="true">_</span></h1>
+            <p class="hv-lead" data-hero-in>{{ __(setting('hero_text', 'Live classes, lecture sheets, MCQ practice, model tests with leaderboards and printed books, all designed for Bangladeshi nursing and health exams.')) }}</p>
+            <div class="th-actions" data-hero-in>
                 <a href="{{ route('courses.index') }}" class="tbtn tbtn-red">{{ __('Explore courses') }} {!! icon('arrow-right') !!}</a>
                 <a href="{{ route('practice.index') }}" class="tbtn tbtn-ghostdark">{{ __('Free MCQ practice') }}</a>
             </div>
             @if ($phone)<p class="hv-call">{{ __('Questions about admission? Call') }} <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">{{ $phone }}</a></p>@endif
             @if ($stats->isNotEmpty())
-                <ul class="hv-stats">
-                    @foreach ($stats->take(4) as $st)<li><strong>{{ num($st->value) }}</strong><span>{{ __($st->label) }}</span></li>@endforeach
+                <ul class="hv-stats" data-hero-in>
+                    @foreach ($stats->take(4) as $st)<li><strong data-count="{{ preg_replace('/[^0-9.]/', '', $st->value) }}" data-suffix="{{ preg_replace('/[0-9.,\s]/', '', $st->value) }}">{{ num($st->value) }}</strong><span>{{ __($st->label) }}</span></li>@endforeach
                 </ul>
             @endif
         </div>
-        <div class="hv-media">@include('site.partials.hero-art')</div>
+        <div class="hv-media" data-hero-in>@include('site.partials.hero-art')</div>
     </div>
 </section>
 
@@ -53,7 +56,7 @@
 @endphp
 <section class="hq">
     <div class="container">
-        <nav class="hq-grid" aria-label="{{ __('Quick access') }}">
+        <nav class="hq-grid" data-reveal-stagger aria-label="{{ __('Quick access') }}">
             @foreach ($tiles as [$route, $ic, $label, $count, $tone])
                 <a href="{{ route($route) }}" class="hq-tile tone-{{ $tone }}"><span class="hq-ic">{!! icon($ic) !!}</span><span class="hq-tx"><strong>{{ $label }}</strong><small>{{ $count }}</small></span>{!! icon('arrow-right', 'icon hq-go') !!}</a>
             @endforeach
@@ -137,8 +140,8 @@
     @endphp
     <section class="tsec tsec-tint-blue">
         <div class="container" x-data="tabs" data-default="all">
-            <div class="hm-head"><h2>{{ __('What are you preparing for?') }}</h2><a href="{{ route('courses.index') }}">{{ __('All courses') }}</a></div>
-            <div class="ct-tabs" role="tablist" aria-label="{{ __('Course categories') }}" @click="pick" @keydown="onKey">
+            <div class="hm-head" data-reveal><h2>{{ __('What are you preparing for?') }}<span class="hd-cur" aria-hidden="true">_</span></h2><a href="{{ route('courses.index') }}">{{ __('All courses') }}</a></div>
+            <div class="ct-tabs" data-reveal role="tablist" aria-label="{{ __('Course categories') }}" @click="pick" @keydown="onKey">
                 <button type="button" role="tab" data-tab="all" class="is-active" aria-selected="true">{!! icon('trophy') !!} {{ __('Popular') }}</button>
                 @foreach ($liveCats as $g)
                     <button type="button" role="tab" data-tab="c{{ $g->id }}" aria-selected="false" tabindex="-1">{!! icon($g->icon ?: 'graduation') !!} {{ $g->label() }} <small>{{ num($g->homeCourses->count()) }}</small></button>
@@ -166,8 +169,8 @@
         <div class="container hm-two">
             @if ($batches->isNotEmpty())
                 <div>
-                    <h2 class="hm-h2">{{ __('Admission open') }}</h2>
-                    <ul class="hm-rows">
+                    <h2 class="hm-h2">{{ __('Admission open') }}<span class="hd-cur" aria-hidden="true">_</span></h2>
+                    <ul class="hm-rows" data-reveal-stagger>
                         @foreach ($batches as $b)
                             <li>
                                 <span class="d">@if ($b->start_date)<b>{{ local_date($b->start_date, 'd') }}</b>{{ local_date($b->start_date, 'M') }}@else<b>-</b>@endif</span>
@@ -179,8 +182,8 @@
             @endif
             @if ($tests->isNotEmpty())
                 <div>
-                    <h2 class="hm-h2">{{ __('Free model tests') }}</h2>
-                    <ul class="hm-rows">
+                    <h2 class="hm-h2">{{ __('Free model tests') }}<span class="hd-cur" aria-hidden="true">_</span></h2>
+                    <ul class="hm-rows" data-reveal-stagger>
                         @foreach ($tests->take(4) as $x)
                             <li>
                                 <span class="d"><b>{{ num($x->questions_count) }}</b>{{ __('Qs') }}</span>
@@ -199,12 +202,12 @@
 @if ($sampleQ)
     <section class="tsec tsec-tint-lav">
         <div class="container hm-try">
-            <div class="hm-try-copy">
-                <h2 class="hm-h2">{{ __('Try one question') }}</h2>
+            <div class="hm-try-copy" data-reveal>
+                <h2 class="hm-h2">{{ __('Try one question') }}<span class="hd-cur" aria-hidden="true">_</span></h2>
                 <p>{{ __('This is how practice works here. Pick an answer and you see the right one with a short explanation. Build a set of your own with the subjects, number of questions and time you want.') }}</p>
                 <a href="{{ route('practice.index') }}" class="tbtn tbtn-purple">{{ __('Build a practice set') }}</a>
             </div>
-            <div class="hm-q" data-sample data-correct="{{ (int) $sampleQ->correct_option }}">
+            <div class="hm-q" data-reveal data-sample data-correct="{{ (int) $sampleQ->correct_option }}">
                 <small>{{ $sampleQ->subject?->label() }}@if ($sampleQ->topic) · {{ $sampleQ->topic }}@endif</small>
                 <p class="q">{{ $sampleQ->question }}</p>
                 <div class="opts">
@@ -222,7 +225,7 @@
 <section class="tsec tsec-tint-cream">
     <div class="container hm-note">
         <div>
-            <h2 class="hm-h2">{{ __(setting('home_note_title', 'How we teach')) }}</h2>
+            <h2 class="hm-h2">{{ __(setting('home_note_title', 'How we teach')) }}<span class="hd-cur" aria-hidden="true">_</span></h2>
             <p>{{ __(setting('home_note_text', 'Most of our students study while working a shift or living far from Dhaka. So we keep classes short, put every class online the same night, and make sure a student who misses a week can still catch up from the recordings and lecture sheets.')) }}</p>
             <p class="sign">{{ __('Smart Vision Academy team') }}</p>
         </div>
@@ -236,8 +239,8 @@
 @if (section_on('home_books_show') && $books->isNotEmpty())
     <section class="tsec tsec-tint-peach">
         <div class="container">
-            <div class="bk-panel">
-                <div class="hm-head"><h2>{{ __('Books from our shop') }}</h2><a href="{{ route('books.index') }}" class="bk-all">{{ __('See all') }}</a></div>
+            <div class="bk-panel" data-reveal>
+                <div class="hm-head" data-reveal><h2>{{ __('Books from our shop') }}<span class="hd-cur" aria-hidden="true">_</span></h2><a href="{{ route('books.index') }}" class="bk-all">{{ __('See all') }}</a></div>
                 @include('site.partials.carousel', ['items' => $books, 'type' => 'book'])
             </div>
         </div>
@@ -248,7 +251,7 @@
 @if (section_on('home_stories_show') && $stories->isNotEmpty())
     <section class="tsec">
         <div class="container">
-            <div class="hm-head"><h2>{{ __('From our students') }}</h2></div>
+            <div class="hm-head" data-reveal><h2>{{ __('From our students') }}<span class="hd-cur" aria-hidden="true">_</span></h2></div>
             <div class="ml-carousel hm-quotes-car" data-carousel>
                 <button type="button" class="ml-arrow prev" data-prev aria-label="{{ __('Previous') }}">{!! icon('chevron-left') !!}</button>
                 <div class="ml-track hm-quotes" data-track>
@@ -272,8 +275,8 @@
 @if (section_on('home_faculty_show') && $faculty->isNotEmpty())
     <section class="tsec tsec-tint-mint">
         <div class="container">
-            <div class="hm-head"><h2>{{ __('Our teachers') }}</h2><a href="{{ route('about') }}">{{ __('About us') }}</a></div>
-            <div class="hm-teachers">
+            <div class="hm-head" data-reveal><h2>{{ __('Our teachers') }}<span class="hd-cur" aria-hidden="true">_</span></h2><a href="{{ route('about') }}">{{ __('About us') }}</a></div>
+            <div class="hm-teachers" data-reveal-stagger>
                 @foreach ($faculty as $f)
                     <div>
                         @if ($f->photo)<img src="{{ media($f->photo) }}" alt="{{ $f->name }}" loading="lazy" width="72" height="72">@else<span class="av">{{ initials($f->name) }}</span>@endif

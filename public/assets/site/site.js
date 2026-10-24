@@ -206,6 +206,8 @@ window.svaT = (function () {
 
   // Animations. Scroll reveals move y only, run once, start at "top bottom",
   // one trigger per element, so content is never left hidden.
+  // GSAP is loaded after this file, so wait until the document has parsed.
+  var animate = function () {
   if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
@@ -233,11 +235,16 @@ window.svaT = (function () {
         var suffix = el.dataset.suffix || '';
         var obj = { v: 0 };
         ScrollTrigger.create({ trigger: el, start: 'top bottom', once: true, onEnter: function () {
-          gsap.to(obj, { v: target, duration: 1.6, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(obj.v).toLocaleString('en-US') + suffix; } });
+          gsap.to(obj, { v: target, duration: 1.6, ease: 'power2.out', onUpdate: function () {
+            var t = Math.round(obj.v).toLocaleString('en-US') + suffix;
+            el.textContent = document.documentElement.lang === 'bn' ? t.replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : t;
+          } });
         } });
       });
     }
   }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', animate); else animate();
 })();
 
 // Course page tab bar: highlight the section in view.

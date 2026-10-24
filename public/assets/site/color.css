@@ -13,6 +13,9 @@
   --c-orange: #E8681A; --c-orange-soft: #FFEFE4;
 }
 
+/* The light logo variant is only shown by the dark home header (home-dark.css) */
+.logo-on-dark { display: none; }
+
 /* Thin brand stripe on top of the header */
 .tn.site-header::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 2;
   background: linear-gradient(90deg, var(--c-red) 0 34%, var(--c-yellow) 34% 67%, var(--c-navy) 67% 100%); }
