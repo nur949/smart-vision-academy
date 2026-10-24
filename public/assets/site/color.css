@@ -161,11 +161,16 @@
 .ct-more .icon { width: 16px; height: 16px; }
 
 /* Testimonials carousel: three cards per view */
-.hm-quotes-car .hm-quotes { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 40px) / 3); gap: 20px; border-top: 0; padding: 4px 2px 14px; }
+/* The old 3-column grid template from theme.css must go, or its 1fr columns collapse next to the carousel columns */
+.hm-quotes-car .hm-quotes { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 40px) / 3); gap: 20px; border-top: 0; padding: 4px 2px 14px; align-items: stretch; }
 .hm-quotes-car .hm-quotes figure, .hm-quotes-car .hm-quotes figure:not(:nth-child(3n+1)) { padding: 20px 22px; border: 1px solid #E6EAF3; border-top: 3px solid var(--c-red); border-left: 1px solid #E6EAF3; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; }
 .hm-quotes-car .hm-quotes figure:nth-child(3n+2) { border-top-color: var(--c-yellow); }
 .hm-quotes-car .hm-quotes figure:nth-child(3n+3) { border-top-color: var(--c-navy); }
-.hm-quotes-car blockquote { font-size: .98rem; }
+.hm-quotes-car .hm-quotes figure.ml-item > * { flex: none; }
+.hm-quotes-car blockquote { flex: 1 1 auto; margin: 0 0 16px; font-size: .98rem; line-height: 1.7; padding-right: 22px; }
+.hm-quotes-car figcaption { padding-top: 14px; border-top: 1px solid #EEF1F6; }
+.hm-quotes-car figcaption > span { min-width: 0; }
+.hm-quotes-car figcaption strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hm-quotes-car .ml-arrow { top: 40%; background: #fff; color: var(--u-ink); border: 1px solid #E6EAF3; box-shadow: 0 6px 14px -8px rgba(17, 24, 39, .4); }
 .hm-quotes-car .ml-arrow:hover { background: var(--c-navy); color: #fff; }
 
@@ -175,7 +180,9 @@
 }
 @media (max-width: 767px) {
   .hq { margin-top: 0; padding-top: 16px; }
-  .hm-quotes-car .hm-quotes { grid-auto-columns: 86%; }
+  .hm-quotes-car .hm-quotes { grid-auto-columns: 86%; gap: 12px; }
+  .hm-quotes-car .hm-quotes figure, .hm-quotes-car .hm-quotes figure:not(:nth-child(3n+1)) { padding: 18px; }
+  .hm-quotes-car blockquote { font-size: .95rem; }
   .hm-quotes-car .ml-arrow { display: none; }
 }
 @media (max-width: 575px) {
