@@ -139,7 +139,7 @@
 
 {{-- Courses --}}
 @if (section_on('home_courses_show') && $courses->isNotEmpty())
-    <section class="tsec tsec-grey">
+    <section class="tsec tsec-tint-blue">
         <div class="container">
             <div class="hm-head"><h2>{{ __('Popular courses') }}</h2><a href="{{ route('courses.index') }}">{{ __('View all') }}</a></div>
             @include('site.partials.carousel', ['items' => $courses, 'type' => 'course'])
@@ -184,7 +184,7 @@
 
 {{-- Try one question --}}
 @if ($sampleQ)
-    <section class="tsec tsec-grey">
+    <section class="tsec tsec-tint-lav">
         <div class="container hm-try">
             <div class="hm-try-copy">
                 <h2 class="hm-h2">{{ __('Try one question') }}</h2>
@@ -206,7 +206,7 @@
 @endif
 
 {{-- A note from the team --}}
-<section class="tsec">
+<section class="tsec tsec-tint-cream">
     <div class="container hm-note">
         <div>
             <h2 class="hm-h2">{{ __(setting('home_note_title', 'How we teach')) }}</h2>
@@ -221,7 +221,7 @@
 
 {{-- Books --}}
 @if (section_on('home_books_show') && $books->isNotEmpty())
-    <section class="tsec tsec-grey">
+    <section class="tsec tsec-tint-peach">
         <div class="container">
             <div class="bk-panel">
                 <div class="hm-head"><h2>{{ __('Books from our shop') }}</h2><a href="{{ route('books.index') }}" class="bk-all">{{ __('See all') }}</a></div>
@@ -253,7 +253,7 @@
 
 {{-- Teachers --}}
 @if (section_on('home_faculty_show') && $faculty->isNotEmpty())
-    <section class="tsec tsec-grey">
+    <section class="tsec tsec-tint-mint">
         <div class="container">
             <div class="hm-head"><h2>{{ __('Our teachers') }}</h2><a href="{{ route('about') }}">{{ __('About us') }}</a></div>
             <div class="hm-teachers">

@@ -46,6 +46,7 @@
     <link rel="stylesheet" href="{{ asset('assets/site/qb.css') }}?v={{ filemtime(public_path('assets/site/qb.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/more.css') }}?v={{ filemtime(public_path('assets/site/more.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/unify.css') }}?v={{ filemtime(public_path('assets/site/unify.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/color.css') }}?v={{ filemtime(public_path('assets/site/color.css')) }}">
     @stack('head')
     @if ($ga = setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>
@@ -274,7 +275,7 @@
         <div class="tf-grid">
             <div class="tf-about">
                 <a href="{{ route('home') }}" class="brand">
-                    @if (logo_url())<img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="924" height="264" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
+                    @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="924" height="264" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
                 </a>
                 <p>{{ __('Nursing admission and health job preparation, everything in one platform.') }}</p>
                 {{-- App badges appear only once a real store link is set in Site settings. --}}

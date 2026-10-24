@@ -1,0 +1,118 @@
+/* =====================================================================
+   Colour layer. Brand red, navy and yellow lead; green, purple, teal and
+   orange rotate through badges, chips and accents so the site feels
+   lively without gradients or loud blocks. Loaded after unify.css.
+   ===================================================================== */
+:root {
+  --c-red: #D42A2F; --c-red-soft: #FDECEC;
+  --c-navy: #1F2A6B; --c-navy-soft: #EEF1FB;
+  --c-yellow: #F5B400; --c-yellow-soft: #FFF6DB;
+  --c-green: #15965A; --c-green-soft: #E6F6EE;
+  --c-purple: #6D3FD9; --c-purple-soft: #F1ECFE;
+  --c-teal: #0E8F8A; --c-teal-soft: #E2F5F4;
+  --c-orange: #E8681A; --c-orange-soft: #FFEFE4;
+}
+
+/* Thin brand stripe on top of the header */
+.tn.site-header::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 2;
+  background: linear-gradient(90deg, var(--c-red) 0 34%, var(--c-yellow) 34% 67%, var(--c-navy) 67% 100%); }
+
+/* ---------- Section backgrounds: soft tints instead of grey ---------- */
+.tsec-grey, .ml-grey, .section-soft { background: #F3F6FD; }
+.tsec-tint-blue { background: #EEF3FF; }
+.tsec-tint-lav { background: #F3EEFF; }
+.tsec-tint-peach { background: #FFF3EA; }
+.tsec-tint-mint { background: #EAF7F1; }
+.tsec-tint-cream { background: #FFF9EC; }
+
+/* ---------- Section headings: two-colour accent bar ---------- */
+.hm-head, .ml-head, .thead { border-bottom: 0; padding-bottom: 0; }
+.hm-head h2::after, .hm-h2::after, .ml-head h2::after, .thead h2::after, .trd-sec h2::after {
+  content: ""; display: block; width: 52px; height: 4px; border-radius: 4px; margin-top: 8px;
+  background: linear-gradient(90deg, var(--c-red) 0 62%, var(--c-yellow) 62% 100%);
+}
+.hm-head a { color: var(--c-red); }
+
+/* ---------- Rotating colours for repeated items ---------- */
+.hm-rows .d { width: 54px; height: 54px; border-radius: 12px; display: grid; place-content: center; background: var(--c-red-soft); color: var(--c-red); font-weight: 600; }
+.hm-rows .d b { color: inherit; font-size: 1.2rem; line-height: 1.1; }
+.hm-rows li:nth-child(4n+2) .d { background: var(--c-navy-soft); color: var(--c-navy); }
+.hm-rows li:nth-child(4n+3) .d { background: var(--c-green-soft); color: var(--c-green); }
+.hm-rows li:nth-child(4n+4) .d { background: var(--c-purple-soft); color: var(--c-purple); }
+.hm-rows li { border-color: #E6EAF3; }
+
+/* "How we teach": coloured number badges */
+.hm-note ol { list-style: none; padding-left: 0; counter-reset: hn; }
+.hm-note li { counter-increment: hn; position: relative; padding-left: 46px; min-height: 32px; }
+.hm-note li::before { content: counter(hn); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem; color: #fff; background: var(--c-red); }
+.hm-note li:nth-child(3n+2)::before { background: var(--c-navy); }
+.hm-note li:nth-child(3n+3)::before { background: var(--c-green); }
+.hm-note .sign { color: var(--c-red); }
+
+/* Testimonials: coloured top edge and quote mark */
+.hm-quotes figure { position: relative; border-top: 3px solid var(--c-red); background: #fff; }
+.hm-quotes figure:nth-child(3n+2) { border-top-color: var(--c-yellow); }
+.hm-quotes figure:nth-child(3n+3) { border-top-color: var(--c-navy); }
+.hm-quotes figure::before { content: "\201C"; position: absolute; right: 16px; top: 4px; font-size: 3.2rem; line-height: 1; font-family: Georgia, serif; color: var(--c-red); opacity: .18; }
+.hm-quotes .av { background: var(--c-navy-soft); color: var(--c-navy); }
+.hm-quotes figure:nth-child(3n+2) .av { background: var(--c-yellow-soft); color: #8A5A00; }
+.hm-quotes figure:nth-child(3n+3) .av { background: var(--c-green-soft); color: var(--c-green); }
+
+/* Teachers: coloured photo ring */
+.hm-teachers img, .hm-teachers .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-red); border-radius: 12px; }
+.hm-teachers > div:nth-child(4n+2) img, .hm-teachers > div:nth-child(4n+2) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-navy); }
+.hm-teachers > div:nth-child(4n+3) img, .hm-teachers > div:nth-child(4n+3) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-green); }
+.hm-teachers > div:nth-child(4n+4) img, .hm-teachers > div:nth-child(4n+4) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-yellow); }
+
+/* Sample question card */
+.hm-q { border-top: 3px solid var(--c-purple); }
+.hm-q > small { color: var(--c-purple); font-weight: 600; }
+
+/* ---------- Course card chips ---------- */
+.cc-meta span { background: var(--c-orange-soft); color: #9A3F08; }
+.cc-meta span .icon { color: var(--c-orange); }
+.cc-meta span.cc-mode { background: var(--c-teal-soft); color: var(--c-teal); }
+.cc-meta span.cc-mode .icon { color: var(--c-teal); }
+.cc-meta span:nth-child(3) { background: var(--c-purple-soft); color: var(--c-purple); }
+.cc-meta span:nth-child(3) .icon { color: var(--c-purple); }
+
+/* ---------- Book card price ---------- */
+.bk-price strong { color: var(--c-red); }
+
+/* ---------- Question Bank tiles: tinted icon chips ---------- */
+.qb-tile .icon { width: 40px; height: 40px; padding: 9px; border-radius: 10px; background: var(--c-teal-soft); }
+.qb-tile.t-a .icon { background: var(--c-red-soft); }
+.qb-tile.t-b .icon { background: var(--c-navy-soft); }
+.qb-tile.t-c .icon { background: #E3F4FD; }
+.qb-tile.t-d .icon { background: var(--c-purple-soft); }
+.qb-tile.t-f .icon { background: var(--c-yellow-soft); }
+.qb-tile:hover { border-color: var(--c-navy); box-shadow: 0 10px 24px -18px rgba(31, 42, 107, .6); }
+
+/* Training and detail fact chips */
+.trd-facts li:nth-child(4n+2) .icon { color: var(--c-navy); }
+.trd-facts li:nth-child(4n+3) .icon { color: var(--c-green); }
+.trd-facts li:nth-child(4n+4) .icon { color: var(--c-purple); }
+
+/* ---------- Footer: brand navy ---------- */
+.tf.site-footer { background: var(--c-navy); border-top: 0; color: rgba(255, 255, 255, .78); position: relative; }
+.tf.site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+  background: linear-gradient(90deg, var(--c-red) 0 34%, var(--c-yellow) 34% 67%, #4F6BED 67% 100%); }
+.tf h3 { color: #fff; }
+.tf h3::after { content: ""; display: block; width: 28px; height: 3px; border-radius: 3px; background: var(--c-yellow); margin-top: 8px; }
+.tf a { color: rgba(255, 255, 255, .78); }
+.tf a:hover { color: var(--c-yellow); }
+.tf-about p { color: rgba(255, 255, 255, .72); }
+.tf-contact p { color: rgba(255, 255, 255, .82); }
+.tf-contact p .icon { color: var(--c-yellow); }
+.tf .socials a { background: rgba(255, 255, 255, .1); color: #fff; }
+.tf .socials a:hover { background: var(--c-red); color: #fff; }
+.tf .footer-pay { border-top-color: rgba(255, 255, 255, .14); }
+.tf .footer-pay .lbl { color: #fff; border-right-color: rgba(255, 255, 255, .2); }
+.tf .footer-pay .pm { border-color: transparent; }
+.tf .footer-bottom { background: #141C4D; }
+.tf .footer-bottom a { color: var(--c-yellow); }
+
+/* Payment choice: real logos sit in a fixed-height row, selected option in brand navy */
+.pay-opt label img { height: 34px; width: auto; max-width: 120px; object-fit: contain; object-position: left center; margin-bottom: .35rem; }
+.pay-opt input:checked + label { border-color: var(--c-navy); background: var(--c-navy-soft); box-shadow: 0 0 0 3px rgba(31, 42, 107, .14); }
+.pay-opt input:focus-visible + label { outline: 2px solid var(--c-navy); outline-offset: 2px; }

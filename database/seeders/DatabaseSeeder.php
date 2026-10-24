@@ -60,6 +60,8 @@ class DatabaseSeeder extends Seeder
         $wide::seedSlides();
         $logos = include database_path('migrations/2026_10_09_000600_payment_method_logos.php');
         $logos::fill();
+        $official = include database_path('migrations/2026_10_24_000100_official_payment_logos.php');
+        $official::fill();
         $reviews = include database_path('migrations/2026_10_09_000700_more_sample_testimonials.php');
         $reviews::add();
         $partners = include database_path('migrations/2026_10_09_000800_create_partners_table.php');
