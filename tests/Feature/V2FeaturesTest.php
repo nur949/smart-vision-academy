@@ -65,15 +65,22 @@ class V2FeaturesTest extends TestCase
         $pharma = Subject::where('name', 'Pharmacology')->firstOrFail();
         $this->get('/practice')->assertOk()->assertSee('অ্যান্টিডোট');
 
-        $res = $this->actingAs($student)->post(route('practice.start'), [
+        // Asking for more questions than the selection holds is refused with the available count.
+        $this->actingAs($student)->post(route('practice.start'), [
             'track' => 'nursing_exam', 'sel' => [$pharma->id.'|অ্যান্টিডোট'], 'count' => 10, 'minutes' => 10,
+            'negative' => '0.25', 'order' => 'sequential', 'mode' => 'practice',
+        ])->assertSessionHas('error');
+        $this->assertSame(0, PracticeSession::count());
+
+        $res = $this->actingAs($student)->post(route('practice.start'), [
+            'track' => 'nursing_exam', 'count' => 5, 'minutes' => 10,
             'negative' => '0.25', 'order' => 'sequential', 'mode' => 'practice',
         ]);
         $session = PracticeSession::latest('id')->firstOrFail();
         $exam = $session->exam;
         $this->assertTrue($exam->is_practice);
         $this->assertSame('practice', $exam->access);
-        $this->assertCount(3, $session->question_ids);
+        $this->assertCount(5, $session->question_ids);
         $attempt = ExamAttempt::where('exam_id', $exam->id)->firstOrFail();
         $res->assertRedirect(route('exams.take', $attempt->token));
 

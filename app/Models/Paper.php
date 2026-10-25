@@ -26,11 +26,18 @@ class Paper extends Model
     protected $casts = [
         'exam_date' => 'date', 'answers_released' => 'boolean', 'allow_download' => 'boolean',
         'is_featured' => 'boolean', 'is_active' => 'boolean', 'original_marks' => 'decimal:2',
+        'exam_negative_mark' => 'decimal:2', 'exam_pass_mark' => 'decimal:2',
     ];
 
     public function institution()
     {
         return $this->belongsTo(QbInstitution::class, 'qb_institution_id');
+    }
+
+    /** The college that set or held the exam, when a different university awards the degree. */
+    public function examiner()
+    {
+        return $this->belongsTo(QbInstitution::class, 'examining_institution_id');
     }
 
     public function programme()
@@ -89,6 +96,19 @@ class Paper extends Model
         return is_bn() || ! $this->title_en ? $this->title : $this->title_en;
     }
 
+    /** "University X / College Y" when both are known; short names keep list rows compact. */
+    public function institutionLine(bool $short = false): string
+    {
+        $name = fn (?QbInstitution $i) => $i ? ($short && $i->short_name ? $i->short_name : $i->label()) : null;
+
+        return collect([$name($this->institution), $name($this->examiner)])->filter()->unique()->implode(' / ');
+    }
+
+    public function stageLabel(): ?string
+    {
+        return $this->stage ? (self::STAGES[$this->stage] ?? null) : null;
+    }
+
     public function typeLabel(): string
     {
         return self::TYPES[$this->paper_type] ?? 'MCQ';
@@ -121,11 +141,29 @@ class Paper extends Model
         if ($user->isStaff() || $this->access === 'login') {
             return null;
         }
-        if ($this->course_id && ! $user->hasCourseAccess($this->course_id)) {
+        // A course paper without a course would otherwise open to every signed-in user.
+        if (! $this->course_id || ! $user->hasCourseAccess($this->course_id)) {
             return 'course';
         }
 
         return null;
+    }
+
+    /** Unreleased answers stay hidden from learners; staff always see them. */
+    public function answersVisibleTo(?User $user): bool
+    {
+        return $this->answers_released || (bool) $user?->isStaff();
+    }
+
+    /** Effective exam rules for "Start exam": per-paper settings, else the defaults. */
+    public function examRules(int $questionCount): array
+    {
+        return [
+            'minutes' => (int) ($this->exam_duration_minutes ?: $this->original_minutes ?: max(10, (int) ceil($questionCount * 0.6))),
+            'negative_mark' => $this->exam_negative_mark !== null ? (float) $this->exam_negative_mark : 0.25,
+            'max_attempts' => (int) ($this->exam_max_attempts ?: 3),
+            'pass_mark' => $this->exam_pass_mark !== null ? (float) $this->exam_pass_mark : null,
+        ];
     }
 
     /** Question counts per section, for the paper header. */
@@ -146,15 +184,26 @@ class Paper extends Model
         if ($ids->isEmpty()) {
             return null;
         }
+        $rules = $this->examRules($ids->count());
+        $settings = [
+            'duration_minutes' => $rules['minutes'], 'negative_mark' => $rules['negative_mark'],
+            'max_attempts' => $rules['max_attempts'], 'pass_mark' => $rules['pass_mark'],
+        ];
         $exam = $this->exam;
-        if (! $exam) {
+        if ($exam) {
+            // Admins can change the paper's exam rules later; keep the run exam in step.
+            $exam->fill($settings);
+            if ($exam->isDirty()) {
+                $exam->save();
+            }
+        } else {
             $exam = Exam::create([
                 'title' => $this->title,
                 'slug' => 'paper-'.Str::limit($this->slug, 60, '').'-'.Str::lower(Str::random(5)),
                 'type' => 'mcq', 'category' => 'paper', 'access' => $this->access === 'public' ? 'public' : 'login',
                 'course_id' => $this->access === 'course' ? $this->course_id : null,
-                'duration_minutes' => $this->original_minutes ?: max(10, (int) ceil($ids->count() * 0.6)),
-                'negative_mark' => 0.25, 'max_attempts' => 3, 'show_explanation' => 'after_submit', 'result_mode' => 'instant',
+                ...$settings,
+                'show_explanation' => 'after_submit', 'result_mode' => 'instant',
                 'collect_guest_info' => true, 'is_practice' => false, 'is_active' => true, 'is_featured' => false,
                 'description' => $this->description,
                 'instructions' => __('Original paper: :title. Questions are in their original order.', ['title' => $this->title]),

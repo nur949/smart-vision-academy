@@ -2,6 +2,7 @@
 // UI strings built in JS follow the page language (<html lang="bn">).
 window.svaT = (function () {
   var bn = {
+    'Could not save. Please try again.': 'সেভ করা যায়নি। আবার চেষ্টা করো।',
     'Could not add this book.': 'বইটি কার্টে যোগ করা যায়নি।',
     'Added to cart.': 'কার্টে যোগ করা হয়েছে।',
     'View cart': 'কার্ট দেখো',
@@ -14,6 +15,10 @@ window.svaT = (function () {
     'Hide answer': 'উত্তর লুকাও',
     'Read': 'পড়া হয়েছে',
     'Mark read': 'পড়া হয়েছে চিহ্নিত করো',
+    'Loading answer...': 'উত্তর লোড হচ্ছে...',
+    'Could not load the answer. Please try again.': 'উত্তর লোড করা যায়নি। আবার চেষ্টা করো।',
+    'The answer to this question is not available yet.': 'এই প্রশ্নের উত্তর এখনো দেখা যাবে না।',
+    'Could not check this answer. Please try again.': 'উত্তর যাচাই করা যায়নি। আবার চেষ্টা করো।',
     'Could not update the cart. Please try again.': 'কার্ট আপডেট করা যায়নি। আবার চেষ্টা করো।'
   };
   var isBn = document.documentElement.lang === 'bn';

@@ -108,7 +108,7 @@ class DashboardController extends Controller
     {
         $attempts = $request->user()->attempts()->with('exam')->latest()->paginate(20);
         $courseIds = $request->user()->activeEnrollments()->pluck('course_id');
-        $available = Exam::where('is_active', true)->whereIn('course_id', $courseIds)->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))->withCount('questions')->get();
+        $available = Exam::where('is_active', true)->whereIn('course_id', $courseIds)->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))->withCardTotals()->get();
 
         return view('student.exams', compact('attempts', 'available'));
     }

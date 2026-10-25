@@ -54,6 +54,13 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
             Route::get('questions/import', [Admin\QuestionImportController::class, 'form'])->name('questions.import');
             Route::post('questions/import', [Admin\QuestionImportController::class, 'import'])->name('questions.import.store');
             Route::get('questions/template', [Admin\QuestionImportController::class, 'template'])->name('questions.template');
+            Route::get('questions/import/{token}', [Admin\QuestionImportController::class, 'preview'])->name('questions.import.preview')->where('token', '[A-Za-z0-9]{32}');
+            Route::post('questions/import/{token}/confirm', [Admin\QuestionImportController::class, 'confirm'])->name('questions.import.confirm')->where('token', '[A-Za-z0-9]{32}');
+            Route::post('questions/import/{token}/discard', [Admin\QuestionImportController::class, 'discard'])->name('questions.import.discard')->where('token', '[A-Za-z0-9]{32}');
+            Route::post('questions/{question}/reviewed', [Admin\QuestionReviewController::class, 'markReviewed'])->name('questions.reviewed');
+            Route::get('papers/{paper}/questions', [Admin\PaperQuestionController::class, 'index'])->name('papers.questions');
+            Route::post('papers/{paper}/questions', [Admin\PaperQuestionController::class, 'attach'])->name('papers.questions.attach');
+            Route::post('papers/{paper}/questions/update', [Admin\PaperQuestionController::class, 'update'])->name('papers.questions.update');
         });
 
         Route::middleware('perm:exams')->group(function () {
@@ -253,17 +260,22 @@ Route::prefix('question-bank')->name('qb.')->group(function () {
     Route::post('practice/answer/{question}', [Site\QbController::class, 'fastAnswer'])->name('fast.answer')->middleware('throttle:240,1');
     Route::get('paper/{slug}', [Site\QbController::class, 'paper'])->name('paper');
     Route::get('paper/{slug}/source', [Site\QbController::class, 'source'])->name('paper.source');
+    Route::get('paper/{slug}/exam', [Site\QbController::class, 'paperIntro'])->name('paper.intro');
     Route::post('paper/{slug}/start', [Site\QbController::class, 'startPaper'])->name('paper.start')->middleware('throttle:12,1');
+    Route::get('answers', [Site\QbController::class, 'answers'])->name('answers')->middleware('throttle:60,1');
+    Route::get('answer/{question}', [Site\QbController::class, 'answers'])->name('answer')->middleware('throttle:120,1');
     Route::middleware('auth')->group(function () {
         Route::post('bookmark/{question}', [Site\QbController::class, 'bookmark'])->name('bookmark')->middleware('throttle:120,1');
         Route::post('read/{question}', [Site\QbController::class, 'read'])->name('read')->middleware('throttle:240,1');
+        Route::post('study-ping', [Site\QbController::class, 'studyPing'])->name('ping')->middleware('throttle:qb-ping');
         Route::get('my/progress', [Site\QbController::class, 'myProgress'])->name('progress');
         Route::get('my/bookmarks', [Site\QbController::class, 'myBookmarks'])->name('bookmarks');
         Route::get('my/mistakes', [Site\QbController::class, 'myMistakes'])->name('mistakes');
     });
     Route::post('report/{question}', [Site\QbController::class, 'report'])->name('report')->middleware('throttle:20,1');
 });
-Route::get('question-bank-subjects', [Site\PracticeController::class, 'bank'])->name('practice.bank');
+// The old year-wise bank now lives inside Question Bank & Practice; keep old links and bookmarks working.
+Route::permanentRedirect('question-bank-subjects', 'question-bank/subjects')->name('practice.bank');
 Route::post('practice', [Site\PracticeController::class, 'start'])->name('practice.start')->middleware(['auth', 'throttle:10,1']);
 Route::get('tests', [Site\ExamController::class, 'index'])->name('exams.index');
 Route::get('tests/{slug}', [Site\ExamController::class, 'show'])->name('exams.show');

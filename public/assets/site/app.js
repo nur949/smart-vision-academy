@@ -418,6 +418,70 @@
       };
     });
 
+    /*
+     * Question Bank catalogue filters: a sidebar on desktop, an off-canvas
+     * drawer at 900px and below. Focus moves into the drawer on open, stays
+     * inside while it is open, and returns to the Filters button on close.
+     */
+    Alpine.data('qbFilters', function () {
+      var focusable = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])';
+      return {
+        open: false,
+        get panelClass() { return this.open ? 'is-open' : ''; },
+        get expanded() { return this.open ? 'true' : 'false'; },
+        get dialogRole() { return this.open ? 'dialog' : null; },
+        get dialogModal() { return this.open ? 'true' : null; },
+        init: function () {
+          var self = this;
+          var mq = window.matchMedia ? window.matchMedia('(max-width: 900px)') : null;
+          var onChange = function (e) { if (!e.matches) self.hide(); };
+          if (mq && mq.addEventListener) mq.addEventListener('change', onChange); else if (mq && mq.addListener) mq.addListener(onChange);
+          // Fields emptied by clean() come back if the page is restored from the back/forward cache.
+          window.addEventListener('pageshow', function () {
+            Array.prototype.forEach.call(self.$root.querySelectorAll('[data-fl-skip]'), function (el) { el.disabled = false; el.removeAttribute('data-fl-skip'); });
+          });
+        },
+        /* Leave empty filters out of the URL so shared links stay short. */
+        clean: function (e) {
+          Array.prototype.forEach.call(e.target.querySelectorAll('input[name], select[name]'), function (el) {
+            if (el.value === '') { el.disabled = true; el.setAttribute('data-fl-skip', ''); }
+          });
+        },
+        show: function () {
+          var root = this.$root;
+          this.open = true;
+          document.body.classList.add('no-scroll');
+          this.$nextTick(function () { var c = root.querySelector('[data-fl-close]'); if (c) c.focus(); });
+        },
+        hide: function () {
+          if (!this.open) return;
+          this.open = false;
+          document.body.classList.remove('no-scroll');
+          var b = this.$root.querySelector('[data-fl-open]');
+          if (b && b.offsetParent !== null) b.focus();
+        },
+        trap: function (e) {
+          if (!this.open || e.key !== 'Tab') return;
+          var items = Array.prototype.filter.call(this.$root.querySelectorAll('#qb-filter-panel ' + focusable.split(', ').join(', #qb-filter-panel ')), function (el) { return el.offsetParent !== null; });
+          if (!items.length) return;
+          var first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        },
+      };
+    });
+
+    /* Paper page: the original PDF sits behind a toggle on small screens so the questions come first. */
+    Alpine.data('qbPdf', function () {
+      return {
+        open: false,
+        get panelClass() { return this.open ? 'is-open' : ''; },
+        get expanded() { return this.open ? 'true' : 'false'; },
+        get closed() { return !this.open; },
+        toggle: function () { this.open = !this.open; },
+      };
+    });
+
     /* Mobile drawer. */
     Alpine.data('drawer', function () {
       return {

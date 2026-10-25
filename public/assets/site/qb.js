@@ -8,34 +8,129 @@
       body: body ? JSON.stringify(body) : null
     });
   }
+  function toast(msg) {
+    if (!window.svaToast) return;
+    var span = document.createElement('span');
+    span.textContent = msg;
+    window.svaToast(span.innerHTML);
+  }
+  // Learner actions: busy state while the request runs, a toast instead of a silent failure.
+  function act(el, url, body, onOk) {
+    if (el.getAttribute('aria-busy') === 'true') return Promise.resolve();
+    el.setAttribute('aria-busy', 'true');
+    el.disabled = true;
+    return post(url, body).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(r.status === 403 && d.message ? d.message : '');
+        return d;
+      });
+    }).then(onOk).catch(function (err) {
+      toast(err.message || window.svaT('Could not save. Please try again.'));
+      throw err;
+    }).finally(function () {
+      el.removeAttribute('aria-busy');
+      el.disabled = false;
+    });
+  }
+
+  // Rejects with the server's message so callers can show it instead of failing silently.
+  function getJson(url) {
+    return fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }, credentials: 'same-origin' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.message || '');
+          return d;
+        });
+      });
+  }
+
+  // Answers are fetched on demand and rendered with textContent only.
+  function answerBlock(cls, label, text) {
+    var div = document.createElement('div'), strong = document.createElement('strong'), p = document.createElement('p');
+    div.className = cls; strong.textContent = label; p.textContent = text;
+    div.appendChild(strong); div.appendChild(p);
+    return div;
+  }
+  function note(cls, text) {
+    var p = document.createElement('p'); p.className = cls; p.textContent = text; return p;
+  }
+  function fillAnswer(card, a) {
+    var box = card.querySelector('.qb-answer'), body = box.querySelector('[data-a-body]'), line = box.querySelector('.qb-ans-line');
+    body.textContent = '';
+    if (a.correct !== null && line) {
+      line.querySelector('[data-a-label]').textContent = a.correct_label;
+      line.querySelector('[data-a-text]').textContent = a.correct_text;
+      line.hidden = false;
+      card.querySelectorAll('.qb-opt').forEach(function (li) { li.dataset.correct = parseInt(li.dataset.opt, 10) === a.correct ? '1' : '0'; });
+    }
+    if (a.model_answer) body.appendChild(answerBlock('qb-model', a.model_label, a.model_answer));
+    if (a.guidance) body.appendChild(answerBlock('qb-guide', a.guidance_label, a.guidance));
+    if (a.explanation) body.appendChild(answerBlock('qb-expl', a.explanation_label, a.explanation));
+    if (a.fact_note) body.appendChild(note('qb-factdate', a.fact_note));
+    if (a.origin_note) body.appendChild(note('qb-note', a.origin_note));
+    box.dataset.loaded = '1';
+  }
+  function failAnswer(card, msg) {
+    var body = card.querySelector('.qb-answer [data-a-body]');
+    body.textContent = '';
+    body.appendChild(note('qb-ans-error', msg || window.svaT('Could not load the answer. Please try again.')));
+  }
+  function setLoading(card, on) {
+    var box = card.querySelector('.qb-answer'), btn = card.querySelector('[data-show-answer]');
+    box.classList.toggle('is-loading', on);
+    if (btn) { btn.disabled = on; btn.setAttribute('aria-busy', on ? 'true' : 'false'); }
+    if (on) {
+      var body = box.querySelector('[data-a-body]');
+      body.textContent = '';
+      body.appendChild(note('qb-ans-loading', window.svaT('Loading answer...')));
+    }
+  }
+  function setOpen(card, open) {
+    var ans = card.querySelector('.qb-answer'), sp = card.querySelector('[data-show-answer] span');
+    if (!ans) return;
+    if (open) { ans.removeAttribute('hidden'); } else { ans.setAttribute('hidden', ''); }
+    card.classList.toggle('answer-open', open && ans.dataset.loaded === '1');
+    if (sp) sp.textContent = open ? window.svaT('Hide answer') : window.svaT('Show answer');
+  }
+  function loadAnswer(card) {
+    var box = card.querySelector('.qb-answer');
+    if (box.dataset.loaded === '1') return Promise.resolve();
+    setLoading(card, true);
+    return getJson(box.dataset.answerUrl).then(function (d) {
+      var a = (d.answers || [])[0];
+      if (a) fillAnswer(card, a); else failAnswer(card, '');
+    }).catch(function (err) { failAnswer(card, err.message); })
+      .then(function () { setLoading(card, false); setOpen(card, !box.hasAttribute('hidden')); });
+  }
 
   document.addEventListener('click', function (e) {
     var show = e.target.closest('[data-show-answer]');
     if (show) {
       var card = show.closest('.qb-q');
       var ans = card.querySelector('.qb-answer');
+      if (!ans) return;
       var open = ans.hasAttribute('hidden');
-      if (open) { ans.removeAttribute('hidden'); } else { ans.setAttribute('hidden', ''); }
-      card.classList.toggle('answer-open', open);
-      var sp = show.querySelector('span'); if (sp) sp.textContent = open ? window.svaT('Hide answer') : window.svaT('Show answer');
+      setOpen(card, open);
+      if (open) loadAnswer(card);
       return;
     }
     var bm = e.target.closest('[data-bookmark]');
     if (bm) {
-      post(bm.dataset.bookmark).then(function (r) { return r.json(); }).then(function (d) {
+      act(bm, bm.dataset.bookmark, null, function (d) {
         bm.classList.toggle('on', !!d.bookmarked);
-      }).catch(function () {});
+        bm.setAttribute('aria-pressed', d.bookmarked ? 'true' : 'false');
+      }).catch(function () { /* already reported in a toast */ });
       return;
     }
     var rd = e.target.closest('[data-read]');
     if (rd) {
       var card2 = rd.closest('.qb-q');
       var nowRead = !rd.classList.contains('on');
-      post(rd.dataset.read, { read: nowRead }).then(function () {
+      act(rd, rd.dataset.read, { read: nowRead }, function () {
         rd.classList.toggle('on', nowRead);
         if (card2) card2.classList.toggle('is-read', nowRead);
         var sp2 = rd.querySelector('span'); if (sp2) sp2.textContent = nowRead ? window.svaT('Read') : window.svaT('Mark read');
-      }).catch(function () {});
+      }).catch(function () { /* already reported in a toast */ });
       return;
     }
     var rep = e.target.closest('[data-report]');
@@ -45,6 +140,7 @@
         modal.querySelector('[data-report-form]').action = rep.dataset.report;
         modal.querySelector('[data-report-form]').hidden = false;
         modal.querySelector('.qb-modal-ok').hidden = true;
+        var repErr = modal.querySelector('[data-report-error]'); if (repErr) repErr.hidden = true;
         modal.hidden = false; document.body.style.overflow = 'hidden';
       }
       return;
@@ -69,12 +165,31 @@
     });
     var all = bar.querySelector('[data-show-all]');
     if (all) all.addEventListener('change', function () {
-      document.querySelectorAll('.qb-q').forEach(function (c) {
-        var ans = c.querySelector('.qb-answer'), btn = c.querySelector('[data-show-answer] span');
-        if (!ans) return;
-        if (all.checked) { ans.removeAttribute('hidden'); c.classList.add('answer-open'); if (btn) btn.textContent = window.svaT('Hide answer'); }
-        else { ans.setAttribute('hidden', ''); c.classList.remove('answer-open'); if (btn) btn.textContent = window.svaT('Show answer'); }
-      });
+      var cards = Array.prototype.filter.call(document.querySelectorAll('.qb-q'), function (c) { return c.querySelector('.qb-answer'); });
+      cards.forEach(function (c) { setOpen(c, all.checked); });
+      if (!all.checked) return;
+      var pending = cards.filter(function (c) { return c.querySelector('.qb-answer').dataset.loaded !== '1'; });
+      if (!bar.dataset.answersUrl) { pending.forEach(loadAnswer); return; }
+      // One request per 100 questions keeps long papers well under the rate limit.
+      for (var i = 0; i < pending.length; i += 100) {
+        (function (chunk) {
+          chunk.forEach(function (c) { setLoading(c, true); });
+          var ids = chunk.map(function (c) { return c.dataset.qid; }).join(',');
+          var url = bar.dataset.answersUrl + (bar.dataset.answersUrl.indexOf('?') === -1 ? '?' : '&') + 'ids=' + encodeURIComponent(ids);
+          getJson(url).then(function (d) {
+            var byId = {};
+            (d.answers || []).forEach(function (a) { byId[a.id] = a; });
+            chunk.forEach(function (c) {
+              var a = byId[c.dataset.qid];
+              if (a) fillAnswer(c, a); else failAnswer(c, window.svaT('The answer to this question is not available yet.'));
+            });
+          }).catch(function (err) {
+            chunk.forEach(function (c) { failAnswer(c, err.message); });
+          }).then(function () {
+            chunk.forEach(function (c) { setLoading(c, false); setOpen(c, !c.querySelector('.qb-answer').hasAttribute('hidden')); });
+          });
+        })(pending.slice(i, i + 100));
+      }
     });
   }
 
@@ -82,10 +197,12 @@
   var form = document.querySelector('[data-report-form]');
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var fd = new FormData(form);
-    post(form.action, { reason: fd.get('reason'), note: fd.get('note'), paper_id: fd.get('paper_id') }).then(function () {
+    var fd = new FormData(form), sendBtn = form.querySelector('[data-report-send]') || form, err = form.querySelector('[data-report-error]');
+    if (err) err.hidden = true;
+    var sent = act(sendBtn, form.action, { reason: fd.get('reason'), note: fd.get('note'), paper_id: fd.get('paper_id') }, function () {
       form.hidden = true; document.querySelector('.qb-modal-ok').hidden = false;
-    }).catch(function () {});
+    });
+    sent.catch(function () { if (err) err.hidden = false; });
   });
 
   // Fast practice: tap option -> instant feedback.
@@ -94,17 +211,64 @@
     card.querySelectorAll(".qb-fast-opt").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (done) return; done = true;
-        post(card.dataset.fast, { selected: parseInt(btn.dataset.opt, 10) }).then(function (r) { return r.json(); }).then(function (d) {
+        var fb = card.querySelector(".qb-fast-fb");
+        card.classList.add("is-loading");
+        post(card.dataset.fast, { selected: parseInt(btn.dataset.opt, 10) }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; });
+        }).then(function (res) {
+          card.classList.remove("is-loading");
+          var d = res.d;
+          fb.textContent = "";
+          if (!res.ok) {
+            // A locked answer stays locked; other failures can be retried.
+            if (res.status !== 403) done = false;
+            fb.appendChild(note("no", d.message || window.svaT("Could not check this answer. Please try again.")));
+            fb.hidden = false;
+            return;
+          }
           card.querySelectorAll(".qb-fast-opt").forEach(function (b) {
             if (parseInt(b.dataset.opt, 10) === d.answer) b.classList.add("right");
             else if (b === btn) b.classList.add("wrong");
             b.disabled = true;
           });
-          var fb = card.querySelector(".qb-fast-fb");
-          fb.innerHTML = (d.correct ? "<b class='ok'>Correct.</b> " : "<b class='no'>Not correct.</b> ") + (d.explanation || "");
+          var verdict = document.createElement("b");
+          verdict.className = d.correct ? "ok" : "no";
+          verdict.textContent = d.verdict;
+          fb.appendChild(verdict);
+          if (d.explanation) fb.appendChild(document.createTextNode(" " + d.explanation));
           fb.hidden = false;
-        }).catch(function () { done = false; });
+        }).catch(function () {
+          card.classList.remove("is-loading");
+          done = false;
+          fb.textContent = "";
+          fb.appendChild(note("no", window.svaT("Could not check this answer. Please try again.")));
+          fb.hidden = false;
+        });
       });
     });
   });
+
+  // Study time: count only while the tab is visible and the learner did something in the last minute.
+  var pingEl = document.querySelector('[data-qb-ping]');
+  if (pingEl) {
+    var lastActive = Date.now(), pendingSeconds = 0, tick = 15;
+    ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove'].forEach(function (ev) {
+      window.addEventListener(ev, function () { lastActive = Date.now(); }, { passive: true });
+    });
+    var flush = function (leaving) {
+      if (pendingSeconds < 1) return;
+      var seconds = Math.min(pendingSeconds, 120);
+      pendingSeconds = 0;
+      fetch(pingEl.dataset.qbPing, {
+        method: 'POST', keepalive: !!leaving, credentials: 'same-origin',
+        headers: { 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seconds: seconds })
+      }).catch(function () { /* a lost heartbeat only undercounts; never interrupt study for it */ });
+    };
+    setInterval(function () {
+      if (document.visibilityState === 'visible' && Date.now() - lastActive < 60000) pendingSeconds += tick;
+    }, tick * 1000);
+    setInterval(function () { flush(false); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(true); });
+  }
 })();

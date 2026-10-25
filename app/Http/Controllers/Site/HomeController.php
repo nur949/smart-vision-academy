@@ -82,7 +82,7 @@ class HomeController extends Controller
             $results = [
                 'courses' => Course::active()->with('category.parent')->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like)->orWhere('code', 'like', $like))->limit(9)->get(),
                 'books' => Book::active()->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('author', 'like', $like)->orWhere('isbn', 'like', $like))->limit(10)->get(),
-                'exams' => Exam::where('is_active', true)->whereIn('access', ['public', 'login'])->withCount('questions')->where('title', 'like', $like)->limit(6)->get(),
+                'exams' => Exam::where('is_active', true)->whereIn('access', ['public', 'login'])->withCardTotals()->where('title', 'like', $like)->limit(6)->get(),
                 'resources' => Resource::listed()->where('title', 'like', $like)->limit(6)->get(),
                 'notices' => Notice::current()->where('title', 'like', $like)->limit(6)->get(),
             ];

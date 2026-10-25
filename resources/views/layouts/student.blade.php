@@ -58,6 +58,12 @@
             @foreach ($nav as [$route, $match, $ic, $label])
                 <a href="{{ route($route) }}" class="stu-link {{ request()->routeIs(...$match) ? 'active' : '' }}">{!! icon($ic) !!}<span>{{ $label }}</span>@if ($route === 'student.notifications' && $unread)<b class="stu-badge">{{ $unread }}</b>@endif</a>
             @endforeach
+            @if (Route::has('qb.progress'))
+                <div class="stu-sec">{{ __('Question Bank') }}</div>
+                <a href="{{ route('qb.progress') }}" class="stu-link {{ request()->routeIs('qb.progress') ? 'active' : '' }}">{!! icon('bar-chart') !!}<span>{{ __('My progress') }}</span></a>
+                <a href="{{ route('qb.bookmarks') }}" class="stu-link {{ request()->routeIs('qb.bookmarks') ? 'active' : '' }}">{!! icon('star') !!}<span>{{ __('Bookmarks') }}</span></a>
+                <a href="{{ route('qb.mistakes') }}" class="stu-link {{ request()->routeIs('qb.mistakes') ? 'active' : '' }}">{!! icon('refresh') !!}<span>{{ __('Wrong questions') }}</span></a>
+            @endif
             <div class="stu-sec">{{ __('Explore') }}</div>
             @if (Route::has('practice.index'))<a href="{{ route('practice.index') }}" class="stu-link {{ request()->routeIs('practice.*') ? 'active' : '' }}">{!! icon('clipboard-check') !!}<span>{{ __('MCQ practice') }}</span><b class="stu-free">{{ __('Free') }}</b></a>@endif
             <a href="{{ route('courses.index') }}" class="stu-link">{!! icon('search') !!}<span>{{ __('All courses') }}</span></a>

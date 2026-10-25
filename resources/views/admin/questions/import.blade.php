@@ -24,7 +24,7 @@
                     <div class="form-hint">Use the section and number columns to keep the original paper order.</div>
                 </div>
             </div>
-            <div class="card-footer"><button class="btn btn-primary">{!! icon('upload') !!} Import</button></div>
+            <div class="card-footer d-flex flex-wrap align-items-center gap-2"><button class="btn btn-primary">{!! icon('upload') !!} Upload and check</button><span class="small text-secondary">You will see a preview before anything is saved.</span></div>
         </form>
         @if (session('import_errors'))
             <div class="card mt-3">
@@ -37,7 +37,7 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title">File format</h3></div>
             <div class="card-body">
-                <p>First row must be the headers below. Bangla, English and mixed text work. Save CSV files as <strong>UTF-8</strong>.</p>
+                <p>First row must be the headers below. Only <code>question</code> (and options with answer for MCQ) is required; other columns can be left out. Bangla, English and mixed text work. Save CSV files as <strong>UTF-8</strong>.</p>
                 <div class="table-responsive mb-3">
                     <table class="table table-sm table-bordered small">
                         <tr><th>type</th><td><code>mcq</code> or <code>written</code></td></tr>
@@ -49,6 +49,13 @@
                         <tr><th>marks</th><td>Default 1</td></tr>
                         <tr><th>explanation</th><td>Optional</td></tr>
                         <tr><th>difficulty</th><td><code>easy</code>, <code>medium</code> or <code>hard</code></td></tr>
+                        <tr><th>origin</th><td><code>previous</code>, <code>reconstructed</code> or <code>model</code> (default model)</td></tr>
+                        <tr><th>model_answer, guidance</th><td>Written questions: model answer and how to write it</td></tr>
+                        <tr><th>section, number</th><td>Original paper section and question number</td></tr>
+                        <tr><th>fact_date</th><td>Current affairs: information as of, <code>YYYY-MM-DD</code></td></tr>
+                        <tr><th>year</th><td>Year the question was asked, for example <code>2024</code></td></tr>
+                        <tr><th>tags</th><td>Comma separated. Missing tags are created.</td></tr>
+                        <tr><th>existing_id</th><td>ID of a question already in the bank. The row then only links that question to the paper or exam; other columns except section, number and tags are ignored.</td></tr>
                     </table>
                 </div>
                 <div class="btn-list">

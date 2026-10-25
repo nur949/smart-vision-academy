@@ -17,7 +17,7 @@ class ExamController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Exam::listed()->whereIn('access', ['public', 'login', 'course'])->withCount('questions')->having('questions_count', '>', 0);
+        $query = Exam::listed()->whereIn('access', ['public', 'login', 'course'])->withCardTotals()->having('questions_count', '>', 0);
         if ($a = $request->get('access')) {
             $query->where('access', $a);
         }
@@ -34,7 +34,7 @@ class ExamController extends Controller
         $rows = [];
         if ($hub) {
             foreach (['public' => 'Free Model Tests', 'login' => 'Member Tests', 'course' => 'Course Exams'] as $access => $label) {
-                $items = Exam::listed()->where('access', $access)->withCount('questions')->having('questions_count', '>', 0)->orderByDesc('is_featured')->latest()->limit(8)->get();
+                $items = Exam::listed()->where('access', $access)->withCardTotals()->having('questions_count', '>', 0)->orderByDesc('is_featured')->latest()->limit(8)->get();
                 if ($items->isNotEmpty()) {
                     $rows[$access] = [$label, $items];
                 }
@@ -174,7 +174,7 @@ class ExamController extends Controller
                     if ($request->filled("txt.$qid")) {
                         $vals['answer_text'] = clean_dashes($request->input("txt.$qid"));
                     }
-                    if ($request->hasFile("file.$qid")) {
+                    if ($attempt->exam->allow_written_upload && $request->hasFile("file.$qid")) {
                         $vals['answer_file'] = Uploader::store($request->file("file.$qid"), 'answers', true);
                     }
                     if ($vals) {

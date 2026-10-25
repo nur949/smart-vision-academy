@@ -210,8 +210,12 @@ class ResourceController extends Controller
                 case 'list':
                 case 'keyvalue':
                 case 'info':
-                case 'multiselect':
                 case 'virtual':
+                    continue 2;
+                case 'multiselect':
+                    // An unknown id would fail the pivot insert after sync() already detached the old rows.
+                    $rules[$name] = 'nullable|array';
+                    $rules[$name.'.*'] = 'integer|exists:'.(new $field['model'])->getTable().',id';
                     continue 2;
                 case 'slug':
                     $rules[$name] = 'nullable|max:200|regex:/^[a-z0-9\-]*$/';

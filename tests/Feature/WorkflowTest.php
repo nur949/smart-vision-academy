@@ -179,8 +179,13 @@ class WorkflowTest extends TestCase
         $file = UploadedFile::fake()->createWithContent('q.csv', $csv);
         $exam = Exam::first();
         $before = Question::count();
-        $this->actingAs(User::where('role', 'super_admin')->first())
-            ->post(route('admin.questions.import.store'), ['file' => $file, 'exam_id' => $exam->id])->assertSessionHas('success');
+        $admin = User::where('role', 'super_admin')->first();
+        // Step 1 only previews: nothing is written until the admin confirms.
+        $preview = $this->actingAs($admin)->post(route('admin.questions.import.store'), ['file' => $file, 'exam_id' => $exam->id])->assertRedirect();
+        $this->assertSame($before, Question::count());
+        $token = basename(parse_url($preview->headers->get('Location'), PHP_URL_PATH));
+        $this->get(route('admin.questions.import.preview', $token))->assertOk()->assertSee('Broken row');
+        $this->post(route('admin.questions.import.confirm', $token))->assertSessionHas('success');
         $this->assertSame($before + 2, Question::count());
         $this->assertTrue(Question::where('question', '১০০ মিগ্রা = কত গ্রাম?')->exists());
         $this->assertTrue($exam->questions()->where('question', 'Describe the stages of labour.')->exists());

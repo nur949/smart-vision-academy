@@ -8,6 +8,7 @@ use App\Models\ExamAttempt;
 use App\Models\Inquiry;
 use App\Models\Order;
 use App\Models\Page;
+use App\Models\QuestionReport;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -34,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
         }
 
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(90)->by($r->user()?->id ?: $r->ip()));
+        // Own bucket: the default throttle key is shared per user, so answering questions would starve the heartbeat.
+        RateLimiter::for('qb-ping', fn (Request $r) => Limit::perMinute(6)->by('qb-ping:'.($r->user()?->id ?: $r->ip())));
 
         View::composer('layouts.site', function ($view) {
             static $data = null;
@@ -72,6 +75,9 @@ class AppServiceProvider extends ServiceProvider
             }
             if ($u->hasPermission('inquiries')) {
                 $badges['inquiries'] = Inquiry::where('status', 'new')->count();
+            }
+            if ($u->hasPermission('questions')) {
+                $badges['question-reports'] = QuestionReport::where('status', 'open')->count();
             }
             $view->with('navBadges', $badges);
         });

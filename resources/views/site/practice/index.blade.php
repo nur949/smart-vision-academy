@@ -12,7 +12,7 @@
 @section('content')
 <section class="tl-head">
     <div class="container">
-        <nav class="tl-crumbs"><a href="{{ route('home') }}">{{ __('Home') }}</a>{!! icon('chevron-right') !!}<span>{{ __('MCQ practice') }}</span></nav>
+        <nav class="tl-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('Practice') }}</span></nav>
         <h1>{{ __('Free MCQ practice') }}</h1>
         <p>{{ __('Choose your track, subjects and topics. Set the number of questions, time and negative marking, then practise with instant answers or take it like a real exam.') }}</p>
     </div>

@@ -7,7 +7,7 @@
 @if ($available->isNotEmpty())
     <div class="panel">
         <div class="panel-head"><h2>{{ __('Exams for your courses') }}</h2></div>
-        <div class="test-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">@foreach ($available as $x)@include('site.partials.test-card', ['exam' => $x, 'light' => true])@endforeach</div>
+        <div class="test-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(240px, 100%),1fr))">@foreach ($available as $x)@include('site.partials.test-card', ['exam' => $x, 'light' => true])@endforeach</div>
     </div>
 @endif
 

@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
 use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\Paper;
+use App\Models\Programme;
 use App\Models\QbCategory;
 use App\Models\QbInstitution;
 use App\Models\QbPost;
@@ -16,65 +19,94 @@ use App\Models\Subject;
 use App\Services\ExamRunner;
 use App\Support\Uploader;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** Question Bank & Practice: paper catalogue, read and solve, navigation and learner actions. */
 class QbController extends Controller
 {
+    /** Category slugs shown as their own large cards on the hub: the client keeps Nurse and Midwife separate and prominent. */
+    private const SPOTLIGHT = ['jobs-govt-nurse', 'jobs-govt-midwife'];
+
     public function hub()
     {
-        $withPapers = DB::table('paper_qb_category')->join('papers', 'papers.id', '=', 'paper_qb_category.paper_id')
-            ->where('papers.is_active', true)->distinct()->pluck('qb_category_id');
+        $tree = $this->categoryTree();
         $groups = [];
         foreach (array_keys(QbCategory::GROUPS) as $group) {
-            $cats = QbCategory::active()->where('group', $group)->whereNull('parent_id')
-                ->with(['children' => fn ($q) => $q->active()])->orderBy('sort_order')->get()
-                ->filter(fn ($c) => collect($c->familyIds())->intersect($withPapers)->isNotEmpty())->values();
+            $cats = $tree->filter(fn ($c) => $c->group === $group && ! $c->parent_id && $c->papers_total > 0)->values();
             if ($cats->isNotEmpty()) {
                 $groups[$group] = $cats;
             }
         }
+        $spotlight = collect(self::SPOTLIGHT)->map(fn ($slug) => $tree->firstWhere('slug', $slug))->filter(fn ($c) => $c && $c->papers_total > 0)
+            ->map(function ($cat) {
+                $papers = Paper::listed()->whereHas('categories', fn ($q) => $q->whereIn('qb_categories.id', $cat->familyIds()))
+                    ->with(['institution:id,short_name,name,name_bn', 'posts:id,name,name_bn,slug'])->get(['id', 'qb_institution_id', 'year']);
+
+                return [
+                    'category' => $cat,
+                    'institutions' => $papers->pluck('institution')->filter()->unique('id')->map(fn ($i) => $i->short_name ?: $i->label())->values(),
+                    'posts' => $papers->pluck('posts')->flatten()->unique('id')->values(),
+                    'from' => $papers->min('year'), 'to' => $papers->max('year'),
+                ];
+            })->values();
         $stats = [
             'papers' => Paper::listed()->count(),
             'questions' => Question::where('is_active', true)->count(),
-            'institutions' => QbInstitution::active()->whereHas('papers', fn ($q) => $q->listed())->count(),
+            'institutions' => $this->institutionPaperCounts()->count(),
             'tests' => Exam::listed()->where('category', 'model_test')->whereHas('questions')->count(),
         ];
-        $featured = Paper::listed()->where('is_featured', true)->with(['institution', 'categories'])->withCount('questions')->latest('exam_date')->limit(6)->get();
+        $featured = Paper::listed()->where('is_featured', true)->with(['institution', 'examiner', 'categories'])->withCount('questions')->latest('exam_date')->limit(6)->get();
 
-        return view('site.qb.hub', compact('groups', 'stats', 'featured'));
+        return view('site.qb.hub', compact('groups', 'spotlight', 'stats', 'featured'));
     }
 
     public function papers(Request $request)
     {
-        $query = Paper::listed()->with(['institution', 'subject'])->withCount('questions');
+        $query = Paper::listed()->with(['institution', 'examiner', 'programme', 'year', 'subject'])->withCount('questions');
+        $tree = $this->categoryTree();
 
-        $category = $request->filled('category') ? QbCategory::where('slug', $request->get('category'))->first() : null;
+        $category = $request->filled('category') ? $tree->firstWhere('slug', (string) $request->get('category')) : null;
         if ($category) {
-            $ids = $category->familyIds();
-            $query->whereHas('categories', fn ($q) => $q->whereIn('qb_categories.id', $ids));
+            $query->whereHas('categories', fn ($q) => $q->whereIn('qb_categories.id', $category->familyIds()));
         }
         $institution = $request->filled('institution') ? QbInstitution::where('slug', $request->get('institution'))->first() : null;
         if ($institution) {
-            $query->where('qb_institution_id', $institution->id);
+            // A college paper is found under the college and under the awarding university.
+            $query->where(fn ($w) => $w->where('qb_institution_id', $institution->id)->orWhere('examining_institution_id', $institution->id));
         }
         $post = $request->filled('post') ? QbPost::where('slug', $request->get('post'))->first() : null;
         if ($post) {
             $query->whereHas('posts', fn ($q) => $q->where('qb_posts.id', $post->id));
         }
-        if ($request->filled('subject')) {
-            $query->where('subject_id', (int) $request->get('subject'));
-        }
-        if ($request->filled('year')) {
-            $query->where('year', (int) $request->get('year'));
+        $programmeId = (int) $request->get('programme') ?: null;
+        $query->when($programmeId, fn ($q) => $q->where('programme_id', $programmeId))
+            ->when((int) $request->get('ayear'), fn ($q, $id) => $q->where('academic_year_id', $id))
+            ->when($request->filled('session'), fn ($q) => $q->where('session', (string) $request->get('session')))
+            ->when((int) $request->get('subject'), fn ($q, $id) => $q->where('subject_id', $id))
+            ->when((int) $request->get('year'), fn ($q, $year) => $q->where('year', $year));
+        if (($stage = $request->get('stage')) && isset(Paper::STAGES[$stage])) {
+            $query->where('stage', $stage);
         }
         if (($type = $request->get('type')) && isset(Paper::TYPES[$type])) {
             $query->where('paper_type', $type);
         }
+        if ($from = $this->dateParam($request, 'date_from')) {
+            $query->whereDate('exam_date', '>=', $from);
+        }
+        if ($to = $this->dateParam($request, 'date_to')) {
+            $query->whereDate('exam_date', '<=', $to);
+        }
         if ($q = trim((string) $request->get('q'))) {
-            $query->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('title_en', 'like', "%$q%")->orWhere('source_note', 'like', "%$q%"));
+            $like = '%'.addcslashes($q, '%_\\').'%';
+            $instMatch = fn ($i) => $i->where('name', 'like', $like)->orWhere('name_bn', 'like', $like)->orWhere('short_name', 'like', $like);
+            $query->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('title_en', 'like', $like)->orWhere('source_note', 'like', $like)
+                ->orWhereHas('institution', $instMatch)->orWhereHas('examiner', $instMatch));
         }
         match ($request->get('sort')) {
             'oldest' => $query->orderBy('exam_date'),
@@ -84,18 +116,36 @@ class QbController extends Controller
         $papers = $query->paginate(15)->withQueryString();
 
         $years = Paper::listed()->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year');
-        $institutions = QbInstitution::active()->whereHas('papers', fn ($q) => $q->listed())->orderBy('sort_order')->get();
+        $institutions = QbInstitution::active()->whereIn('id', $this->institutionPaperCounts()->keys())->orderBy('sort_order')->get();
         $posts = QbPost::active()->whereHas('papers', fn ($q) => $q->listed())->orderBy('sort_order')->get();
         $subjects = Subject::whereIn('id', Paper::listed()->whereNotNull('subject_id')->distinct()->pluck('subject_id'))->orderBy('name')->get();
-        $groups = $this->catChips();
+        $stages = Paper::listed()->whereNotNull('stage')->distinct()->pluck('stage')->filter(fn ($s) => isset(Paper::STAGES[$s]));
+        $programmes = Programme::whereIn('id', Paper::listed()->whereNotNull('programme_id')->distinct()->pluck('programme_id'))->orderBy('sort_order')->get();
+        // Year/semester and session only make sense inside one programme, so they appear once it is chosen.
+        $academicYears = $programmeId
+            ? AcademicYear::where('programme_id', $programmeId)->whereIn('id', Paper::listed()->where('programme_id', $programmeId)->whereNotNull('academic_year_id')->distinct()->pluck('academic_year_id'))->orderBy('sort_order')->get()
+            : collect();
+        $sessions = $programmeId ? Paper::listed()->where('programme_id', $programmeId)->whereNotNull('session')->distinct()->orderByDesc('session')->pluck('session') : collect();
+        $groups = $this->categoryOptions($tree);
 
-        return view('site.qb.papers', compact('papers', 'years', 'institutions', 'posts', 'subjects', 'groups', 'category', 'institution', 'post'));
+        $children = $category ? $category->children->filter(fn ($c) => $c->papers_total > 0)->values() : collect();
+        $parentCategory = $category?->parent_id ? $tree->get($category->parent_id) : null;
+        $stageCounts = $category
+            ? Paper::listed()->whereHas('categories', fn ($q) => $q->whereIn('qb_categories.id', $category->familyIds()))->whereNotNull('stage')
+                ->select('stage', DB::raw('COUNT(*) as n'))->groupBy('stage')->pluck('n', 'stage')->filter(fn ($n, $s) => isset(Paper::STAGES[$s]))
+            : collect();
+        $postSummary = $post ? $this->postSummary($post) : null;
+        $activeFilters = collect(['category', 'institution', 'post', 'programme', 'ayear', 'session', 'subject', 'stage', 'year', 'type', 'date_from', 'date_to'])
+            ->filter(fn ($k) => $request->filled($k))->count();
+
+        return view('site.qb.papers', compact('papers', 'years', 'institutions', 'posts', 'subjects', 'stages', 'programmes', 'academicYears', 'sessions',
+            'groups', 'category', 'parentCategory', 'institution', 'post', 'children', 'stageCounts', 'postSummary', 'activeFilters'));
     }
 
     public function paper(Request $request, string $slug)
     {
         $paper = Paper::listed()->where('slug', $slug)
-            ->with(['institution', 'programme', 'year', 'subject', 'categories', 'posts',
+            ->with(['institution', 'examiner', 'programme', 'year', 'subject', 'categories', 'posts',
                 'questions' => fn ($q) => $q->with('subject')])->firstOrFail();
 
         $user = $request->user();
@@ -127,8 +177,36 @@ class QbController extends Controller
 
         $sections = $paper->questions->groupBy(fn ($q) => $q->pivot->section ?: __('General'));
         $canRun = $paper->paper_type !== 'written' && $paper->questions->where('type', 'mcq')->isNotEmpty();
+        $answersHidden = ! $paper->answersVisibleTo($user);
+        $sectionCounts = $paper->sectionCounts();
 
-        return view('site.qb.paper', compact('paper', 'sections', 'bookmarks', 'reads', 'sources', 'related', 'canRun'));
+        return view('site.qb.paper', compact('paper', 'sections', 'bookmarks', 'reads', 'sources', 'related', 'canRun', 'answersHidden', 'sectionCounts'));
+    }
+
+    /** Exam intro: the paper's original exam rules, shown before the timer starts. */
+    public function paperIntro(Request $request, string $slug)
+    {
+        $paper = Paper::listed()->where('slug', $slug)
+            ->with(['institution', 'questions' => fn ($q) => $q->where('questions.type', 'mcq')->where('questions.is_active', true)])->firstOrFail();
+        $user = $request->user();
+        if (($error = $paper->accessError($user)) === 'login') {
+            return redirect()->guest(route('login'))->with('status', __('Please sign in to start this exam.'));
+        }
+        if ($error) {
+            return view('site.qb.locked', compact('paper', 'error'));
+        }
+        $count = $paper->questions->count();
+        if (! $count || $paper->paper_type === 'written') {
+            return redirect($paper->url())->with('error', __('This paper has no MCQ questions to run.'));
+        }
+        $rules = $paper->examRules($count);
+        $totalMarks = $paper->questions->sum(fn ($q) => (float) ($q->pivot->marks ?? $q->marks));
+        $mine = $user && $paper->exam_id ? ExamAttempt::where('exam_id', $paper->exam_id)->where('user_id', $user->id) : null;
+        $used = $mine ? (clone $mine)->where('status', '!=', 'in_progress')->count() : 0;
+        $open = $mine ? (clone $mine)->where('status', 'in_progress')->where('deadline_at', '>', now())->first() : null;
+        $attemptsLeft = max(0, $rules['max_attempts'] - $used);
+
+        return view('site.qb.exam-intro', compact('paper', 'count', 'rules', 'totalMarks', 'attemptsLeft', 'open'));
     }
 
     /** Run the paper as a timed MCQ exam with its original time and ranking. */
@@ -140,18 +218,22 @@ class QbController extends Controller
             return redirect()->guest(route('login'))->with('status', __('Please sign in to start this exam.'));
         }
         if ($error === 'course') {
-            return back()->with('error', __('This paper is for enrolled course students.'));
+            return redirect($paper->url())->with('error', __('This paper is for enrolled course students.'));
         }
         $exam = $paper->examForRun();
         if (! $exam) {
-            return back()->with('error', __('This paper has no MCQ questions to run.'));
+            return redirect($paper->url())->with('error', __('This paper has no MCQ questions to run.'));
         }
         $guest = [];
         if (! $user) {
             $data = $request->validate(['guest_name' => 'nullable|string|max:120', 'guest_phone' => 'nullable|string|max:20']);
             $guest = ['guest_name' => $data['guest_name'] ?? 'Guest', 'guest_phone' => ! empty($data['guest_phone']) ? bd_phone($data['guest_phone']) : null];
         }
-        $attempt = ExamRunner::start($exam, $user, $guest, $request->ip());
+        try {
+            $attempt = ExamRunner::start($exam, $user, $guest, $request->ip());
+        } catch (ValidationException $e) {
+            return redirect()->route('qb.paper.intro', $paper->slug)->with('error', collect($e->errors())->flatten()->first());
+        }
         if (! $user) {
             session()->push('attempt_codes', $attempt->attempt_code);
         }
@@ -161,8 +243,9 @@ class QbController extends Controller
 
     public function institutions()
     {
-        $institutions = QbInstitution::active()->withCount(['papers' => fn ($q) => $q->listed()])
-            ->having('papers_count', '>', 0)->orderBy('sort_order')->get()->groupBy('kind');
+        $counts = $this->institutionPaperCounts();
+        $institutions = QbInstitution::active()->whereIn('id', $counts->keys())->orderBy('sort_order')->get()
+            ->each(fn ($i) => $i->papers_count = (int) $counts[$i->id])->groupBy('kind');
 
         return view('site.qb.institutions', compact('institutions'));
     }
@@ -175,30 +258,47 @@ class QbController extends Controller
         return view('site.qb.posts', compact('posts'));
     }
 
+    /** Subject cards grouped by programme; subjects shared by every exam come first. */
     public function subjects()
     {
         $rows = DB::table('questions')->where('is_active', true)->whereNotNull('subject_id')
-            ->select('subject_id', DB::raw('COUNT(*) as n'), DB::raw("SUM(type='mcq') as mcq"))->groupBy('subject_id')->get();
-        $subjects = Subject::whereIn('id', $rows->pluck('subject_id'))->orderBy('name')->get()->keyBy('id');
-        $list = $rows->map(fn ($r) => ['subject' => $subjects->get($r->subject_id), 'total' => $r->n, 'mcq' => $r->mcq])
+            ->select('subject_id', DB::raw('COUNT(*) as n'), DB::raw("SUM(type='mcq') as mcq"), DB::raw("SUM(type='written') as written"))->groupBy('subject_id')->get();
+        $subjects = Subject::with('programme:id,name,short_name,sort_order')->whereIn('id', $rows->pluck('subject_id'))->orderBy('name')->get()->keyBy('id');
+        $list = $rows->map(fn ($r) => ['subject' => $subjects->get($r->subject_id), 'total' => (int) $r->n, 'mcq' => (int) $r->mcq, 'written' => (int) $r->written])
             ->filter(fn ($r) => $r['subject'])->sortBy(fn ($r) => $r['subject']->label())->values();
+        $grouped = $list->groupBy(fn ($r) => $r['subject']->programme_id ?: 0)
+            ->sortBy(fn ($items, $programmeId) => $programmeId ? 1 + ($items->first()['subject']->programme->sort_order ?? 0) : 0)
+            ->map(fn ($items, $programmeId) => ['title' => $programmeId ? $items->first()['subject']->programme->name : __('Common subjects'), 'items' => $items]);
 
-        return view('site.qb.subjects', compact('list'));
+        return view('site.qb.subjects', compact('list', 'grouped'));
     }
 
-    /** One subject: topics, repeated questions grouped once with all source exams. */
+    /** One subject: topics with counts, MCQ or written, date-stamped GK filter; a repeated question is grouped once with all source exams. */
     public function subject(Request $request, int $id)
     {
         $subject = Subject::findOrFail($id);
-        $questions = Question::where('subject_id', $id)->where('is_active', true)->where('type', 'mcq')
-            ->with(['papers' => fn ($q) => $q->where('papers.is_active', true)])->orderBy('topic')->orderBy('id')->paginate(25);
+        $base = Question::where('subject_id', $id)->where('is_active', true);
+        $typeCounts = (clone $base)->select('type', DB::raw('COUNT(*) as n'))->groupBy('type')->pluck('n', 'type');
+        $type = in_array($request->get('type'), ['mcq', 'written'], true) ? $request->get('type') : (($typeCounts['mcq'] ?? 0) ? 'mcq' : 'written');
+        $topic = trim((string) $request->get('topic')) ?: null;
+        $recent = in_array((int) $request->get('recent'), [6, 12], true) ? (int) $request->get('recent') : null;
+        $from = $recent ? now()->subMonths($recent)->toDateString() : $this->dateParam($request, 'from');
+        $to = $recent ? null : $this->dateParam($request, 'to');
+        $dated = (clone $base)->whereNotNull('fact_date')->exists();
+
+        $questions = (clone $base)->where('type', $type)
+            ->when($topic, fn ($q) => $q->where('topic', $topic))
+            ->when($from, fn ($q) => $q->whereDate('fact_date', '>=', $from))
+            ->when($to, fn ($q) => $q->whereDate('fact_date', '<=', $to))
+            ->when($from || $to, fn ($q) => $q->orderByDesc('fact_date'))
+            ->with(['papers' => fn ($q) => $q->where('papers.is_active', true)])->orderBy('topic')->orderBy('id')->paginate(25)->withQueryString();
         $user = $request->user();
         $qIds = $questions->pluck('id');
         $bookmarks = $user ? DB::table('qb_bookmarks')->where('user_id', $user->id)->whereIn('question_id', $qIds)->pluck('question_id')->all() : [];
         $reads = $user ? DB::table('qb_reads')->where('user_id', $user->id)->whereIn('question_id', $qIds)->pluck('question_id')->all() : [];
-        $topics = Question::where('subject_id', $id)->where('is_active', true)->whereNotNull('topic')->distinct()->orderBy('topic')->pluck('topic');
+        $topics = (clone $base)->where('type', $type)->whereNotNull('topic')->select('topic', DB::raw('COUNT(*) as n'))->groupBy('topic')->orderBy('topic')->pluck('n', 'topic');
 
-        return view('site.qb.subject', compact('subject', 'questions', 'bookmarks', 'reads', 'topics'));
+        return view('site.qb.subject', compact('subject', 'questions', 'bookmarks', 'reads', 'topics', 'type', 'typeCounts', 'topic', 'recent', 'from', 'to', 'dated'));
     }
 
     /** Fast Practice picker: subjects and topics, no timer. */
@@ -221,16 +321,23 @@ class QbController extends Controller
         return view('site.qb.fast', compact('tree'));
     }
 
-    /** Fast Practice run: questions for a subject/topic, immediate feedback, resume from unanswered. */
+    /** Fast Practice run: questions for a subject/topic (or one paper in order), immediate feedback, resume from unanswered. */
     public function fastRun(Request $request)
     {
+        if ($request->filled('paper')) {
+            return $this->paperPractice($request, (string) $request->get('paper'));
+        }
+        if ($request->get('mode') === 'mistakes') {
+            return $this->mistakesPractice($request);
+        }
         $subjectId = (int) $request->get('subject');
         $topic = $request->get('topic');
         $subject = Subject::findOrFail($subjectId);
         $user = $request->user();
 
         $base = Question::where('is_active', true)->where('type', 'mcq')->where('subject_id', $subjectId)
-            ->when($topic !== null && $topic !== '', fn ($q) => $q->where('topic', $topic));
+            ->when($topic !== null && $topic !== '', fn ($q) => $q->where('topic', $topic))
+            ->when(! $user?->isStaff(), fn ($q) => $q->answerable());
         $answered = $user ? DB::table('qb_practice_answers')->where('user_id', $user->id)
             ->whereIn('question_id', (clone $base)->pluck('id'))->pluck('question_id')->all() : [];
         // Resume: unanswered first, then the rest.
@@ -241,12 +348,146 @@ class QbController extends Controller
         return view('site.qb.fast-run', compact('subject', 'topic', 'questions', 'total', 'done'));
     }
 
+    /** Untimed practice over one paper's MCQs in their original order. */
+    private function paperPractice(Request $request, string $slug)
+    {
+        $paper = Paper::listed()->where('slug', $slug)->firstOrFail();
+        $user = $request->user();
+        if (($error = $paper->accessError($user)) === 'login') {
+            return redirect()->guest(route('login'))->with('status', __('Please sign in to open this paper.'));
+        }
+        if ($error) {
+            return view('site.qb.locked', compact('paper', 'error'));
+        }
+        if (! $paper->answersVisibleTo($user)) {
+            return redirect($paper->url())->with('error', __('Answers for this paper are not released yet, so practice with feedback is not available.'));
+        }
+        $questions = $paper->questions()->where('questions.type', 'mcq')->where('questions.is_active', true)->get();
+        $total = $questions->count();
+        $done = $user ? DB::table('qb_practice_answers')->where('user_id', $user->id)->whereIn('question_id', $questions->pluck('id'))->count() : 0;
+        $subject = null;
+        $topic = null;
+
+        return view('site.qb.fast-run', compact('paper', 'subject', 'topic', 'questions', 'total', 'done'));
+    }
+
+    /** Untimed run over the learner's wrong questions, newest mistake first. */
+    private function mistakesPractice(Request $request)
+    {
+        $user = $request->user();
+        if (! $user) {
+            return redirect()->guest(route('login'));
+        }
+        $ids = $this->mistakeIds($user->id);
+        $position = $ids->flip();
+        $pool = Question::whereIn('id', $ids)->where('is_active', true)->where('type', 'mcq')
+            ->when(! $user->isStaff(), fn ($q) => $q->answerable())->get()
+            ->sortBy(fn ($q) => $position[$q->id])->values();
+        $questions = $pool->take(40)->values();
+        $total = $pool->count();
+        $done = 0;
+        $subject = null;
+        $topic = null;
+        $mistakes = true;
+
+        return view('site.qb.fast-run', compact('mistakes', 'subject', 'topic', 'questions', 'total', 'done'));
+    }
+
+    /**
+     * Questions whose latest answer was wrong, across fast practice and finished exams or mock tests,
+     * newest mistake first. A question answered correctly after the mistake drops out.
+     */
+    private function mistakeIds(int $userId, int $limit = 300): Collection
+    {
+        $latest = [];
+        $practice = DB::table('qb_practice_answers')->where('user_id', $userId)->get(['question_id', 'is_correct', 'updated_at']);
+        foreach ($practice as $row) {
+            $latest[$row->question_id][$row->is_correct ? 'right' : 'wrong'] = (string) $row->updated_at;
+        }
+        $answeredAt = 'COALESCE(exam_attempts.submitted_at, attempt_answers.updated_at)';
+        $exam = DB::table('attempt_answers')
+            ->join('exam_attempts', 'exam_attempts.id', '=', 'attempt_answers.exam_attempt_id')
+            ->join('questions', 'questions.id', '=', 'attempt_answers.question_id')
+            ->where('exam_attempts.user_id', $userId)->where('exam_attempts.status', '!=', 'in_progress')
+            ->where('questions.type', 'mcq')->whereNotNull('attempt_answers.selected_option')->whereNotNull('attempt_answers.is_correct')
+            ->groupBy('attempt_answers.question_id')
+            ->select('attempt_answers.question_id',
+                DB::raw("MAX(CASE WHEN attempt_answers.is_correct = 0 THEN $answeredAt END) as last_wrong"),
+                DB::raw("MAX(CASE WHEN attempt_answers.is_correct = 1 THEN $answeredAt END) as last_right"))
+            ->get();
+        foreach ($exam as $row) {
+            foreach (['wrong' => $row->last_wrong, 'right' => $row->last_right] as $kind => $at) {
+                if ($at && (string) $at > ($latest[$row->question_id][$kind] ?? '')) {
+                    $latest[$row->question_id][$kind] = (string) $at;
+                }
+            }
+        }
+
+        return collect($latest)
+            ->filter(fn ($t) => isset($t['wrong']) && $t['wrong'] > ($t['right'] ?? ''))
+            ->map(fn ($t) => $t['wrong'])->sortDesc()->keys()->take($limit)->values();
+    }
+
+    /** Answers and explanations for one question or a batch, after access and release checks. */
+    public function answers(Request $request, ?Question $question = null)
+    {
+        $data = $request->validate([
+            'ids' => 'nullable|string|max:2000',
+            'paper' => 'nullable|string|max:255',
+        ]);
+        $ids = $question ? [$question->id] : collect(explode(',', (string) ($data['ids'] ?? '')))
+            ->map(fn ($id) => (int) $id)->filter()->unique()->take(200)->values()->all();
+        $paper = ! empty($data['paper']) ? Paper::listed()->where('slug', $data['paper'])->firstOrFail() : null;
+        $user = $request->user();
+
+        if ($paper && ! $paper->answersVisibleTo($user)) {
+            return response()->json(['message' => __('Answers for this paper are not released yet.')], 403);
+        }
+        $allowed = Question::answerableIds($ids, $user, $paper);
+        if ($question && ! $allowed) {
+            return response()->json(['message' => __('The answer to this question is not available yet.')], 403);
+        }
+        $letters = is_bn() ? Question::LETTERS_BN : Question::LETTERS;
+        $answers = Question::whereIn('id', $allowed)->get()->map(fn (Question $q) => $this->answerPayload($q, $letters))->values();
+
+        return response()->json(['answers' => $answers])->header('Cache-Control', 'private, no-store');
+    }
+
+    /** Strings arrive translated so the browser can render them with textContent only. */
+    private function answerPayload(Question $q, array $letters): array
+    {
+        $mcq = $q->isMcq();
+        $correct = (int) $q->correct_option;
+
+        return [
+            'id' => $q->id,
+            'correct' => $mcq ? $correct : null,
+            'correct_label' => __('Correct answer'),
+            'correct_text' => $mcq ? trim(($letters[$correct] ?? '').'. '.($q->options[$correct] ?? '')) : null,
+            'model_label' => __('Model answer'),
+            'model_answer' => $mcq ? null : $q->model_answer,
+            'guidance_label' => __('How to write the answer'),
+            'guidance' => $mcq ? null : $q->answer_guidance,
+            'explanation_label' => __('Explanation'),
+            'explanation' => $q->explanation,
+            'fact_note' => $q->fact_date ? __('Information as of :d', ['d' => local_date($q->fact_date, 'd M Y')]) : null,
+            'origin_note' => match ($q->origin) {
+                'previous' => null,
+                'reconstructed' => __('Reconstructed from memory; wording may differ from the original.'),
+                default => __('Model question prepared for practice, not a verified past question.'),
+            },
+        ];
+    }
+
     /** Record one Fast Practice answer; returns correctness, explanation and the correct option. */
     public function fastAnswer(Request $request, Question $question)
     {
         $data = $request->validate(['selected' => 'required|integer|min:0|max:5']);
-        $correct = (int) $data['selected'] === (int) $question->correct_option;
         $user = $request->user();
+        if (! $question->is_active || ! $question->isMcq() || ! Question::answerableIds([$question->id], $user)) {
+            return response()->json(['message' => __('The answer to this question is not available yet.')], 403);
+        }
+        $correct = (int) $data['selected'] === (int) $question->correct_option;
         if ($user) {
             $row = QbPracticeAnswer::firstOrNew(['user_id' => $user->id, 'question_id' => $question->id]);
             $row->selected_option = (int) $data['selected'];
@@ -255,14 +496,37 @@ class QbController extends Controller
             $row->correct_count = ($row->correct_count ?? 0) + ($correct ? 1 : 0);
             $row->save();
             DB::table('qb_reads')->updateOrInsert(['user_id' => $user->id, 'question_id' => $question->id], ['created_at' => now()]);
-            QbStudyLog::track($user->id, 20, 1, $correct ? 1 : 0);
+            // Time comes from the page heartbeat (studyPing); counting it here as well would double it.
+            QbStudyLog::track($user->id, 0, 1, $correct ? 1 : 0);
         }
 
         return response()->json([
             'correct' => $correct,
+            'verdict' => $correct ? __('Correct.') : __('Not correct.'),
             'answer' => (int) $question->correct_option,
             'explanation' => $question->explanation,
         ]);
+    }
+
+    /**
+     * Heartbeat from QB pages while the tab is visible and the learner is active.
+     * Credit never exceeds the wall-clock time since the previous ping, so parallel tabs
+     * or replayed requests cannot inflate the total.
+     */
+    public function studyPing(Request $request)
+    {
+        $data = $request->validate(['seconds' => 'required|integer|min:1|max:120']);
+        $user = $request->user();
+        $key = 'qb-ping:'.$user->id;
+        $now = now()->getTimestamp();
+        $last = Cache::get($key);
+        $credit = min((int) $data['seconds'], 90, $last ? max(0, $now - (int) $last) : 60);
+        Cache::put($key, $now, now()->addHours(2));
+        if ($credit > 0) {
+            QbStudyLog::track($user->id, $credit);
+        }
+
+        return response()->noContent();
     }
 
     /** Personal QB progress: reading completion and answer accuracy kept as separate measures. */
@@ -275,7 +539,7 @@ class QbController extends Controller
         $answered = (clone $pa)->count();
         $correct = (clone $pa)->where('is_correct', true)->count();
         $bookmarks = DB::table('qb_bookmarks')->where('user_id', $user->id)->count();
-        $mistakes = (clone $pa)->where('is_correct', false)->count();
+        $mistakes = Question::whereIn('id', $this->mistakeIds($user->id))->where('is_active', true)->count();
 
         // Per-subject reading vs accuracy.
         $subjects = DB::table('questions')->where('is_active', true)->where('type', 'mcq')->whereNotNull('subject_id')
@@ -300,15 +564,32 @@ class QbController extends Controller
             ->where('qb_practice_answers.user_id', $user->id)->whereNotNull('questions.subject_id')
             ->select('questions.subject_id', DB::raw('MAX(qb_practice_answers.updated_at) as last'))
             ->groupBy('questions.subject_id')->orderByDesc('last')->limit(4)->get()
-            ->map(fn ($r) => ['subject' => $subjNames[$r->subject_id] ?? '', 'id' => $r->subject_id])->filter(fn ($r) => $r['subject']);
+            ->map(fn ($r) => ['subject' => $subjNames[$r->subject_id] ?? '', 'id' => $r->subject_id, 'last' => Carbon::parse($r->last)])->filter(fn ($r) => $r['subject']);
+
+        // Week starts on Saturday, as in Bangladeshi schools and offices.
+        $today = now('Asia/Dhaka');
+        $study = DB::table('qb_study_logs')->where('user_id', $user->id)
+            ->selectRaw('COALESCE(SUM(seconds), 0) as total, COALESCE(SUM(CASE WHEN day = ? THEN seconds END), 0) as today, COALESCE(SUM(CASE WHEN day >= ? THEN seconds END), 0) as week',
+                [$today->toDateString(), $today->copy()->startOfWeek(Carbon::SATURDAY)->toDateString()])
+            ->first();
+        $practiceDays = QbStudyLog::where('user_id', $user->id)->where('answered', '>', 0)->orderByDesc('day')->limit(5)->get();
+
+        $finished = ExamAttempt::where('user_id', $user->id)->where('status', '!=', 'in_progress');
+        $tests = (clone $finished)->selectRaw('COUNT(*) as n, COALESCE(SUM(correct), 0) as c, COALESCE(SUM(attempted), 0) as a')->first();
+        $recentAttempts = (clone $finished)->with('exam:id,title,is_practice,result_mode,result_published_at')
+            ->latest('submitted_at')->latest('id')->limit(5)->get();
+        $openAttempts = ExamAttempt::where('user_id', $user->id)->where('status', 'in_progress')->where('deadline_at', '>', now())
+            ->with('exam:id,title,is_practice')->latest('started_at')->limit(5)->get();
 
         $stats = [
             'reading' => $totalQ ? round($read / $totalQ * 100) : 0, 'read' => $read, 'total' => $totalQ,
             'accuracy' => $answered ? round($correct / $answered * 100) : null, 'answered' => $answered,
             'bookmarks' => $bookmarks, 'mistakes' => $mistakes,
+            'tests' => (int) $tests->n, 'test_accuracy' => $tests->a ? round($tests->c / $tests->a * 100) : null,
+            'today' => (int) $study->today, 'week' => (int) $study->week, 'study_total' => (int) $study->total,
         ];
 
-        return view('site.qb.progress', compact('stats', 'rows', 'recent'));
+        return view('site.qb.progress', compact('stats', 'rows', 'recent', 'recentAttempts', 'openAttempts', 'practiceDays'));
     }
 
     public function myBookmarks(Request $request)
@@ -325,8 +606,9 @@ class QbController extends Controller
     public function myMistakes(Request $request)
     {
         $user = $request->user();
-        $ids = DB::table('qb_practice_answers')->where('user_id', $user->id)->where('is_correct', false)->orderByDesc('updated_at')->pluck('question_id');
-        $questions = Question::whereIn('id', $ids)->where('is_active', true)->with(['papers' => fn ($q) => $q->where('papers.is_active', true)])->get()->sortBy(fn ($q) => $ids->search($q->id))->values();
+        $ids = $this->mistakeIds($user->id);
+        $position = $ids->flip();
+        $questions = Question::whereIn('id', $ids)->where('is_active', true)->with(['papers' => fn ($q) => $q->where('papers.is_active', true)])->get()->sortBy(fn ($q) => $position[$q->id])->values();
         $bookmarks = DB::table('qb_bookmarks')->where('user_id', $user->id)->whereIn('question_id', $ids)->pluck('question_id')->all();
         $reads = DB::table('qb_reads')->where('user_id', $user->id)->whereIn('question_id', $ids)->pluck('question_id')->all();
 
@@ -391,19 +673,90 @@ class QbController extends Controller
         return $request->expectsJson() ? response()->json(['ok' => true]) : back()->with('success', __('Thank you. Our team will review this question.'));
     }
 
-    private function catChips()
+    /**
+     * Every active category with papers_total (listed papers in it and its
+     * descendants, each paper counted once) and its children preloaded, from
+     * two queries instead of one per category.
+     */
+    private function categoryTree(): Collection
     {
-        $withPapers = DB::table('paper_qb_category')->join('papers', 'papers.id', '=', 'paper_qb_category.paper_id')
-            ->where('papers.is_active', true)->distinct()->pluck('qb_category_id');
+        $cats = QbCategory::active()->orderBy('sort_order')->orderBy('name')->get();
+        $direct = DB::table('paper_qb_category')->join('papers', 'papers.id', '=', 'paper_qb_category.paper_id')
+            ->where('papers.is_active', true)->get(['paper_qb_category.qb_category_id as cat', 'paper_qb_category.paper_id as paper'])
+            ->groupBy('cat')->map(fn ($rows) => $rows->pluck('paper')->all());
+        $childrenOf = $cats->groupBy('parent_id');
+        $memo = [];
+        $paperIds = function (QbCategory $cat) use (&$paperIds, &$memo, $direct, $childrenOf): array {
+            if (! isset($memo[$cat->id])) {
+                $ids = $direct->get($cat->id, []);
+                foreach ($childrenOf->get($cat->id, collect()) as $child) {
+                    $ids = array_merge($ids, $paperIds($child));
+                }
+                $memo[$cat->id] = array_values(array_unique($ids));
+            }
+
+            return $memo[$cat->id];
+        };
+        foreach ($cats as $cat) {
+            $cat->papers_total = count($paperIds($cat));
+            $cat->setRelation('children', $childrenOf->get($cat->id, collect())->values());
+        }
+
+        return $cats->keyBy('id');
+    }
+
+    /** Category select options per group: top-level categories with papers, each followed by its children with papers. */
+    private function categoryOptions(Collection $tree): array
+    {
         $out = [];
         foreach (array_keys(QbCategory::GROUPS) as $group) {
-            $cats = QbCategory::active()->where('group', $group)->whereNull('parent_id')->orderBy('sort_order')->get()
-                ->filter(fn ($c) => collect($c->familyIds())->intersect($withPapers)->isNotEmpty())->values();
-            if ($cats->isNotEmpty()) {
-                $out[$group] = $cats;
+            $rows = [];
+            foreach ($tree->filter(fn ($c) => $c->group === $group && ! $c->parent_id && $c->papers_total > 0) as $cat) {
+                $rows[] = [$cat, 0];
+                foreach ($cat->children->filter(fn ($c) => $c->papers_total > 0) as $child) {
+                    $rows[] = [$child, 1];
+                }
+            }
+            if ($rows) {
+                $out[$group] = $rows;
             }
         }
 
         return $out;
+    }
+
+    /** institution id => listed papers it awarded or examined (a paper counted once per institution). */
+    private function institutionPaperCounts(): Collection
+    {
+        $awarded = DB::table('papers')->where('is_active', true)->whereNotNull('qb_institution_id')->select('qb_institution_id as inst', 'id');
+        $examined = DB::table('papers')->where('is_active', true)->whereNotNull('examining_institution_id')->select('examining_institution_id as inst', 'id');
+
+        return DB::query()->fromSub($awarded->union($examined), 'p')->select('inst', DB::raw('COUNT(DISTINCT id) as n'))->groupBy('inst')->pluck('n', 'inst');
+    }
+
+    /** Institution x year paper counts for one post, so every institution and year under it is visible at once. */
+    private function postSummary(QbPost $post): array
+    {
+        $papers = Paper::listed()->whereHas('posts', fn ($q) => $q->where('qb_posts.id', $post->id))
+            ->with('institution:id,name,name_bn,short_name,slug')->get(['id', 'qb_institution_id', 'year']);
+        $years = $papers->pluck('year')->filter()->unique()->sortDesc()->values();
+        $rows = $papers->groupBy(fn ($p) => $p->qb_institution_id ?: 0)->map(fn ($items) => [
+            'institution' => $items->first()->institution,
+            'total' => $items->count(),
+            'years' => $items->groupBy('year')->map->count(),
+        ])->sortByDesc('total')->values();
+
+        return ['years' => $years, 'rows' => $rows, 'total' => $papers->count()];
+    }
+
+    /** A Y-m-d query value, or null when missing or not a real date. */
+    private function dateParam(Request $request, string $key): ?string
+    {
+        $value = (string) $request->get($key);
+        if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+            return null;
+        }
+
+        return checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $value : null;
     }
 }

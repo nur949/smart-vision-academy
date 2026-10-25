@@ -10,6 +10,7 @@
             <div class="tx-hero">
                 @if (! empty($heroMosaic))<div class="hero-mosaic" aria-hidden="true">@foreach ($heroMosaic as $m)<img src="{{ media($m) }}" alt="" loading="lazy" width="300" height="188">@endforeach</div>@endif
                 <div class="tx-text">
+                    <nav class="tl-crumbs light" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('Model tests') }}</span></nav>
                     <h1><span>{{ __('Test your preparation.') }}</span> {{ __('Model tests for every exam in one place') }}</h1>
                     <p>{{ __('MCQ and written tests for admission, BNMC licensing, recruitment and academic subjects. Timed like the real exam, with negative marking, instant results and a merit list.') }}</p>
                     <a href="#tests" class="ml-btn ml-btn-white">{{ __('Start now') }}</a>
@@ -54,7 +55,7 @@
         </div>
     </section>
 @else
-    @include('site.partials.page-hero', ['crumbs' => ['Tests' => route('exams.index'), 'Search' => null], 'title' => 'Model tests', 'text' => 'Search and filter every test.'])
+    @include('site.partials.page-hero', ['crumbs' => ['Question Bank' => route('qb.hub'), 'Model tests' => route('exams.index'), 'Search' => null], 'title' => 'Model tests', 'text' => 'Search and filter every test.'])
     <section class="page-body" id="list-region" x-data="ajaxRegion" :class="busyClass">
         <div class="container">
             <div class="list-toolbar">

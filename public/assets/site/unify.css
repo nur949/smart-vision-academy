@@ -290,6 +290,19 @@ body.lang-bn h4, body.lang-bn h5, body.lang-bn h6, body.lang-bn .tbtn, body.lang
 .tn-results { width: 100%; min-width: 320px; }
 .tn-nav .drop a.is-current { color: var(--u-red); background: var(--u-grey); }
 .drop-sep { display: block; height: 1px; background: var(--u-line); margin: 6px 4px; }
+/* Question Bank & Practice is a top-level link, so the search box gives up width before the nav wraps or the actions clip */
+@media (max-width: 1440px) { .tn .tn-search { flex-basis: 220px; min-width: 120px; } }
+/* Narrow desktops keep the full nav and fold search into its icon, the same drop-down search used on tablets */
+@media (min-width: 1101px) and (max-width: 1240px) {
+  .tn .tn-search { flex: 0 0 auto; min-width: 0; max-width: none; position: static; }
+  .tn-nav { margin-left: auto; }
+  .tn-nav .nav-link { padding-left: .42rem; padding-right: .42rem; }
+  .tn-search-ic { display: inline-grid; }
+  .tn-search-pop { display: none; position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-bottom: 1px solid var(--u-line); box-shadow: 0 16px 30px -20px rgba(17, 24, 39, .45); padding: 12px 16px 14px; z-index: 75; }
+  .tn-search.is-open .tn-search-pop { display: block; }
+  .tn-search-pop .tn-search-box { height: 48px; }
+  .tn-results { position: static; width: 100%; min-width: 0; margin-top: 8px; max-height: 60vh; box-shadow: none; }
+}
 @media (max-width: 1100px) {
   .tn-nav { display: none; }
   .tn .menu-btn { display: inline-grid; }

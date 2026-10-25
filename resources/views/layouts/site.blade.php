@@ -138,10 +138,10 @@
                 </div>
             </div>
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
+            <a href="{{ route('qb.hub') }}" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*') ? 'active' : '' }}">{{ __('Question Bank & Practice') }}</a>
             <div class="nav-item has-drop">
-                <button type="button" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*', 'career*', 'services.*', 'research', 'trainings.*', 'resources.*', 'news.*', 'notices.*', 'about', 'links.*', 'contact') ? 'active' : '' }}">{{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</button>
+                <button type="button" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research', 'trainings.*', 'resources.*', 'news.*', 'notices.*', 'about', 'links.*', 'contact') ? 'active' : '' }}">{{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</button>
                 <div class="drop">
-                    <a href="{{ route('qb.hub') }}" class="{{ request()->routeIs('qb.*', 'practice.*', 'exams.*') ? 'is-current' : '' }}">{!! icon('book-open') !!} {{ __('Question Bank & Practice') }}</a>
                     <a href="{{ route('career') }}" class="{{ request()->routeIs('career*', 'services.*', 'research') ? 'is-current' : '' }}">{!! icon('briefcase') !!} {{ __('Career & Research') }}</a>
                     <a href="{{ route('trainings.index') }}" class="{{ request()->routeIs('trainings.*') ? 'is-current' : '' }}">{!! icon('award') !!} {{ __('Professional Training') }}</a>
                     <span class="drop-sep" aria-hidden="true"></span>

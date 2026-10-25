@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Exam extends Model
 {
@@ -22,7 +23,7 @@ class Exam extends Model
 
     protected $casts = [
         'is_active' => 'boolean', 'is_featured' => 'boolean', 'shuffle_questions' => 'boolean', 'shuffle_options' => 'boolean',
-        'collect_guest_info' => 'boolean', 'starts_at' => 'datetime', 'ends_at' => 'datetime',
+        'collect_guest_info' => 'boolean', 'allow_written_upload' => 'boolean', 'starts_at' => 'datetime', 'ends_at' => 'datetime',
         'result_published_at' => 'datetime', 'pass_mark' => 'decimal:2', 'negative_mark' => 'decimal:2', 'is_practice' => 'boolean',
     ];
 
@@ -137,6 +138,22 @@ class Exam extends Model
         return $user->isScopedInstructor()
             ? $q->where(fn ($w) => $w->where('created_by', $user->id)->orWhereHas('course', fn ($c) => $c->where('instructor_id', $user->id)))
             : $q;
+    }
+
+    /** Question count and total marks for test cards in one query (pivot marks override the question's own). */
+    public function scopeWithCardTotals(Builder $q): Builder
+    {
+        return $q->withCount('questions')->withSum('questions as marks_total', DB::raw('COALESCE(exam_question.marks, questions.marks)'));
+    }
+
+    /** Free (public), Member (any login) or Premium (course access). */
+    public function accessTier(): string
+    {
+        return match ($this->access) {
+            'public' => 'Free',
+            'login' => 'Member',
+            default => 'Premium',
+        };
     }
 
     public function scopeListed(Builder $q): Builder

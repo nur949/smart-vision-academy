@@ -113,6 +113,19 @@
                                 @case('date')
                                     <span class="text-secondary small text-nowrap">{{ $item->{$name} ? dhaka_time($item->{$name}) : '-' }}</span>
                                     @break
+                                @case('review')
+                                    @if ($item->{$name})
+                                        <span class="badge bg-green-lt">Reviewed</span>
+                                    @else
+                                        <div class="d-flex align-items-center gap-1 flex-nowrap">
+                                            <span class="badge bg-yellow-lt text-nowrap">Needs review</span>
+                                            <form method="POST" action="{{ route($col['route'], $item->id) }}">
+                                                @csrf
+                                                <button class="btn btn-sm btn-ghost-secondary text-nowrap" title="Mark the explanation as reviewed">{!! icon('check') !!} Mark reviewed</button>
+                                            </form>
+                                        </div>
+                                    @endif
+                                    @break
                                 @case('day')
                                     <span class="text-secondary small text-nowrap">{{ $item->{$name} ? dhaka_date($item->{$name}) : '-' }}</span>
                                     @break
@@ -128,7 +141,7 @@
                     <td class="text-end text-nowrap">
                         <div class="btn-list flex-nowrap justify-content-end">
                             @foreach ($res['row_links'] ?? [] as $l)
-                                <a href="{{ route($l[1], $l[3]) }}?{{ $l[4] }}={{ $item->id }}" class="btn btn-sm btn-outline-secondary" title="{{ $l[0] }}">{!! icon($l[2]) !!} <span class="d-none d-xl-inline">{{ $l[0] }}</span></a>
+                                <a href="{{ ($l[4] ?? null) ? route($l[1], $l[3]).'?'.$l[4].'='.$item->id : route($l[1], array_merge($l[3], [$item->id])) }}" class="btn btn-sm btn-outline-secondary" title="{{ $l[0] }}">{!! icon($l[2]) !!} <span class="d-none d-xl-inline">{{ $l[0] }}</span></a>
                             @endforeach
                             @if (($res['view_url'] ?? null) && $item->slug)
                                 <a href="{{ route($res['view_url'], $item->slug) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary btn-icon" title="View on site">{!! icon('eye') !!}</a>

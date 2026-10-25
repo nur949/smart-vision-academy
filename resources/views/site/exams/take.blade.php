@@ -107,7 +107,9 @@
                         @unless ($instant)<button type="button" class="qz-clear" data-clear="{{ $q->id }}">{{ __('Clear answer') }}</button>@endunless
                     @else
                         <textarea class="qz-text" name="txt[{{ $q->id }}]" rows="7" data-text="{{ $q->id }}" placeholder="{{ __('Write your answer here. Bangla or English.') }}">{{ $a?->answer_text }}</textarea>
-                        <label class="qz-file">{{ __('Or upload a photo or PDF of your written answer (optional)') }}<input type="file" name="file[{{ $q->id }}]" accept="image/*,application/pdf"></label>
+                        @if ($exam->allow_written_upload)
+                            <label class="qz-file">{{ __('Or upload a photo or PDF of your written answer (optional)') }}<input type="file" name="file[{{ $q->id }}]" accept="image/*,application/pdf"></label>
+                        @endif
                     @endif
                 </article>
             @endforeach

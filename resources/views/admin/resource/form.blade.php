@@ -5,7 +5,7 @@
     <a href="{{ route('admin.resource.index', $res['key']) }}" class="btn btn-outline-secondary">{!! icon('arrow-left') !!} Back to list</a>
     @if ($item->exists)
         @foreach ($res['row_links'] ?? [] as $l)
-            <a href="{{ route($l[1], $l[3]) }}?{{ $l[4] }}={{ $item->id }}" class="btn btn-outline-secondary">{!! icon($l[2]) !!} {{ $l[0] }}</a>
+            <a href="{{ ($l[4] ?? null) ? route($l[1], $l[3]).'?'.$l[4].'='.$item->id : route($l[1], array_merge($l[3], [$item->id])) }}" class="btn btn-outline-secondary">{!! icon($l[2]) !!} {{ $l[0] }}</a>
         @endforeach
         @if (($res['view_url'] ?? null) && $item->slug)
             <a href="{{ route($res['view_url'], $item->slug) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary">{!! icon('eye') !!} View on site</a>
@@ -26,6 +26,9 @@
 
     <div class="row row-cards">
         <div class="{{ $side->isNotEmpty() ? 'col-lg-8' : 'col-lg-9' }}">
+            @if (! empty($res['form_intro']) && $item->exists)
+                @include($res['form_intro'])
+            @endif
             <div class="card">
                 <div class="card-body">
                     <div class="row">

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Models\AcademicYear;
 use App\Models\Exam;
 use App\Models\PracticeSession;
 use App\Models\Question;
@@ -57,34 +56,6 @@ class PracticeController extends Controller
         return view('site.practice.index', compact('tree', 'tracks', 'recent'));
     }
 
-    /** Year-wise Question Bank: a separate linked entry grouping the MCQ bank by subject and academic year. */
-    public function bank(Request $request)
-    {
-        $counts = Question::query()->where('type', 'mcq')->where('is_active', true)->whereNotNull('subject_id')
-            ->select('subject_id', 'academic_year_id', DB::raw('COUNT(*) as n'))
-            ->groupBy('subject_id', 'academic_year_id')->get();
-        $subjects = Subject::whereIn('id', $counts->pluck('subject_id')->unique())->get()->keyBy('id');
-        $years = AcademicYear::whereIn('id', $counts->pluck('academic_year_id')->filter()->unique())->get()->keyBy('id');
-
-        $tree = [];
-        foreach ($counts as $r) {
-            $s = $subjects->get($r->subject_id);
-            if (! $s) {
-                continue;
-            }
-            $tree[$s->id]['id'] = $s->id;
-            $tree[$s->id]['name'] = $s->label();
-            $tree[$s->id]['total'] = ($tree[$s->id]['total'] ?? 0) + $r->n;
-            $yearName = $r->academic_year_id ? ($years->get($r->academic_year_id)?->name ?? '') : '';
-            if ($yearName !== '') {
-                $tree[$s->id]['years'][$yearName] = ($tree[$s->id]['years'][$yearName] ?? 0) + $r->n;
-            }
-        }
-        usort($tree, fn ($a, $b) => strcmp($a['name'], $b['name']));
-
-        return view('site.practice.bank', compact('tree'));
-    }
-
     public function start(Request $request)
     {
         $data = $request->validate([
@@ -111,11 +82,16 @@ class PracticeController extends Controller
                 }
             });
         }
-        $data['order'] === 'random' ? $q->inRandomOrder() : $q->orderBy('subject_id')->orderBy('topic')->orderBy('id');
-        $ids = $q->limit($data['count'])->pluck('id');
-        if ($ids->isEmpty()) {
+        $available = (clone $q)->count();
+        if ($available === 0) {
             return back()->withInput()->with('error', __('No questions match your selection. Pick other subjects or topics.'));
         }
+        // A smaller set than asked for would silently change the test, so let the student choose.
+        if ($available < (int) $data['count']) {
+            return back()->withInput()->with('error', __('Questions available for your selection: :n. Lower the number of questions or pick more topics.', ['n' => num($available)]));
+        }
+        $data['order'] === 'random' ? $q->inRandomOrder() : $q->orderBy('subject_id')->orderBy('topic')->orderBy('id');
+        $ids = $q->limit($data['count'])->pluck('id');
 
         $user = $request->user();
         $exam = DB::transaction(function () use ($data, $ids, $user, $picks) {

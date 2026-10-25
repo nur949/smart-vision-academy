@@ -66,6 +66,7 @@
                     <div class="mb-3"><label class="form-label">Attempts allowed</label><input type="number" min="1" class="form-control" name="max_attempts" value="{{ $v('max_attempts', 1) }}"></div>
                     <label class="form-check"><input type="hidden" name="shuffle_questions" value="0"><input type="checkbox" class="form-check-input" name="shuffle_questions" value="1" @checked($v('shuffle_questions'))><span class="form-check-label">Random question order</span></label>
                     <label class="form-check"><input type="hidden" name="shuffle_options" value="0"><input type="checkbox" class="form-check-input" name="shuffle_options" value="1" @checked($v('shuffle_options'))><span class="form-check-label">Random option order</span></label>
+                    <label class="form-check"><input type="hidden" name="allow_written_upload" value="0"><input type="checkbox" class="form-check-input" name="allow_written_upload" value="1" @checked($v('allow_written_upload'))><span class="form-check-label">Allow photo or PDF upload for written answers</span></label>
                 </div>
             </div>
             <div class="card mb-3">

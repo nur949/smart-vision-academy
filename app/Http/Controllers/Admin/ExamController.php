@@ -132,7 +132,7 @@ class ExamController extends Controller
         }
         $data['negative_mark'] = $data['negative_mark'] ?? 0;
         $data['tab_switch_limit'] = (int) ($data['tab_switch_limit'] ?? 3);
-        foreach (['shuffle_questions', 'shuffle_options', 'collect_guest_info', 'is_featured', 'is_active'] as $flag) {
+        foreach (['shuffle_questions', 'shuffle_options', 'allow_written_upload', 'collect_guest_info', 'is_featured', 'is_active'] as $flag) {
             $data[$flag] = $request->boolean($flag);
         }
         $slug = Str::slug($data['slug'] ?: $data['title']) ?: ($exam->slug ?: Str::lower(Str::random(8)));

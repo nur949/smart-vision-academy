@@ -385,3 +385,15 @@ html:has(> .stu-body), html:has(> .qz-body) { background: var(--ph-bg); }
 .qz-modal-stats div { background: rgba(255, 255, 255, .04); border: 1px solid var(--ph-line); }
 .qz-modal-stats b { color: #fff; }
 .qz-modal-stats small { color: var(--ph-muted); }
+
+/* Test card tier and schedule line in the student panel. */
+.stu-body .test-meta { color: var(--ph-muted); }
+.stu-body .test-tier.tier-free { color: #8AF0C2; }
+.stu-body .test-tier.tier-member { color: #B4BCFF; }
+.stu-body .test-tier.tier-premium { color: #FFC94A; }
+
+/* 320px phones: top bar items were 3px wider than the screen */
+@media (max-width: 359px) {
+  .stu-top-right { gap: 4px; }
+  .stu-avatar { width: 32px; height: 32px; }
+}

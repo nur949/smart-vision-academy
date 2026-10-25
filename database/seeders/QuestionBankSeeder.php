@@ -61,6 +61,33 @@ class QuestionBankSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Second level under a top-level category: BCS by number (stage lives on the
+     * paper), licensing by exam type. parent slug => [slug => [English, Bangla]]
+     */
+    private const CHILDREN = [
+        'jobs-bcs' => [
+            'bcs-46' => ['46th BCS', '৪৬তম বিসিএস'],
+            'bcs-45' => ['45th BCS', '৪৫তম বিসিএস'],
+        ],
+        'lic-bnmc-nursing' => [
+            'lic-bnmc-diploma-nursing' => ['Diploma Nursing licensing exam', 'ডিপ্লোমা নার্সিং লাইসেন্সিং পরীক্ষা'],
+            'lic-bnmc-bsc-nursing' => ['B.Sc Nursing licensing exam', 'বিএসসি নার্সিং লাইসেন্সিং পরীক্ষা'],
+        ],
+        'lic-bnmc-midwifery' => [
+            'lic-bnmc-diploma-midwifery' => ['Diploma Midwifery licensing exam', 'ডিপ্লোমা মিডওয়াইফারি লাইসেন্সিং পরীক্ষা'],
+        ],
+        'lic-nclex' => [
+            'lic-nclex-rn' => ['NCLEX-RN', 'NCLEX-RN'],
+            'lic-nclex-pn' => ['NCLEX-PN', 'NCLEX-PN'],
+        ],
+        'lic-prometric' => [
+            'lic-prometric-dha' => ['DHA (Dubai)', 'DHA (দুবাই)'],
+            'lic-prometric-doh' => ['DOH (Abu Dhabi)', 'DOH (আবুধাবি)'],
+            'lic-prometric-scfhs' => ['SCFHS (Saudi Arabia)', 'SCFHS (সৌদি আরব)'],
+        ],
+    ];
+
     /** slug => [English, Bangla, short, kind] */
     private const INSTITUTIONS = [
         'bpsc' => ['Bangladesh Public Service Commission', 'বাংলাদেশ সরকারি কর্ম কমিশন', 'BPSC', 'commission'],
@@ -91,6 +118,14 @@ class QuestionBankSeeder extends Seeder
         'gk5' => ['General Knowledge', 'আন্তর্জাতিক বিষয়াবলি', 'আন্তর্জাতিক নার্স দিবস কবে পালিত হয়?', ['৮ মার্চ', '১২ মে', '৭ এপ্রিল', '১ ডিসেম্বর'], 1, 'ফ্লোরেন্স নাইটিঙ্গেলের জন্মদিন ১২ মে আন্তর্জাতিক নার্স দিবস।', null],
         'gk6' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', 'জাতিসংঘের বর্তমান সদস্য রাষ্ট্র কয়টি?', ['১৯১টি', '১৯২টি', '১৯৩টি', '১৯৫টি'], 2, 'জাতিসংঘের সদস্য রাষ্ট্র ১৯৩টি (তারিখ অনুযায়ী যাচাই করুন)।', '2026-01-01'],
         'gk7' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', 'বিশ্ব স্বাস্থ্য দিবস প্রতি বছর কোন তারিখে পালিত হয়?', ['৭ এপ্রিল', '৩১ মে', '১ ডিসেম্বর', '১০ অক্টোবর'], 0, 'WHO প্রতিষ্ঠার দিন ৭ এপ্রিল বিশ্ব স্বাস্থ্য দিবস।', '2026-04-07'],
+        'gk8' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', 'প্যারিস অলিম্পিক ২০২৪-এ পদক তালিকায় শীর্ষে ছিল কোন দেশ?', ['যুক্তরাষ্ট্র', 'চীন', 'জাপান', 'ফ্রান্স'], 0, 'যুক্তরাষ্ট্র ৪০টি স্বর্ণসহ সবচেয়ে বেশি পদক পেয়ে শীর্ষে ছিল; চীনও ৪০টি স্বর্ণ পায়।', '2024-08-11'],
+        'gk9' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', 'বিশ্ব স্বাস্থ্য সংস্থা কোন বছর বাংলাদেশকে জনস্বাস্থ্য সমস্যা হিসেবে কালাজ্বর নির্মূলকারী প্রথম দেশের স্বীকৃতি দেয়?', ['২০২১', '২০২২', '২০২৩', '২০২৪'], 2, 'অক্টোবর ২০২৩ সালে WHO এই স্বীকৃতি দেয়।', '2023-10-31'],
+        'gk10' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', '২০২৪ সালের নোবেল শান্তি পুরস্কার পায় কোন সংগঠন?', ['নিহন হিদানকিও', 'ICAN', 'বিশ্ব খাদ্য কর্মসূচি', 'রেড ক্রস'], 0, 'পারমাণবিক বোমা থেকে বেঁচে যাওয়া জাপানিদের সংগঠন নিহন হিদানকিও ২০২৪ সালে পুরস্কার পায়।', '2024-10-11'],
+        'gk11' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', 'আইসিসি টি-টোয়েন্টি বিশ্বকাপ ২০২৪-এর চ্যাম্পিয়ন দল কোনটি?', ['ভারত', 'দক্ষিণ আফ্রিকা', 'অস্ট্রেলিয়া', 'ইংল্যান্ড'], 0, 'ফাইনালে ভারত দক্ষিণ আফ্রিকাকে ৭ রানে হারায়।', '2024-06-29'],
+        'gk12' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', 'জাতিসংঘের বর্তমান মহাসচিব কে?', ['আন্তোনিও গুতেরেস', 'বান কি মুন', 'কফি আনান', 'আমিনা জে. মোহাম্মদ'], 0, 'আন্তোনিও গুতেরেস ২০১৭ সাল থেকে মহাসচিব; দ্বিতীয় মেয়াদ ৩১ ডিসেম্বর ২০২৬ পর্যন্ত। তারিখ অনুযায়ী যাচাই করো।', '2026-01-01'],
+        'gk13' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', 'বিশ্ব স্বাস্থ্য দিবস ২০২৫-এর প্রতিপাদ্য কী ছিল?', ['Healthy beginnings, hopeful futures', 'My health, my right', 'Health for All', 'Our planet, our health'], 0, '২০২৫ সালের প্রতিপাদ্য মা ও নবজাতকের স্বাস্থ্য নিয়ে: Healthy beginnings, hopeful futures।', '2025-04-07'],
+        'gk14' => ['General Knowledge', 'সাম্প্রতিক বিষয়াবলি', 'ফিফা বিশ্বকাপ ২০২৬-এর যৌথ আয়োজক নয় কোন দেশ?', ['যুক্তরাষ্ট্র', 'কানাডা', 'মেক্সিকো', 'ব্রাজিল'], 3, 'যুক্তরাষ্ট্র, কানাডা ও মেক্সিকো যৌথভাবে ২০২৬ বিশ্বকাপ আয়োজন করে।', '2026-06-11'],
+        'gk15' => ['General Knowledge', 'বাংলাদেশ বিষয়াবলি', 'বাংলাদেশের অষ্টম পঞ্চবার্ষিক পরিকল্পনার মেয়াদ কোনটি?', ['২০১৬-২০২০', 'জুলাই ২০২০ থেকে জুন ২০২৫', '২০২১-২০২৬', '২০২৫-২০৩০'], 1, 'অষ্টম পঞ্চবার্ষিক পরিকল্পনা জুলাই ২০২০ থেকে জুন ২০২৫ পর্যন্ত।', '2020-07-01'],
         'bn1' => ['Bangla', 'বাংলা সাহিত্য', 'বাংলা ভাষার আদি নিদর্শন কোনটি?', ['চর্যাপদ', 'শ্রীকৃষ্ণকীর্তন', 'মঙ্গলকাব্য', 'বৈষ্ণব পদাবলী'], 0, 'চর্যাপদ বাংলা ভাষা ও সাহিত্যের প্রাচীনতম নিদর্শন।', null],
         'bn2' => ['Bangla', 'বাংলা সাহিত্য', '"অগ্নিবীণা" কাব্যগ্রন্থের রচয়িতা কে?', ['রবীন্দ্রনাথ ঠাকুর', 'কাজী নজরুল ইসলাম', 'জীবনানন্দ দাশ', 'মাইকেল মধুসূদন দত্ত'], 1, 'অগ্নিবীণা কাজী নজরুল ইসলামের প্রথম কাব্যগ্রন্থ (১৯২২)।', null],
         'bn3' => ['Bangla', 'বাংলা ব্যাকরণ', '"সূর্য" শব্দের সমার্থক শব্দ কোনটি?', ['শশী', 'ভানু', 'অনল', 'অম্বু'], 1, 'ভানু অর্থ সূর্য; শশী অর্থ চাঁদ।', null],
@@ -119,6 +154,9 @@ class QuestionBankSeeder extends Seeder
         'w1' => ['Fundamentals of Nursing', 'Nursing process', 'Define nursing process. Describe its steps with an example.', 10, "Nursing process is a systematic, patient-centred method of planning and giving care.\n1. Assessment: collect subjective and objective data.\n2. Nursing diagnosis: identify the actual or potential problem.\n3. Planning: set goals and choose interventions.\n4. Implementation: carry out the planned care.\n5. Evaluation: check whether goals were met and revise the plan.", 'Start with a one-line definition. Write the five steps as headings with two or three points each, then add a short example (for example a patient with fever). About 1.5 pages.'],
         'w2' => ['Midwifery', 'Labour', 'Write the active management of the third stage of labour.', 10, "1. Give oxytocin 10 IU IM within one minute of birth.\n2. Controlled cord traction with counter-pressure on the uterus.\n3. Uterine massage after the placenta is delivered.\n4. Examine the placenta and membranes for completeness.\n5. Monitor bleeding, pulse and blood pressure.", 'Name the three components first, then explain each. Mention why it prevents postpartum haemorrhage.'],
         'w3' => ['Medical-Surgical Nursing', 'Endocrine', 'Describe the nursing management of a patient with diabetes mellitus.', 10, 'Monitor blood glucose; give insulin or oral drugs as ordered; diabetic diet counselling; foot care; watch for hypo- and hyperglycaemia; patient and family education.', 'Organise under assessment, care, education and complications.'],
+        'bw1' => ['Bangla', 'রচনা', 'বাংলাদেশের প্রাথমিক স্বাস্থ্যসেবায় কমিউনিটি ক্লিনিকের ভূমিকা বিষয়ে একটি রচনা লেখো।', 40, "ভূমিকা: গ্রামীণ মানুষের দোরগোড়ায় স্বাস্থ্যসেবা পৌঁছাতে কমিউনিটি ক্লিনিক।\nপ্রেক্ষাপট: প্রায় ছয় হাজার মানুষের জন্য একটি ক্লিনিক।\nসেবা: মা ও শিশুস্বাস্থ্য, টিকা, পরিবার পরিকল্পনা, প্রাথমিক চিকিৎসা, রেফারেল।\nসাফল্য: মাতৃমৃত্যু ও শিশুমৃত্যু হ্রাস, আন্তর্জাতিক স্বীকৃতি।\nসীমাবদ্ধতা: জনবল, ওষুধ সরবরাহ, তদারকি।\nসুপারিশ ও উপসংহার।", 'শিরোনামসহ অনুচ্ছেদে ভাগ করে লেখো। তথ্য ও উদাহরণ দাও, শেষে নিজের সুপারিশ রাখো। প্রায় চার পৃষ্ঠা।'],
+        'bw2' => ['English', 'Composition', 'Write a composition on "Universal Health Coverage in Bangladesh".', 30, "Introduction: what universal health coverage means.\nCurrent picture: public facilities, community clinics, out-of-pocket spending.\nChallenges: financing, workforce, urban-rural gap.\nWay forward: health insurance, more nurses and midwives, digital records.\nConclusion.", 'Use clear paragraphs with a heading for each part. Support points with one or two facts. About 500 words.'],
+        'bw3' => ['General Knowledge', 'আন্তর্জাতিক বিষয়াবলি', 'টেকসই উন্নয়ন লক্ষ্যমাত্রা (SDG) ৩-এর প্রধান লক্ষ্যগুলো উল্লেখ করো।', 10, "SDG ৩: সকল বয়সের মানুষের সুস্বাস্থ্য ও কল্যাণ নিশ্চিত করা।\n১. মাতৃমৃত্যু প্রতি লাখ জীবিত জন্মে ৭০-এর নিচে নামানো।\n২. নবজাতক ও পাঁচ বছরের কম শিশুর প্রতিরোধযোগ্য মৃত্যু বন্ধ করা।\n৩. এইডস, যক্ষ্মা, ম্যালেরিয়া ও অবহেলিত রোগের মহামারি নির্মূল।\n৪. অসংক্রামক রোগে অকালমৃত্যু এক-তৃতীয়াংশ কমানো।\n৫. সর্বজনীন স্বাস্থ্য সুরক্ষা অর্জন।", 'লক্ষ্যটি এক লাইনে লেখো, তারপর পাঁচটি টার্গেট সংখ্যা দিয়ে উল্লেখ করো।'],
         'w4' => ['Community Health Nursing', 'Primary health care', 'Write five elements of primary health care.', 5, 'Health education, food supply and nutrition, safe water and sanitation, maternal and child health with family planning, immunisation.', 'Five clear points with one line each.'],
     ];
 
@@ -132,6 +170,14 @@ class QuestionBankSeeder extends Seeder
                 $cat[$slug] = QbCategory::updateOrCreate(['slug' => $slug], ['group' => $group, 'name' => $en, 'name_bn' => $bn, 'sort_order' => $gi * 20 + $i++, 'is_active' => true])->id;
             }
             $gi++;
+        }
+        $parents = QbCategory::whereIn('slug', array_keys(self::CHILDREN))->get()->keyBy('slug');
+        foreach (self::CHILDREN as $parentSlug => $items) {
+            $parent = $parents->get($parentSlug);
+            $i = 0;
+            foreach ($items as $slug => [$en, $bn]) {
+                $cat[$slug] = QbCategory::updateOrCreate(['slug' => $slug], ['parent_id' => $parent->id, 'group' => $parent->group, 'name' => $en, 'name_bn' => $bn, 'sort_order' => $i++, 'is_active' => true])->id;
+            }
         }
 
         $inst = [];
@@ -166,6 +212,7 @@ class QuestionBankSeeder extends Seeder
         $programme = fn (string $short) => Programme::where('short_name', $short)->value('id');
         $year = fn (?int $programmeId, string $name) => $programmeId ? AcademicYear::where('programme_id', $programmeId)->where('name', $name)->value('id') : null;
         $bsc = $programme('BSc Basic');
+        $courseId = Course::where('code', 'BNMC-LIC-01')->value('id') ?? Course::value('id');
         $dmw = $programme('Diploma Midwifery');
 
         $papers = [
@@ -185,17 +232,17 @@ class QuestionBankSeeder extends Seeder
             ],
             [
                 'slug' => '46th-bcs-preliminary-test', 'title' => '৪৬তম বিসিএস প্রিলিমিনারি টেস্ট',
-                'title_en' => '46th BCS Preliminary Test', 'inst' => 'bpsc', 'posts' => [], 'cats' => ['jobs-bcs'], 'stage' => 'preliminary',
+                'title_en' => '46th BCS Preliminary Test', 'inst' => 'bpsc', 'posts' => [], 'cats' => ['bcs-46'], 'stage' => 'preliminary',
                 'year' => 2024, 'exam_date' => '2024-04-26', 'paper_type' => 'mcq', 'original_marks' => 200, 'original_minutes' => 120, 'origin' => 'previous',
                 'source_note' => 'Published question paper, BPSC, 26 April 2024 (selected questions).',
                 'sections' => ['বাংলা' => ['bn1', 'bn2', 'bn3'], 'English' => ['en1', 'en2', 'en3'], 'সাধারণ জ্ঞান' => ['gk1', 'gk2', 'gk4', 'gk6']],
             ],
             [
                 'slug' => 'bsc-nursing-2nd-year-medical-surgical-2023', 'title' => 'বিএসসি ইন নার্সিং ২য় বর্ষ চূড়ান্ত পরীক্ষা: মেডিকেল-সার্জিক্যাল নার্সিং ২০২৩',
-                'title_en' => 'B.Sc in Nursing 2nd Year Final: Medical-Surgical Nursing 2023', 'inst' => 'du', 'posts' => [], 'cats' => ['academic-bsc'],
+                'title_en' => 'B.Sc in Nursing 2nd Year Final: Medical-Surgical Nursing 2023', 'inst' => 'du', 'examiner' => 'dnc', 'posts' => [], 'cats' => ['academic-bsc'],
                 'programme_id' => $bsc, 'academic_year_id' => $year($bsc, '2nd Year'), 'subject' => 'Medical-Surgical Nursing', 'session' => '2022-23',
                 'year' => 2023, 'exam_date' => '2023-11-12', 'paper_type' => 'mixed', 'original_marks' => 100, 'original_minutes' => 180, 'origin' => 'previous',
-                'source_note' => 'University of Dhaka, Faculty of Medicine, B.Sc in Nursing 2nd year final examination 2023.',
+                'source_note' => 'University of Dhaka, Faculty of Medicine, B.Sc in Nursing 2nd year final examination 2023, held at Dhaka Nursing College.', 'is_featured' => true,
                 'sections' => ['MCQ' => ['ms1', 'ms2', 'ms3', 'ph2'], 'Written' => ['w3', 'w1']],
             ],
             [
@@ -207,7 +254,7 @@ class QuestionBankSeeder extends Seeder
             ],
             [
                 'slug' => 'bnmc-licensing-practice-fundamentals', 'title' => 'বিএনএমসি লাইসেন্সিং অনুশীলন সেট: ফান্ডামেন্টালস অব নার্সিং',
-                'title_en' => 'BNMC Licensing Practice Set: Fundamentals of Nursing', 'inst' => null, 'posts' => [], 'cats' => ['lic-bnmc-nursing'],
+                'title_en' => 'BNMC Licensing Practice Set: Fundamentals of Nursing', 'inst' => null, 'posts' => [], 'cats' => ['lic-bnmc-diploma-nursing'], 'subject' => 'Fundamentals of Nursing',
                 'year' => 2026, 'paper_type' => 'mcq', 'original_marks' => 7, 'original_minutes' => 10, 'origin' => 'model',
                 'source_note' => 'Smart Vision model question set. Not a past BNMC paper.',
                 'sections' => ['Fundamentals' => ['nf1', 'nf2', 'nf3', 'nf4'], 'Pharmacology' => ['ph1', 'ph2'], 'Medical-Surgical' => ['ms3']],
@@ -221,11 +268,53 @@ class QuestionBankSeeder extends Seeder
             ],
             [
                 'slug' => 'diploma-midwifery-2nd-year-midwifery-2024', 'title' => 'ডিপ্লোমা ইন মিডওয়াইফারি ২য় বর্ষ: মিডওয়াইফারি ২০২৪',
-                'title_en' => 'Diploma in Midwifery 2nd Year: Midwifery 2024', 'inst' => 'dnc', 'posts' => [], 'cats' => ['academic-diploma-mw'],
+                'title_en' => 'Diploma in Midwifery 2nd Year: Midwifery 2024', 'inst' => 'bnmc', 'examiner' => 'dnc', 'posts' => [], 'cats' => ['academic-diploma-mw'],
                 'programme_id' => $dmw, 'academic_year_id' => $year($dmw, '2nd Year'), 'subject' => 'Midwifery', 'session' => '2023-24',
                 'year' => 2024, 'exam_date' => '2024-08-18', 'paper_type' => 'mixed', 'original_marks' => 50, 'original_minutes' => 120, 'origin' => 'previous',
                 'source_note' => 'Dhaka Nursing College, examining college; BNMC syllabus.',
                 'sections' => ['MCQ' => ['mw1', 'mw2', 'mw3', 'mw4'], 'Written' => ['w2']],
+            ],
+            [
+                'slug' => '46th-bcs-written-reconstructed', 'title' => '৪৬তম বিসিএস লিখিত পরীক্ষা: বাংলা, ইংরেজি ও আন্তর্জাতিক বিষয়াবলি (নির্বাচিত প্রশ্ন)',
+                'title_en' => '46th BCS Written: Bangla, English and International Affairs (selected questions)', 'inst' => 'bpsc', 'posts' => [], 'cats' => ['bcs-46'], 'stage' => 'written',
+                'year' => 2025, 'exam_date' => '2025-05-08', 'paper_type' => 'written', 'original_marks' => 80, 'original_minutes' => 240, 'origin' => 'reconstructed',
+                'source_note' => 'Reconstructed from candidates after the written exam. Wording and marks may differ from the original.',
+                'sections' => ['বাংলা' => ['bw1'], 'English' => ['bw2'], 'আন্তর্জাতিক বিষয়াবলি' => ['bw3']],
+            ],
+            [
+                'slug' => '45th-bcs-preliminary-test', 'title' => '৪৫তম বিসিএস প্রিলিমিনারি টেস্ট',
+                'title_en' => '45th BCS Preliminary Test', 'inst' => 'bpsc', 'posts' => [], 'cats' => ['bcs-45'], 'stage' => 'preliminary',
+                'year' => 2023, 'exam_date' => '2023-05-19', 'paper_type' => 'mcq', 'original_marks' => 200, 'original_minutes' => 120, 'origin' => 'previous',
+                'source_note' => 'Published question paper, BPSC, 19 May 2023 (selected questions).',
+                'sections' => ['বাংলা' => ['bn1', 'bn3'], 'English' => ['en2', 'en3'], 'সাধারণ জ্ঞান' => ['gk3', 'gk4', 'gk15']],
+            ],
+            [
+                'slug' => 'nclex-rn-practice-set-safe-care', 'title' => 'NCLEX-RN অনুশীলন সেট: সেফ অ্যান্ড ইফেক্টিভ কেয়ার',
+                'title_en' => 'NCLEX-RN Practice Set: Safe and Effective Care', 'inst' => null, 'posts' => [], 'cats' => ['lic-nclex-rn'],
+                'year' => 2026, 'paper_type' => 'mcq', 'original_marks' => 7, 'original_minutes' => 10, 'origin' => 'model',
+                'source_note' => 'Smart Vision model question set in NCLEX style. Not an NCLEX past paper.',
+                'sections' => ['Safety and infection control' => ['nf2', 'nf3', 'ms3'], 'Physiological integrity' => ['ms1', 'ms2', 'nf1', 'ph1']],
+            ],
+            [
+                'slug' => 'bpsc-senior-staff-nurse-mcq-2022', 'title' => 'বাংলাদেশ সরকারি কর্ম কমিশন: সিনিয়র স্টাফ নার্স নিয়োগ পরীক্ষা (MCQ) ২০২২',
+                'title_en' => 'BPSC Senior Staff Nurse Recruitment MCQ 2022', 'inst' => 'bpsc', 'posts' => ['senior-staff-nurse'], 'cats' => ['jobs-govt-nurse', 'jobs-psc'],
+                'year' => 2022, 'exam_date' => '2022-11-25', 'paper_type' => 'mcq', 'original_marks' => 100, 'original_minutes' => 60, 'origin' => 'previous', 'access' => 'login',
+                'source_note' => 'Published question paper, BPSC, 25 November 2022 (selected questions). Sign in to open.',
+                'sections' => ['সাধারণ জ্ঞান' => ['gk1', 'gk4'], 'English' => ['en1'], 'Nursing' => ['nf1', 'nf4', 'ms1', 'ms3', 'ph2', 'ch1']],
+            ],
+            [
+                'slug' => 'bnmc-midwifery-licensing-premium-set-01', 'title' => 'বিএনএমসি মিডওয়াইফারি লাইসেন্সিং প্রিমিয়াম সেট ০১',
+                'title_en' => 'BNMC Midwifery Licensing Premium Set 01', 'inst' => null, 'posts' => [], 'cats' => ['lic-bnmc-diploma-midwifery'], 'subject' => 'Midwifery',
+                'year' => 2026, 'paper_type' => 'mcq', 'original_marks' => 8, 'original_minutes' => 10, 'origin' => 'model', 'access' => 'course', 'course_id' => $courseId,
+                'source_note' => 'Smart Vision model question set for enrolled students. Not a past BNMC paper.',
+                'sections' => ['Midwifery' => ['mw1', 'mw2', 'mw3', 'mw4'], 'Community Health' => ['ch1', 'ch2'], 'Pharmacology' => ['ph1', 'ph2']],
+            ],
+            [
+                'slug' => 'dgnm-midwife-recruitment-mcq-2025', 'title' => 'নার্সিং ও মিডওয়াইফারি অধিদপ্তর: মিডওয়াইফ নিয়োগ পরীক্ষা (MCQ) ২০২৫',
+                'title_en' => 'DGNM Midwife Recruitment MCQ 2025', 'inst' => 'dgnm', 'posts' => ['midwife'], 'cats' => ['jobs-govt-midwife'],
+                'year' => 2025, 'exam_date' => '2025-10-17', 'paper_type' => 'mcq', 'original_marks' => 70, 'original_minutes' => 60, 'origin' => 'previous', 'answers_released' => false,
+                'source_note' => 'Published question paper, DGNM, 17 October 2025. Answers are being reviewed.',
+                'sections' => ['সাধারণ জ্ঞান' => ['gk3', 'gk7'], 'Midwifery' => ['mw1', 'mw3', 'mw4'], 'Community Health' => ['ch2']],
             ],
         ];
 
@@ -241,10 +330,11 @@ class QuestionBankSeeder extends Seeder
             }
             $paper = Paper::updateOrCreate(['slug' => $p['slug']], [
                 'title' => $p['title'], 'title_en' => $p['title_en'], 'qb_institution_id' => $p['inst'] ? $inst[$p['inst']] : null,
+                'examining_institution_id' => isset($p['examiner']) ? $inst[$p['examiner']] : null,
                 'programme_id' => $p['programme_id'] ?? null, 'academic_year_id' => $p['academic_year_id'] ?? null,
                 'subject_id' => isset($p['subject']) ? ($subjects[$p['subject']] ?? null) : null, 'session' => $p['session'] ?? null,
                 'year' => $p['year'], 'exam_date' => $p['exam_date'] ?? null, 'paper_type' => $p['paper_type'], 'stage' => $p['stage'] ?? null,
-                'original_marks' => $p['original_marks'], 'original_minutes' => $p['original_minutes'], 'access' => 'public', 'answers_released' => true,
+                'original_marks' => $p['original_marks'], 'original_minutes' => $p['original_minutes'], 'access' => $p['access'] ?? 'public', 'course_id' => $p['course_id'] ?? null, 'answers_released' => $p['answers_released'] ?? true,
                 'origin' => $p['origin'], 'source_note' => $p['source_note'], 'source_file' => $pdf, 'allow_download' => $p['origin'] !== 'model',
                 'is_featured' => $p['is_featured'] ?? false, 'is_active' => true, 'sort_order' => $i,
             ]);

@@ -18,6 +18,22 @@
 
 <section class="tl-body qb-body">
     <div class="container">
+        @if ($spotlight->isNotEmpty())
+            <div class="qb-spot">
+                @foreach ($spotlight as $spot)
+                    @php $cat = $spot['category']; @endphp
+                    <article class="qb-spot-card {{ $cat->slug === 'jobs-govt-midwife' ? 'is-midwife' : '' }}">
+                        <h2><a href="{{ route('qb.papers', ['category' => $cat->slug]) }}">{{ $cat->label() }}</a></h2>
+                        <p>{{ trans_choice(':n paper|:n papers', (int) $cat->papers_total, ['n' => num($cat->papers_total)]) }}@if ($spot['institutions']->isNotEmpty()) · {{ $spot['institutions']->implode(', ') }}@endif @if ($spot['from']) · {{ $spot['from'] === $spot['to'] ? num($spot['from']) : __(':from to :to', ['from' => num($spot['from']), 'to' => num($spot['to'])]) }}@endif</p>
+                        <div class="qb-spot-links">
+                            <a href="{{ route('qb.papers', ['category' => $cat->slug]) }}" class="tbtn tbtn-sm tbtn-red">{!! icon('clipboard') !!} {{ __('All papers') }}</a>
+                            @foreach ($spot['posts'] as $p)<a href="{{ route('qb.papers', ['post' => $p->slug]) }}" class="tbtn tbtn-sm tbtn-ghostdark">{!! icon('briefcase') !!} {{ $p->label() }}</a>@endforeach
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+
         <div class="qb-hub-tiles">
             <a href="{{ route('qb.papers') }}" class="qb-tile t-a">{!! icon('clipboard') !!}<strong>{{ __('All papers') }}</strong><small>{{ __('Browse and solve past papers') }}</small></a>
             <a href="{{ route('qb.institutions') }}" class="qb-tile t-b">{!! icon('building') !!}<strong>{{ __('By institution') }}</strong><small>{{ __('BPSC, DGNM, councils, colleges') }}</small></a>
@@ -36,15 +52,22 @@
             </div>
         @endauth
 
+        @if (empty($groups) && $featured->isEmpty())
+            <div class="ll-soon tp-empty">{!! icon('clipboard') !!}<h3>{{ __('Past papers are being added') }}</h3><p>{{ __('Try fast practice or a model test meanwhile.') }}</p><a href="{{ route('qb.fast') }}" class="tbtn tbtn-red">{{ __('Fast practice') }}</a></div>
+        @endif
+
         @foreach ($groups as $group => $cats)
             <div class="qb-group">
                 <h2>{{ \App\Models\QbCategory::groupLabel($group) }}</h2>
                 <div class="qb-cat-grid">
                     @foreach ($cats as $cat)
-                        <a href="{{ route('qb.papers', ['category' => $cat->slug]) }}" class="qb-cat">
-                            <strong>{{ $cat->label() }}</strong>
-                            @if ($cat->children->isNotEmpty())<small>{{ $cat->children->take(4)->map(fn ($c) => $c->label())->implode(', ') }}@if ($cat->children->count() > 4) +{{ num($cat->children->count() - 4) }}@endif</small>@endif
-                        </a>
+                        @php $kids = $cat->children->filter(fn ($c) => $c->papers_total > 0); @endphp
+                        <div class="qb-cat-wrap">
+                            <a href="{{ route('qb.papers', ['category' => $cat->slug]) }}"><strong>{{ $cat->label() }}</strong><small>{{ trans_choice(':n paper|:n papers', (int) $cat->papers_total, ['n' => num($cat->papers_total)]) }}</small></a>
+                            @if ($kids->isNotEmpty())
+                                <div class="qb-cat-kids">@foreach ($kids as $kid)<a href="{{ route('qb.papers', ['category' => $kid->slug]) }}">{{ $kid->label() }}</a>@endforeach</div>
+                            @endif
+                        </div>
                     @endforeach
                 </div>
             </div>
@@ -57,7 +80,7 @@
                     @foreach ($featured as $paper)
                         <a href="{{ $paper->url() }}" class="qb-cat">
                             <strong>{{ $paper->label() }}</strong>
-                            <small>{{ $paper->institution?->label() }}@if ($paper->year) · {{ num($paper->year) }}@endif · {{ num($paper->questions_count) }} {{ __('questions') }}</small>
+                            <small>{{ $paper->institutionLine(true) }}@if ($paper->year) · {{ num($paper->year) }}@endif · {{ trans_choice(':n question|:n questions', (int) $paper->questions_count, ['n' => num($paper->questions_count)]) }}</small>
                         </a>
                     @endforeach
                 </div>
