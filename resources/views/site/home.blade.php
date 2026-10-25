@@ -20,11 +20,9 @@
 @section('content')
 {{-- Hero --}}
 <section class="hv">
-    {{-- Neon icons and the grid floor are decoration only --}}
+    {{-- Particle canvas and spotlight are decoration only --}}
     <canvas class="hd-fx" aria-hidden="true"></canvas>
     <div class="hd-spot" aria-hidden="true"></div>
-    <div class="hd-ring" aria-hidden="true"></div>
-    <div class="hd-neon" aria-hidden="true"><span class="float-card n1">{!! icon('stethoscope') !!}</span><span class="float-card n2">{!! icon('pulse') !!}</span><span class="float-card n3">{!! icon('book-open') !!}</span><span class="float-card n4">{!! icon('pill') !!}</span></div>
     <div class="container hv-grid">
         <div class="hv-copy">
             <p class="hv-kicker" data-hero-in>{{ __(setting('hero_kicker', 'For nursing, midwifery and health job candidates')) }}</p>
@@ -41,7 +39,21 @@
                 </ul>
             @endif
         </div>
-        <div class="hv-media" data-hero-in>@include('site.partials.hero-art')</div>
+        {{-- Banner photo is set in admin (Home > Hero photo); the small photo and the floating card are optional --}}
+        @php
+            $heroPic = setting('hero_image') ?: 'uploads/seed/pexels/about.jpg';
+            $heroPic2 = setting('hero_image_2');
+        @endphp
+        <figure class="hd-banner" data-hero-in>
+            <span class="hd-banner-frame"><img src="{{ media($heroPic) }}" alt="{{ __('Smart Vision Academy students') }}" width="560" height="700" fetchpriority="high"></span>
+            @if ($heroPic2)
+                <span class="hd-banner-inset float-card"><img src="{{ media($heroPic2) }}" alt="" width="240" height="160" loading="lazy"><small>{{ __(setting('hero_photo_caption_2', 'Practical class')) }}</small></span>
+            @endif
+            @if (setting('hero_chip_title'))
+                <span class="hd-chip hd-chip-a float-card">{!! icon('video') !!}<span><strong>{{ __(setting('hero_chip_title')) }}</strong>@if (setting('hero_chip_text'))<small>{{ __(setting('hero_chip_text')) }}</small>@endif</span></span>
+            @endif
+            <span class="hd-chip hd-chip-b float-card">{!! icon('graduation') !!}<span><strong>{{ __('Exam-ready preparation') }}</strong><small>{{ __('Admission, licensing and jobs') }}</small></span></span>
+        </figure>
     </div>
 </section>
 
