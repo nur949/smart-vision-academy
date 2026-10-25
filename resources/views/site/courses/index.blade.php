@@ -26,7 +26,7 @@
             <form class="tl-search" method="GET" role="search">
                 @foreach (request()->except(['q', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
                 {!! icon('search') !!}
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search courses...') }}" aria-label="{{ __('Search courses...') }}">
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search courses...') }}" aria-label="{{ __('Search courses...') }}" autocomplete="off" data-live>
             </form>
             <form method="GET" class="tl-sort">
                 @foreach (request()->except(['mode', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach

@@ -519,26 +519,57 @@
             url.search = new URLSearchParams(new FormData(f)).toString();
             self.go(url.href, true);
           });
+          // Live search: [data-live] inputs refresh the list while typing (debounced), without moving the cursor.
+          var timer = null;
+          el.addEventListener('input', function (e) {
+            var input = e.target.closest('[data-live]');
+            if (!input || !input.form) return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              var url = new URL(input.form.action || location.href, location.href);
+              var params = new URLSearchParams(new FormData(input.form));
+              params.delete('page');
+              if (!input.value.trim()) params.delete(input.name);
+              url.search = params.toString();
+              self.go(url.href, 'replace');
+            }, 350);
+          });
           window.addEventListener('popstate', function () { self.go(location.href, false); });
         },
+        seq: 0,
         go: function (href, push) {
-          var self = this, el = this.$root;
+          var self = this, el = this.$root, my = ++this.seq;
           this.loading = true;
           fetch(href, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
             .then(function (r) { if (!r.ok) throw r; return r.text(); })
             .then(function (html) {
+              if (my !== self.seq) return;
               var doc = new DOMParser().parseFromString(html, 'text/html');
               var fresh = doc.getElementById(el.id);
               if (!fresh) { window.location = href; return; }
+              // Keep the field the visitor is typing in focused, with the caret where it was.
+              var active = document.activeElement, keep = null;
+              if (active && el.contains(active) && active.name) {
+                keep = { name: active.name, value: active.value, start: active.selectionStart, end: active.selectionEnd };
+              }
               el.innerHTML = fresh.innerHTML;
-              if (push) history.pushState({}, '', href);
+              if (push === 'replace') history.replaceState({}, '', href); else if (push) history.pushState({}, '', href);
               document.title = doc.title;
-              var top = el.getBoundingClientRect().top + window.scrollY - 90;
-              if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+              if (keep) {
+                var again = el.querySelector('[name="' + keep.name + '"]');
+                if (again) {
+                  again.value = keep.value;
+                  again.focus();
+                  try { again.setSelectionRange(keep.start, keep.end); } catch (err) {}
+                }
+              } else {
+                var top = el.getBoundingClientRect().top + window.scrollY - 90;
+                if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+              }
               document.dispatchEvent(new CustomEvent('region-updated', { detail: { el: el } }));
             })
-            .catch(function () { window.location = href; })
-            .finally(function () { self.loading = false; });
+            .catch(function () { if (my === self.seq) window.location = href; })
+            .finally(function () { if (my === self.seq) self.loading = false; });
         },
       };
     });
