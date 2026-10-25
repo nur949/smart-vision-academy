@@ -139,8 +139,8 @@
             </div>
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
             <a href="{{ route('qb.hub') }}" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*') ? 'active' : '' }}">{{ __('Question Bank & Practice') }}</a>
-            <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research') ? 'active' : '' }}">{{ __('Career & Research') }}</a>
-            <a href="{{ route('trainings.index') }}" class="nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}">{{ __('Professional Training') }}</a>
+            <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research') ? 'active' : '' }}">{{ __('nav.career') }}</a>
+            <a href="{{ route('trainings.index') }}" class="nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}">{{ __('nav.training') }}</a>
             <div class="nav-item has-drop">
                 <button type="button" class="nav-link {{ request()->routeIs('resources.*', 'news.*', 'notices.*', 'about', 'links.*', 'contact') ? 'active' : '' }}">{{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</button>
                 <div class="drop">

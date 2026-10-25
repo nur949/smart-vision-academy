@@ -481,23 +481,10 @@ table td { border-color: var(--ph-line); color: var(--ph-text); }
 .page-home .hd-banner-inset small { width: 100%; }
 .page-home .hd-banner-frame img { aspect-ratio: 5 / 6; max-height: 600px; }
 
-/* English labels are longer: with Career and Training in the main nav, the search box folds into its icon on every desktop width */
-@media (min-width: 1101px) {
-  body.lang-en .tn .tn-search { flex: 0 0 auto; min-width: 0; max-width: none; position: static; }
-  body.lang-en .tn-nav { margin-left: auto; }
-  body.lang-en .tn-nav .nav-link { padding-left: .42rem; padding-right: .42rem; font-size: .88rem; }
-  body.lang-en .tn-search-ic { display: inline-grid; }
-  body.lang-en .tn-search-pop { display: none; position: absolute; left: 0; right: 0; top: 100%; padding: 12px 16px 14px; z-index: 75; border-bottom: 1px solid var(--ph-line); }
-  body.lang-en .tn-search.is-open .tn-search-pop { display: block; }
-  body.lang-en .tn-search-pop .tn-search-box { height: 48px; }
-  body.lang-en .tn-results { position: static; width: 100%; min-width: 0; margin-top: 8px; max-height: 60vh; box-shadow: none; }
-}
-@media (min-width: 1101px) and (max-width: 1300px) { body.lang-en .tn-nav .nav-link { padding-left: .3rem; padding-right: .3rem; font-size: .85rem; } }
 
 /* Inline header search: only the rounded box is visible. The wrapper gets a panel look only when it drops down under the header */
 .tn-search-pop { background: transparent; border: 0; box-shadow: none; }
 @media (max-width: 1100px) { .tn-search-pop { background: var(--ph-surface); border-bottom: 1px solid var(--ph-line); box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .8); } }
-@media (min-width: 1101px) { body.lang-en .tn-search-pop { background: var(--ph-surface); box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .8); } }
 
 /* While a list region reloads, dim only the results; the search and filter bar stays bright and usable */
 #list-region.is-loading { opacity: 1; pointer-events: auto; }
