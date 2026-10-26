@@ -45,9 +45,9 @@
             $heroPic2 = setting('hero_image_2');
         @endphp
         <figure class="hd-banner" data-hero-in>
-            <span class="hd-banner-frame"><img src="{{ media($heroPic) }}" alt="{{ __('Smart Vision Academy students') }}" width="560" height="700" fetchpriority="high"></span>
+            <span class="hd-banner-frame"><img src="{{ media($heroPic) }}" alt="{{ __('Smart Vision Academy students') }}" width="560" height="672" fetchpriority="high"></span>
             @if ($heroPic2)
-                <span class="hd-banner-inset float-card"><img src="{{ media($heroPic2) }}" alt="" width="240" height="160" loading="lazy"><small>{{ __(setting('hero_photo_caption_2', 'Practical class')) }}</small></span>
+                <span class="hd-banner-inset float-card"><img src="{{ media($heroPic2) }}" alt="" width="240" height="180" loading="lazy"><small>{{ __(setting('hero_photo_caption_2', 'Practical class')) }}</small></span>
             @endif
             @if (setting('hero_chip_title'))
                 <span class="hd-chip hd-chip-a float-card">{!! icon('video') !!}<span><strong>{{ __(setting('hero_chip_title')) }}</strong>@if (setting('hero_chip_text'))<small>{{ __(setting('hero_chip_text')) }}</small>@endif</span></span>

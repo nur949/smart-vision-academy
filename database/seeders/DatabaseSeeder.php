@@ -30,7 +30,9 @@ use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\Training;
 use App\Models\User;
+use App\Support\Numbering;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -98,14 +100,15 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Demo photos from Pexels (free licence) in public/uploads/seed/pexels.
-     * Replace with the Academy's own photos before launch.
+     * The Academy's own photos live in public/uploads/seed/sva; the rest are
+     * demo photos from Pexels (free licence) in public/uploads/seed/pexels.
      */
     public function images(): void
     {
         $img = fn (string $n) => 'uploads/seed/pexels/'.$n.'.jpg';
-        foreach (['hero_image' => 'about', 'hero_image_2' => 'course-bnmc', 'about_image' => 'about', 'og_image' => 'og'] as $key => $file) {
-            Setting::updateOrCreate(['key' => $key], ['value' => $img($file)]);
+        Setting::updateOrCreate(['key' => 'og_image'], ['value' => $img('og')]);
+        foreach (['hero_image' => 'hero-classroom', 'hero_image_2' => 'study-hall', 'about_image' => 'banner-nursing-books'] as $key => $file) {
+            Setting::updateOrCreate(['key' => $key], ['value' => 'uploads/seed/sva/'.$file.'.jpg']);
         }
         foreach ([
             'BNMC-LIC-01' => 'course-bnmc', 'ADM-NUR-27' => 'course-admission', 'ADM-PB-01' => 'course-postbasic',
@@ -136,7 +139,7 @@ class DatabaseSeeder extends Seeder
         ] as $slug => $file) {
             Book::where('slug', $slug)->update(['cover' => 'uploads/seed/covers/'.$file.'.jpg']);
         }
-        \Illuminate\Support\Facades\Cache::forget('site_settings');
+        Cache::forget('site_settings');
     }
 
     protected function settings(): void
@@ -207,6 +210,7 @@ class DatabaseSeeder extends Seeder
         ] as $role => [$name, $email, $phone, $designation]) {
             $staff[$role] = User::updateOrCreate(['email' => $email], ['name' => $name, 'phone' => $phone, 'role' => $role, 'status' => 'active', 'password' => Hash::make($staffPassword), 'designation' => $designation, 'bio' => $role === 'instructor' ? 'BSc in Nursing, MPH. Twelve years of clinical and teaching experience. Leads the BNMC licensing batch.' : null]);
         }
+
         return [$admin, $staff];
     }
 
@@ -268,7 +272,7 @@ class DatabaseSeeder extends Seeder
     protected function paymentMethods(): void
     {
         foreach ([
-            ['bKash', 'bkash', 'Personal (Send Money)', '01711-000000', 'Smart Vision Academy', "Open bKash, choose Send Money, enter the number above and the exact amount. Use your mobile number as the reference. Copy the Transaction ID from the confirmation SMS."],
+            ['bKash', 'bkash', 'Personal (Send Money)', '01711-000000', 'Smart Vision Academy', 'Open bKash, choose Send Money, enter the number above and the exact amount. Use your mobile number as the reference. Copy the Transaction ID from the confirmation SMS.'],
             ['Nagad', 'nagad', 'Personal (Send Money)', '01911-000000', 'Smart Vision Academy', 'Send Money to the number above, then enter the Transaction ID from the Nagad SMS.'],
             ['Rocket', 'rocket', 'Personal', '01711-0000001', 'Smart Vision Academy', 'Send Money from your Rocket account and keep the TxnID.'],
             ['Bank transfer', 'bank', 'Current account', '1234567890123', 'Smart Vision Academy, Dutch-Bangla Bank, Dhanmondi Branch', 'Transfer or deposit to the account above. Enter the deposit slip or transfer reference number as the transaction ID and upload a photo of the slip.'],
@@ -327,6 +331,7 @@ class DatabaseSeeder extends Seeder
             }
             $courses[$code] = $course;
         }
+
         return $courses;
     }
 
@@ -380,6 +385,7 @@ class DatabaseSeeder extends Seeder
         ] as [$subject, $topic, $q, $marks]) {
             $ids[] = Question::create(['subject_id' => $s[$subject]->id, 'topic' => $topic, 'type' => 'written', 'question' => $q, 'marks' => $marks])->id;
         }
+
         return $ids;
     }
 
@@ -398,7 +404,7 @@ class DatabaseSeeder extends Seeder
             $exam = Exam::create([
                 'title' => $title, 'slug' => Str::slug($title), 'type' => $type, 'access' => $access, 'course_id' => $courseId,
                 'description' => 'Timed test following the latest exam pattern. Results and merit list included.',
-                'instructions' => "Each MCQ carries 1 mark.\n".($neg > 0 ? "{$neg} mark is deducted for each wrong MCQ answer.\n" : '')."Do not refresh or close the page while taking the test.",
+                'instructions' => "Each MCQ carries 1 mark.\n".($neg > 0 ? "{$neg} mark is deducted for each wrong MCQ answer.\n" : '').'Do not refresh or close the page while taking the test.',
                 'duration_minutes' => $mins, 'negative_mark' => $neg, 'pass_mark' => round(count($ids) * 0.5), 'max_attempts' => $access === 'public' ? 3 : 1,
                 'shuffle_questions' => true, 'shuffle_options' => $access === 'public', 'show_explanation' => 'after_result', 'result_mode' => $mode,
                 'is_featured' => $featured, 'created_by' => $admin->id,
@@ -409,6 +415,7 @@ class DatabaseSeeder extends Seeder
         // Link the batch exam into the course LMS.
         $module = $courses['BNMC-LIC-01']->modules()->first();
         Lesson::create(['module_id' => $module->id, 'title' => 'Weekly Exam 01', 'type' => 'exam', 'exam_id' => $exams[3]->id, 'sort_order' => 9]);
+
         return $exams;
     }
 
@@ -443,6 +450,7 @@ class DatabaseSeeder extends Seeder
             }
             $books[] = $book;
         }
+
         return $books;
     }
 
@@ -500,6 +508,7 @@ class DatabaseSeeder extends Seeder
         }
         $pdf .= 'trailer << /Size '.(count($objs) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";
         File::put($abs, $pdf);
+
         return $rel;
     }
 
@@ -591,8 +600,8 @@ class DatabaseSeeder extends Seeder
     {
         $student = User::create(['name' => 'Demo Student', 'phone' => '01800000000', 'email' => 'student@example.com', 'role' => 'student', 'status' => 'active', 'password' => Hash::make(env('SEED_STUDENT_PASSWORD', 'Student@2026')), 'institution' => 'Dhaka Nursing College', 'district' => 'Dhaka']);
         $course = $courses['BNMC-LIC-01'];
-        Enrollment::create(['enrollment_no' => \App\Support\Numbering::enrollment(), 'user_id' => $student->id, 'course_id' => $course->id, 'batch_id' => $course->batches()->first()->id, 'status' => 'approved', 'amount' => $course->price(), 'payment_method' => 'bkash', 'sender_number' => '01800000000', 'transaction_id' => 'DEMO1234TRX', 'paid_at' => now()->subDays(3), 'access_starts_at' => now()->subDays(3), 'access_ends_at' => now()->addDays(177), 'verified_at' => now()->subDays(3), 'admission' => ['institution' => 'Dhaka Nursing College', 'bnmc_reg_no' => 'DEMO-0001']]);
+        Enrollment::create(['enrollment_no' => Numbering::enrollment(), 'user_id' => $student->id, 'course_id' => $course->id, 'batch_id' => $course->batches()->first()->id, 'status' => 'approved', 'amount' => $course->price(), 'payment_method' => 'bkash', 'sender_number' => '01800000000', 'transaction_id' => 'DEMO1234TRX', 'paid_at' => now()->subDays(3), 'access_starts_at' => now()->subDays(3), 'access_ends_at' => now()->addDays(177), 'verified_at' => now()->subDays(3), 'admission' => ['institution' => 'Dhaka Nursing College', 'bnmc_reg_no' => 'DEMO-0001']]);
         $other = $courses['ADM-PB-01'];
-        Enrollment::create(['enrollment_no' => \App\Support\Numbering::enrollment(), 'user_id' => $student->id, 'course_id' => $other->id, 'status' => 'pending', 'amount' => $other->price(), 'payment_method' => 'nagad', 'sender_number' => '01800000000', 'transaction_id' => 'DEMO5678NGD', 'paid_at' => now()->subHours(2), 'admission' => ['institution' => 'Dhaka Nursing College']]);
+        Enrollment::create(['enrollment_no' => Numbering::enrollment(), 'user_id' => $student->id, 'course_id' => $other->id, 'status' => 'pending', 'amount' => $other->price(), 'payment_method' => 'nagad', 'sender_number' => '01800000000', 'transaction_id' => 'DEMO5678NGD', 'paid_at' => now()->subHours(2), 'admission' => ['institution' => 'Dhaka Nursing College']]);
     }
 }

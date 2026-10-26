@@ -447,7 +447,7 @@ table td { border-color: var(--ph-line); color: var(--ph-text); }
 .page-home .hd-chip strong { display: block; font-size: .86rem; line-height: 1.3; }
 .page-home .hd-chip small { display: block; font-size: .74rem; color: var(--ph-muted); margin-top: 1px; }
 .page-home .hd-chip-a { right: -10px; top: 26px; }
-.page-home .hd-chip-b { right: -16px; bottom: 120px; }
+.page-home .hd-chip-b { right: 64px; bottom: -22px; }
 .page-home .hd-chip-b > .icon { background: linear-gradient(140deg, #2ED38A, #2BD3C9); }
 /* Gentle parallax with the pointer (variables set by hero-fx.js) */
 .page-home .hd-banner-frame { translate: calc(var(--px) * -6px) calc(var(--py) * -6px); transition: translate .3s ease-out; }
@@ -472,14 +472,15 @@ table td { border-color: var(--ph-line); color: var(--ph-text); }
   .page-home .hd-chip strong { font-size: .78rem; }
   .page-home .hd-chip small { font-size: .68rem; }
   .page-home .hd-banner-inset { width: 46%; bottom: 24px; }
-  .page-home .hd-chip-b { bottom: auto; top: 46%; }
+  .page-home .hd-chip-b { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-home .hd-banner-frame, .page-home .hd-chip, .page-home .hd-banner-inset { translate: none; }
 }
 .page-home .hd-banner-inset { display: flex; flex-direction: column; }
 .page-home .hd-banner-inset small { width: 100%; }
-.page-home .hd-banner-frame img { aspect-ratio: 5 / 6; max-height: 600px; }
+.page-home .hd-banner-frame img { aspect-ratio: 5 / 6; max-height: 600px; object-position: center 35%; }
+.page-home .hd-banner-inset img { aspect-ratio: 4 / 3; }
 
 
 /* Inline header search: only the rounded box is visible. The wrapper gets a panel look only when it drops down under the header */
