@@ -41,6 +41,16 @@
                             <select name="batch_id" class="form-select"><option value="">All batches</option>@foreach ($batches as $id => $t)<option value="{{ $id }}" @selected($v('batch_id') == $id)>{{ $t }}</option>@endforeach</select>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Exam system</label>
+                            <select name="kind" class="form-select">@foreach (\App\Models\Exam::KINDS as $k => $l)<option value="{{ $k }}" @selected(($v('kind') ?: 'standard') === $k)>{{ $l }}</option>@endforeach</select>
+                            <div class="form-hint">Weekly and scholarship tests need a login and appear on their own pages.</div>
+                        </div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Price tier</label>
+                            <select name="tier" class="form-select">@foreach (\App\Models\Exam::TIERS as $k => $l)<option value="{{ $k }}" @selected(($v('tier') ?: 'free') === $k)>{{ $l }}</option>@endforeach</select>
+                            <div class="form-hint">Paid tests open with a test pack, the monthly subscription or the course enrollment.</div>
+                        </div>
+                    </div>
                     <div class="mb-3"><label class="form-label">Subject</label>
                         <select name="subject_id" class="form-select"><option value="">Mixed / none</option>@foreach ($subjects as $id => $t)<option value="{{ $id }}" @selected($v('subject_id') == $id)>{{ $t }}</option>@endforeach</select>
                     </div>

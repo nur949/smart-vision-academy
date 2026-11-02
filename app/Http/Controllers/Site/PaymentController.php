@@ -74,6 +74,16 @@ class PaymentController extends Controller
     public function done(Request $request, OnlinePayment $payment)
     {
         $p = $payment->payable;
+        if ($p instanceof \App\Models\ExamPurchase) {
+            return $payment->isPaid()
+                ? redirect()->route('student.exampro.packs')->with('success', __('Payment received. Your tests are open now.'))
+                : redirect()->route('student.exampro.packs')->with('error', $payment->status === 'cancelled' ? __('You cancelled the payment. You can try again any time.') : __('The payment did not go through. No money was taken. Please try again.'));
+        }
+        if ($p instanceof \App\Models\EnrollmentInstallment) {
+            return $payment->isPaid()
+                ? redirect()->route('student.grow.index')->with('success', __('Payment received. Thank you.'))
+                : redirect()->route('student.grow.index')->with('error', $payment->status === 'cancelled' ? __('You cancelled the payment. You can try again any time.') : __('The payment did not go through. No money was taken. Please try again.'));
+        }
         if ($payment->isPaid()) {
             return $p instanceof Order
                 ? redirect()->route('orders.thanks', $p->order_no)->with('success', __('Payment received. Thank you.'))

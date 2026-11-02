@@ -182,7 +182,14 @@
                 @break
 
             @default
+                @if (! empty($field['secret']))
+                    <input type="password" class="form-control" id="{{ $id }}" name="{{ $name }}" value="" autocomplete="new-password" placeholder="{{ $value ? 'Saved. Leave empty to keep it.' : 'Not set' }}">
+                    @if ($value)
+                        <label class="form-check mt-2 mb-0"><input type="checkbox" class="form-check-input" name="remove_{{ $name }}" value="1"><span class="form-check-label small text-secondary">Remove the saved value</span></label>
+                    @endif
+                @else
                 <input type="text" class="form-control" id="{{ $id }}" name="{{ $name }}" value="{{ $value }}" @readonly($locked)>
+                @endif
         @endswitch
     @endif
 

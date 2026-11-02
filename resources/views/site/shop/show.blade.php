@@ -90,7 +90,7 @@
                 @if ($courses->isNotEmpty())
                     <div class="tb-bundle">
                         {!! icon('gift') !!}
-                        <div><strong>{{ __('Free with these courses') }}</strong>@foreach ($courses as $c)<a href="{{ $c->url() }}">{{ $c->title }}</a>@endforeach</div>
+                        <div><strong>{{ __('Free with these courses') }}</strong>@foreach ($courses as $c)<a href="{{ $c->url() }}">{{ $c->label() }}</a>@endforeach</div>
                     </div>
                 @endif
             </div>
@@ -138,7 +138,7 @@
             <section data-panel="info" class="tb-panel">
                 <dl class="tb-dl">
                     @foreach ($specs as $k => $v)@if ($v)<div><dt>{{ $k }}</dt><dd>{{ $v }}</dd></div>@endif @endforeach
-                    @if ($book->course)<div><dt>{{ __('Related course') }}</dt><dd><a href="{{ $book->course->url() }}">{{ $book->course->title }}</a></dd></div>@endif
+                    @if ($book->course)<div><dt>{{ __('Related course') }}</dt><dd><a href="{{ $book->course->url() }}">{{ $book->course->label() }}</a></dd></div>@endif
                 </dl>
             </section>
 

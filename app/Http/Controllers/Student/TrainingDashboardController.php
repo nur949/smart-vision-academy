@@ -32,6 +32,9 @@ class TrainingDashboardController extends Controller
     public function verify(string $no)
     {
         $reg = TrainingRegistration::with('training')->where('certificate_no', strtoupper($no))->where('status', 'attended')->first();
+        if (! $reg && $course = \App\Models\CourseCertificate::with('course:id,title')->where('number', strtoupper($no))->first()) {
+            return view('site.engage.certificate-verify', ['cert' => $course, 'no' => $no]);
+        }
 
         return view('site.training.verify', compact('reg', 'no'));
     }

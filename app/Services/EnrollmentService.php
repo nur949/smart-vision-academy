@@ -38,6 +38,7 @@ class EnrollmentService
             route('student.courses.show', $e), 'success'
         ));
         self::orderBundledBook($e);
+        \App\Services\Grow\Offers::approved($e);
         if ((string) setting('sms_enrollment', '1') === '1' && $e->user->phone && \App\Services\Sms::enabled()) {
             \App\Services\Sms::send($e->user->phone, __('Your enrollment for :course is approved. Your classes are open at :url', ['course' => $e->course->title, 'url' => route('student.courses.show', $e)]));
         }
@@ -85,6 +86,7 @@ class EnrollmentService
     {
         $e->fill(['status' => 'rejected', 'remarks' => $note, 'verified_by' => auth()->id(), 'verified_at' => now()])->save();
         ActivityLog::record('enrollment.reject', $e, "Rejected {$e->enrollment_no}: {$note}");
+        \App\Services\Grow\Offers::voided($e);
         $e->user->notify(new StudentNotice('Enrollment not approved', "Your enrollment {$e->enrollment_no} was not approved. Reason: {$note}", route('student.dashboard'), 'danger'));
     }
 
@@ -103,6 +105,9 @@ class EnrollmentService
         }
         $e->save();
         ActivityLog::record('enrollment.status', $e, "Status of {$e->enrollment_no} changed from {$old} to {$status}".($note ? ": {$note}" : ''));
+        if ($status === 'cancelled') {
+            \App\Services\Grow\Offers::voided($e);
+        }
     }
 
     public static function changeAccess(Enrollment $e, ?int $batchId, ?string $endsAt): void

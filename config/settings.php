@@ -257,10 +257,16 @@ $groups = [
     ],
 ];
 
-// Feature modules add their own tabs or fields from config/settings-modules/*.php.
-foreach (glob(__DIR__.'/settings-modules/*.php') ?: [] as $moduleFile) {
+// Feature modules add their own tabs or fields from modules/settings/*.php.
+foreach (glob(dirname(__DIR__).'/modules/settings/*.php') ?: [] as $moduleFile) {
     foreach (require $moduleFile as $key => $group) {
-        $groups[$key] = isset($groups[$key]) ? ['fields' => $groups[$key]['fields'] + $group['fields']] + $groups[$key] : $group;
+        if (! isset($groups[$key])) {
+            $groups[$key] = $group;
+        } elseif (isset($groups[$key]['sections'])) {
+            $groups[$key]['sections'] += $group['sections'] ?? [];
+        } else {
+            $groups[$key]['fields'] = ($groups[$key]['fields'] ?? []) + ($group['fields'] ?? []);
+        }
     }
 }
 

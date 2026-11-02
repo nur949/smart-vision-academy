@@ -24,7 +24,7 @@
                 @foreach ($g->feeCourses as $c)
                     <a href="{{ $c->url() }}" class="fee-row">
                         <div class="info">
-                            <h3>{{ $c->title }}</h3>
+                            <h3>{{ $c->label() }}</h3>
                             <p>{{ collect([$c->duration ? __(':d course', ['d' => local_duration($c->duration)]) : null, $c->class_count ? __(':count classes', ['count' => num($c->class_count)]) : null, $c->exam_count ? __(':n exams included', ['n' => num($c->exam_count)]) : null])->filter()->join(', ') }}</p>
                         </div>
                         <div class="fee">

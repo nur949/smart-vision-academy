@@ -3,18 +3,20 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasActive;
+use App\Models\Concerns\NeedsApproval;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Lesson extends Model
 {
-    use HasActive;
+    use HasActive, NeedsApproval;
 
     protected $guarded = ['id'];
 
     protected $casts = [
         'is_active' => 'boolean', 'allow_download' => 'boolean', 'is_preview' => 'boolean',
         'live_at' => 'datetime', 'publish_at' => 'datetime', 'expires_at' => 'datetime',
+        'reviewed_at' => 'datetime', 'students_notified_at' => 'datetime',
     ];
 
     public function module()
@@ -27,7 +29,13 @@ class Lesson extends Model
         return $this->belongsTo(Exam::class);
     }
 
+    /** Materials students may see; teacher uploads waiting for review stay out. */
     public function materials()
+    {
+        return $this->hasMany(LessonMaterial::class)->where('lesson_materials.approval_status', 'approved')->orderBy('sort_order');
+    }
+
+    public function allMaterials()
     {
         return $this->hasMany(LessonMaterial::class)->orderBy('sort_order');
     }
@@ -48,12 +56,18 @@ class Lesson extends Model
     /** Published and not expired. */
     public function isAvailable(): bool
     {
-        return $this->is_active && (! $this->publish_at || $this->publish_at->isPast()) && (! $this->expires_at || $this->expires_at->isFuture());
+        return $this->is_active && $this->isApproved() && (! $this->publish_at || $this->publish_at->isPast()) && (! $this->expires_at || $this->expires_at->isFuture());
+    }
+
+    /** Course outlines list active lessons; a teacher upload waiting for review is not active yet. */
+    public function scopeActive(Builder $q): Builder
+    {
+        return $q->where('lessons.is_active', true)->where('lessons.approval_status', 'approved');
     }
 
     public function scopeAvailable(Builder $q): Builder
     {
-        return $q->where('lessons.is_active', true)
+        return $q->where('lessons.is_active', true)->where('lessons.approval_status', 'approved')
             ->where(fn ($w) => $w->whereNull('lessons.publish_at')->orWhere('lessons.publish_at', '<=', now()))
             ->where(fn ($w) => $w->whereNull('lessons.expires_at')->orWhere('lessons.expires_at', '>', now()));
     }

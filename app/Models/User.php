@@ -113,7 +113,7 @@ class User extends Authenticatable
     /** Enrollments that currently grant LMS access. */
     public function activeEnrollments()
     {
-        return $this->enrollments()->where('status', 'approved')
+        return $this->enrollments()->where('status', 'approved')->whereNull('suspended_at')
             ->where(fn ($q) => $q->whereNull('access_ends_at')->orWhere('access_ends_at', '>', now()));
     }
 

@@ -103,6 +103,8 @@ class ExamController extends Controller
             'type' => ['required', Rule::in(array_keys(Exam::TYPES))],
             'category' => ['nullable', Rule::in(array_keys(Exam::CATEGORIES))],
             'access' => ['required', Rule::in(array_keys(Exam::ACCESS))],
+            'kind' => ['nullable', Rule::in(array_keys(Exam::KINDS))],
+            'tier' => ['nullable', Rule::in(array_keys(Exam::TIERS))],
             'course_id' => 'nullable|required_if:access,course|exists:courses,id',
             'batch_id' => 'nullable|exists:batches,id',
             'subject_id' => 'nullable|exists:subjects,id',
@@ -131,6 +133,12 @@ class ExamController extends Controller
             }
         }
         $data['negative_mark'] = $data['negative_mark'] ?? 0;
+        $data['kind'] = $data['kind'] ?? 'standard';
+        $data['tier'] = $data['tier'] ?? 'free';
+        // Paid tests always need an account so access can be checked.
+        if ($data['tier'] === 'paid' && $data['access'] === 'public') {
+            $data['access'] = 'login';
+        }
         $data['tab_switch_limit'] = (int) ($data['tab_switch_limit'] ?? 3);
         foreach (['shuffle_questions', 'shuffle_options', 'allow_written_upload', 'collect_guest_info', 'is_featured', 'is_active'] as $flag) {
             $data[$flag] = $request->boolean($flag);

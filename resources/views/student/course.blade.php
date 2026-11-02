@@ -1,5 +1,5 @@
 @extends('layouts.student')
-@section('title', $course->title)
+@section('title', $course->label())
 
 @php
     $allLessons = $modules->flatMap->lessons;
@@ -7,23 +7,24 @@
     $taken = $myAttempts->flatten()->where('status', '!=', 'in_progress');
     $marked = $taken->where('status', 'marked');
     $today = $live->filter(fn ($l) => $l->live_at->copy()->tz('Asia/Dhaka')->isToday())->first();
-    $wa = $course->whatsapp_group_url;
 @endphp
 
 @section('dash')
 <div class="lc-head">
     <div class="lc-head-main">
         <a href="{{ route('student.courses') }}" class="lc-back">{!! icon('arrow-left') !!} {{ __('My courses') }}</a>
-        <h1>{{ $course->title }}</h1>
+        <h1>{{ $course->label() }}</h1>
         <div class="lc-sub">{{ $enrollment->batch?->name ?? __('All batches') }} · {{ __('Access until :date', ['date' => $enrollment->access_ends_at ? local_date($enrollment->access_ends_at, 'd M Y') : __('course end')]) }}</div>
         <div class="lc-bar"><span style="width:{{ $percent }}%"></span></div>
         <div class="lc-sub"><b>{{ num($percent) }}%</b> {{ __('complete') }} · {{ __(':done of :total lessons', ['done' => num($done), 'total' => num($allLessons->count())]) }}</div>
     </div>
     <div class="lc-head-actions">
         @if ($next)<a href="{{ route('student.lessons.show', $next) }}" class="tbtn tbtn-red">{!! icon('play') !!} {{ $done ? __('Continue') : __('Start learning') }}</a>@endif
-        @if ($wa)<a href="{{ $wa }}" target="_blank" rel="noopener" class="tbtn lc-wa">{!! icon('whatsapp') !!} {{ __('WhatsApp group') }}</a>@endif
+        @if (Route::has('student.course-certificate') && $courseCert = \App\Models\CourseCertificate::where('enrollment_id', $enrollment->id)->first())<a href="{{ route('student.course-certificate', $courseCert) }}" class="tbtn tbtn-green">{!! icon('printer') !!} {{ __('Certificate') }}</a>@endif
     </div>
 </div>
+
+@include('student.community.group-links', ['enrollment' => $enrollment])
 
 @if ($today)
     <div class="lc-live">
@@ -43,6 +44,8 @@
     <div><small>{{ __('Exams taken') }}</small><strong>{{ num($taken->count()) }} / {{ num($exams->count()) }}</strong></div>
     <div><small>{{ __('Average score') }}</small><strong>{{ $marked->count() ? num(round($marked->avg('percentage'), 1)).'%' : '-' }}</strong></div>
 </div>
+
+@include('student.partials.announcements', ['announcements' => \App\Models\CourseAnnouncement::forEnrollment($enrollment)])
 
 <section class="lc-block">
     <div class="lc-block-head"><h2>{{ __('Course content') }}</h2>@if ($enrollment->batch?->schedule)<span class="lc-chip">{!! icon('calendar') !!} {{ $enrollment->batch->schedule }}</span>@endif</div>

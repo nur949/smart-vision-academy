@@ -11,7 +11,7 @@
 @endphp
 <article class="test-card">
     <a href="{{ route('exams.show', $x->slug) }}" class="test-thumb" style="--c: {{ $c }}" aria-label="{{ $x->title }}">
-        <span class="lbl">{{ $x->isPublic() ? __('FREE TEST') : ($x->access === 'course' ? __('COURSE TEST') : __('MEMBER TEST')) }}</span>
+        <span class="lbl">{{ $x->tier === 'paid' ? __('PAID TEST') : ($x->isPublic() ? __('FREE TEST') : ($x->access === 'course' ? __('COURSE TEST') : __('MEMBER TEST'))) }}</span>
         <strong>{{ $big }}</strong>
         <em>{{ __('MODEL TEST') }}</em>
         <span class="inc"><span><b>{{ num($qCount) }}</b>{{ __('QUESTIONS') }}</span><span><b>{{ num($x->duration_minutes) }}</b>{{ __('MINUTES') }}</span></span>

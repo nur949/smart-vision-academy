@@ -48,6 +48,9 @@
         </div>
         <nav class="adm-nav">
             <a class="adm-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">{!! icon('home') !!}<span>Dashboard</span></a>
+            @if (in_array($me->role, ['instructor', 'super_admin'], true) && Route::has('teach.dashboard'))
+                <a class="adm-link" href="{{ route('teach.dashboard') }}">{!! icon('graduation') !!}<span>Teacher panel</span></a>
+            @endif
             @foreach (config('admin.menu') as $section => $items)
                 @php
                     $visible = collect($items)->filter(function ($it) use ($me) {
@@ -95,6 +98,7 @@
                     <div class="dropdown-menu dropdown-menu-end">
                         <span class="dropdown-header">{{ $me->email }}</span>
                         <a href="{{ route('admin.profile') }}" class="dropdown-item">{!! icon('user') !!} My profile and security</a>
+                        @if (in_array($me->role, ['instructor', 'super_admin'], true) && Route::has('teach.dashboard'))<a href="{{ route('teach.dashboard') }}" class="dropdown-item">{!! icon('graduation') !!} Teacher panel</a>@endif
                         <a href="{{ route('home') }}" target="_blank" rel="noopener" class="dropdown-item">{!! icon('globe') !!} View website</a>
                         <div class="dropdown-divider"></div>
                         <div class="theme-pick" role="group" aria-label="Theme">

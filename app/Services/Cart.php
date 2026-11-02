@@ -21,6 +21,7 @@ class Cart
         $cart = self::items();
         $cart[$book->id] = min(max(1, ($cart[$book->id] ?? 0) + $qty), max(1, $book->stock), 20);
         session(['cart' => $cart]);
+        Grow\SavedCarts::sync($cart);
         return array_sum($cart);
     }
 
@@ -33,11 +34,13 @@ class Cart
             $cart[$bookId] = min($qty, 20);
         }
         session(['cart' => $cart]);
+        Grow\SavedCarts::sync($cart);
     }
 
     public static function clear(): void
     {
         session()->forget(['cart', 'coupon']);
+        Grow\SavedCarts::sync([]);
     }
 
     /** Lines, totals and any stock problems for a delivery zone. */

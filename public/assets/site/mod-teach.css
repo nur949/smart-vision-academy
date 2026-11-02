@@ -1,0 +1,46 @@
+/* Teacher panel: small additions on top of the admin (Tabler) styles. */
+.teach-top-title { font-weight: 600; font-size: .95rem; margin-right: auto; }
+.teach .adm-top { gap: 12px; }
+
+.t-progress { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.t-progress .bar { flex: 1 1 auto; height: 6px; border-radius: 3px; background: var(--tblr-border-color); overflow: hidden; }
+.t-progress .bar span { display: block; height: 100%; background: var(--tblr-primary); }
+.t-progress.is-low .bar span { background: var(--tblr-danger); }
+.t-progress b { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3ch; text-align: right; }
+
+.t-list { list-style: none; margin: 0; padding: 0; }
+.t-list li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--tblr-border-color); }
+.t-list li:first-child { border-top: 0; }
+.t-list .t-when { flex: 0 0 auto; width: 64px; text-align: center; line-height: 1.15; }
+.t-list .t-when b { display: block; font-size: 1.05rem; }
+.t-list .t-when small { color: var(--tblr-secondary); font-size: .75rem; }
+.t-list .t-main { flex: 1 1 auto; min-width: 0; }
+.t-list .t-main strong { display: block; overflow-wrap: anywhere; }
+.t-list .t-main small { color: var(--tblr-secondary); }
+.t-list .t-act { flex: 0 0 auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.t-doubt { padding: 16px; border-top: 1px solid var(--tblr-border-color); }
+.t-doubt:first-child { border-top: 0; }
+.t-doubt p { margin: 6px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.t-doubt .t-reply { margin: 10px 0 0 16px; padding-left: 12px; border-left: 2px solid var(--tblr-border-color); }
+.t-doubt textarea { font-size: 16px; }
+
+.t-module { border-top: 1px solid var(--tblr-border-color); }
+.t-module:first-child { border-top: 0; }
+.t-module-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; background: var(--tblr-bg-surface-secondary); }
+.t-module-head h3 { margin: 0; font-size: .95rem; flex: 1 1 200px; }
+
+.t-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.t-option { display: flex; align-items: center; gap: 8px; }
+.t-option .form-check-input { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin: 0; }
+.t-option .letter { flex: 0 0 auto; width: 1.5rem; font-weight: 600; text-align: center; }
+
+.t-q { overflow-wrap: anywhere; }
+
+@media (max-width: 575.98px) {
+    .t-list li { flex-wrap: wrap; }
+    .t-list .t-act { width: 100%; justify-content: flex-start; }
+    .teach .form-control, .teach .form-select { font-size: 16px; }
+    .teach .btn { min-height: 44px; }
+    .teach .btn-sm { min-height: 36px; }
+}

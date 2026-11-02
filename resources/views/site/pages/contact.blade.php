@@ -18,7 +18,7 @@
             <div class="ct-info">
                 <p class="ct-small">{{ __('Get in touch') }}</p>
                 @if (setting('email'))<div class="ct-line"><span class="ic">{!! icon('mail') !!}</span><div><small>{{ __('Email us') }}</small><a href="mailto:{{ setting('email') }}">{{ setting('email') }}</a></div></div>@endif
-                @if (setting('phone'))<div class="ct-line"><span class="ic">{!! icon('phone') !!}</span><div><small>{{ __('Mobile number') }}</small><a href="tel:{{ preg_replace('/[^\d+]/', '', setting('phone')) }}">{{ setting('phone') }}</a>@if (setting('phone_2'))<a href="tel:{{ preg_replace('/[^\d+]/', '', setting('phone_2')) }}">{{ setting('phone_2') }}</a>@endif</div></div>@endif
+                @if (setting('phone'))<div class="ct-line"><span class="ic">{!! icon('phone') !!}</span><div><small>{{ __('Mobile number') }}</small><a href="{{ phone_href(setting('phone')) }}">{{ phone_display(setting('phone')) }}</a>@if (setting('phone_2'))<a href="{{ phone_href(setting('phone_2')) }}">{{ phone_display(setting('phone_2')) }}</a>@endif</div></div>@endif
                 @if (setting('whatsapp'))<div class="ct-line"><span class="ic">{!! icon('whatsapp') !!}</span><div><small>WhatsApp</small><a href="https://wa.me/{{ preg_replace('/\D/', '', setting('whatsapp')) }}" target="_blank" rel="noopener">{{ __('Chat with us') }}</a></div></div>@endif
                 @if (setting('address'))<div class="ct-line"><span class="ic">{!! icon('map-pin') !!}</span><div><small>{{ __('Visit') }}</small><b>{{ setting('address') }}</b>@if (setting('office_hours'))<span>{{ __(setting('office_hours')) }}</span>@endif</div></div>@endif
                 <div class="ct-social">

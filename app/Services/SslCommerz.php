@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ActivityLog;
 use App\Models\Enrollment;
+use App\Models\ExamPurchase;
 use App\Models\OnlinePayment;
 use App\Models\Order;
 use App\Support\Notifier;
@@ -46,7 +47,7 @@ class SslCommerz
      *
      * @param  array  $customer  name, email, phone, address, city
      */
-    public static function initiate(Enrollment|Order $payable, float $amount, array $customer, string $product, string $category, bool $physical = false): string
+    public static function initiate(Enrollment|Order|ExamPurchase|\App\Models\EnrollmentInstallment $payable, float $amount, array $customer, string $product, string $category, bool $physical = false): string
     {
         if (! self::enabled()) {
             throw new RuntimeException('Online payment is not set up.');
@@ -175,6 +176,11 @@ class SslCommerz
                 $p->deductStock();
                 ActivityLog::record('payment.online', $p, "Paid online {$fresh->amount} via SSLCommerz ({$fresh->card_type}), {$ref}");
                 Notifier::staff('publications', 'Online payment received: '.$p->order_no, ['Order' => $p->order_no, 'Amount' => money($fresh->amount), 'Reference' => $ref, 'Open' => route('admin.orders.show', $p)]);
+            } elseif ($p instanceof ExamPurchase) {
+                $p->forceFill(['payment_method' => 'sslcommerz', 'sender_number' => $fresh->card_type])->save();
+                \App\Services\ExamCheckout::markPaid($p, $ref);
+            } elseif ($p instanceof \App\Models\EnrollmentInstallment && $p->status !== 'paid') {
+                \App\Services\Grow\Installments::markPaid($p, 'sslcommerz', $ref);
             }
         });
         return $payment->fresh();

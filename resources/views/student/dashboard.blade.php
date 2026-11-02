@@ -40,7 +40,7 @@
 
 @foreach ($enrollments->where('status', 'unpaid') as $e)
     <div class="alert alert-warn" style="display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap">
-        <div><strong>{{ $e->course->title }}</strong> · <code>{{ $e->enrollment_no }}</code><br>{{ __('Your seat is saved. Pay :amount online to open your classes.', ['amount' => money($e->amount)]) }}</div>
+        <div><strong>{{ $e->course->label() }}</strong> · <code>{{ $e->enrollment_no }}</code><br>{{ __('Your seat is saved. Pay :amount online to open your classes.', ['amount' => money($e->amount)]) }}</div>
         <a href="{{ route('payment.enrollment', $e) }}" class="tbtn tbtn-sm tbtn-green">{{ __('Pay online now') }}</a>
     </div>
 @endforeach
@@ -48,7 +48,7 @@
 @foreach ($enrollments->whereIn('status', ['pending', 'correction', 'rejected']) as $e)
     <div class="alert {{ $e->status === 'correction' ? 'alert-warn' : ($e->status === 'rejected' ? 'alert-error' : 'alert-info') }}" style="display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap">
         <div>
-            <strong>{{ $e->course->title }}</strong> · <code>{{ $e->enrollment_no }}</code><br>
+            <strong>{{ $e->course->label() }}</strong> · <code>{{ $e->enrollment_no }}</code><br>
             @if ($e->status === 'pending') {{ __('Payment submitted. We are verifying it and will open your classes soon.') }}
             @elseif ($e->status === 'correction') {{ __('Please correct your payment details. Note: :note', ['note' => $e->remarks]) }}
             @else {{ __('Not approved.') }} {{ $e->remarks }} @endif
@@ -64,6 +64,8 @@
     <div><small>{{ __('Latest merit position') }}</small><strong>@if ($a['rank'])#{{ num($a['rank']['position']) }} <em>/ {{ num($a['rank']['of']) }}</em>@else-@endif</strong></div>
 </div>
 
+@includeIf('student.engage.partials.streak-card')
+
 <section class="lc-block">
     <div class="lc-block-head"><h2>{{ __('Continue learning') }}</h2><a href="{{ route('student.courses') }}" class="ld-link">{{ __('All my courses') }} {!! icon('arrow-right') !!}</a></div>
     @forelse ($active as $e)
@@ -71,7 +73,7 @@
         <a href="{{ route('student.courses.show', $e) }}" class="ld-course">
             <span class="ld-course-media">@if ($e->course->thumbnail)<img src="{{ media($e->course->thumbnail) }}" alt="">@else{!! icon('graduation') !!}@endif</span>
             <span class="ld-course-body">
-                <strong>{{ $e->course->title }}</strong>
+                <strong>{{ $e->course->label() }}</strong>
                 <small>{{ __($e->modeLabel()) }} · {{ $e->batch?->name ?? __('All batches') }}@if ($e->branch) · {{ $e->branch->label() }}@endif</small>
                 <span class="lc-bar ld-bar"><span style="width:{{ $p }}%"></span></span>
                 <small>{{ __(':p% complete', ['p' => num($p)]) }}@if ($e->access_ends_at) · {{ __('Access until :d', ['d' => local_date($e->access_ends_at, 'd M Y')]) }}@endif</small>

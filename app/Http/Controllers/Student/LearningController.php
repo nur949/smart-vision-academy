@@ -84,6 +84,9 @@ class LearningController extends Controller
         $p->completed_at = $request->boolean('undo') ? null : now();
         $p->viewed_at = $p->viewed_at ?? now();
         $p->save();
+        if ($p->completed_at) {
+            \App\Services\Engagement::lessonCompleted($request->user(), $lesson);
+        }
         if ($request->expectsJson()) {
             return response()->json(['completed' => (bool) $p->completed_at]);
         }
@@ -103,7 +106,7 @@ class LearningController extends Controller
     public function material(Request $request, \App\Models\LessonMaterial $material)
     {
         $lesson = $material->lesson;
-        abort_unless($lesson, 404);
+        abort_unless($lesson && $material->isApproved(), 404);
         $this->enrollmentFor($request, $lesson);
         if (! $material->file && $material->url) {
             return redirect()->away($material->url);

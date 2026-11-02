@@ -201,7 +201,13 @@ Route::get('manifest.webmanifest', function () {
     $icon = icon_url() ?: asset('favicon.svg');
     return response()->json([
         'name' => setting('site_name', 'Smart Vision Academy'), 'short_name' => setting('site_short_name', 'Smart Vision'),
-        'start_url' => '/my', 'scope' => '/', 'display' => 'standalone', 'background_color' => '#ffffff', 'theme_color' => '#13235f',
+        'id' => '/', 'start_url' => '/?source=pwa', 'scope' => '/', 'display' => 'standalone', 'lang' => app()->getLocale(), 'background_color' => '#0A0118', 'theme_color' => '#0A0118',
+        'description' => __('Nursing coaching, model tests and books from Smart Vision Academy.'),
+        'shortcuts' => [
+            ['name' => __('My dashboard'), 'url' => '/my'],
+            ['name' => __('All courses'), 'url' => '/all-course'],
+            ['name' => __('Question Bank & Practice'), 'url' => '/question-bank'],
+        ],
         'icons' => [['src' => $icon, 'sizes' => '192x192 512x512', 'type' => str_ends_with($icon, '.svg') ? 'image/svg+xml' : 'image/png', 'purpose' => 'any']],
     ])->header('Content-Type', 'application/manifest+json')->header('Cache-Control', 'public, max-age=86400');
 })->name('manifest');

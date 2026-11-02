@@ -8,7 +8,7 @@
             @if ($n->isNew())<span class="tag tag-orange">{{ __('New') }}</span>@endif
             <span class="tag {{ $n->expires_at && $n->expires_at->isPast() ? 'tag-dark' : 'tag-blue' }}">{{ $n->expires_at && $n->expires_at->isPast() ? __('Expired') : __('Active') }}</span>
             @if ($n->branch)<span class="tag">{{ $n->branch->label() }}</span>@endif
-            @if ($n->course)<span class="tag">{{ \Illuminate\Support\Str::limit($n->course->title, 30) }}</span>@endif
+            @if ($n->course)<span class="tag">{{ \Illuminate\Support\Str::limit($n->course->label(), 30) }}</span>@endif
             @if ($n->attachment)<span class="tag">{!! icon('file-text') !!} {{ __('Attachment') }}</span>@endif
         </span>
         <h3>{{ $n->title }}</h3>

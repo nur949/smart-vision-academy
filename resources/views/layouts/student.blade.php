@@ -22,10 +22,14 @@
     <link rel="stylesheet" href="{{ asset('assets/site/site.css') }}?v={{ filemtime(public_path('assets/site/site.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/student.css') }}?v={{ filemtime(public_path('assets/site/student.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/lms.css') }}?v={{ filemtime(public_path('assets/site/lms.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/site/ph-student.css') }}?v={{ filemtime(public_path('assets/site/ph-student.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/core.css') }}?v={{ filemtime(public_path('assets/site/core.css')) }}">
+    <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-student.css') }}?v={{ filemtime(public_path('assets/site/ph-student.css')) }}">
+    <script nonce="{{ $cspNonce ?? '' }}">(function(){try{var d=document.documentElement,f=localStorage.getItem('sva-font'),t=localStorage.getItem('sva-theme');if(f)d.setAttribute('data-font',f);if(t==='light'){d.setAttribute('data-theme','light');document.querySelectorAll('link[data-night]').forEach(function(l){l.disabled=true;});}}catch(e){}})();</script>
+    @if (config('services.webpush.public_key'))<meta name="vapid-key" content="{{ config('services.webpush.public_key') }}">@endif
+    <link rel="manifest" href="{{ route('manifest') }}">
     @stack('head')
 </head>
-<body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}">
+<body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}" data-signed-in>
 @php
     $me = auth()->user();
     $unread = $me->unreadNotifications()->count();
@@ -39,6 +43,23 @@
         ['student.trainings', ['student.trainings*'], 'award', __('My trainings')],
         ['student.notifications', ['student.notifications'], 'bell', __('Notifications')],
         ['student.profile', ['student.profile'], 'user', __('Profile and password')],
+    ];
+    // Feature modules; each link appears only when its module is installed.
+    $moreNav = [
+        __('My progress') => [
+            ['student.achievements', ['student.achievements*'], 'award', __('My achievements')],
+            ['student.streak', ['student.streak*'], 'zap', __('Study streak')],
+            ['student.notes', ['student.notes*'], 'pen', __('My notes')],
+            ['student.exampro.packs', ['student.exampro.*'], 'layers', __('My test packs')],
+            ['student.grow.index', ['student.grow.*'], 'gift', __('Rewards and installments')],
+        ],
+        __('Study tools') => [
+            ['student.flashcards', ['student.flashcards*'], 'layers', __('My flashcards')],
+            ['student.planner', ['student.planner*'], 'calendar', __('Study planner')],
+            ['student.careplans.index', ['student.careplans.*'], 'clipboard', __('My care plans')],
+            ['student.diary.index', ['student.diary.*'], 'book-open', __('Rotation diary')],
+            ['student.buddy', ['student.buddy*'], 'users', __('Study buddy')],
+        ],
     ];
 @endphp
 <div class="stu">
@@ -58,6 +79,15 @@
             @foreach ($nav as [$route, $match, $ic, $label])
                 <a href="{{ route($route) }}" class="stu-link {{ request()->routeIs(...$match) ? 'active' : '' }}">{!! icon($ic) !!}<span>{{ $label }}</span>@if ($route === 'student.notifications' && $unread)<b class="stu-badge">{{ $unread }}</b>@endif</a>
             @endforeach
+            @foreach ($moreNav as $section => $links)
+                @php $links = array_filter($links, fn ($l) => Route::has($l[0])); @endphp
+                @if ($links)
+                    <div class="stu-sec">{{ $section }}</div>
+                    @foreach ($links as [$route, $match, $ic, $label])
+                        <a href="{{ route($route) }}" class="stu-link {{ request()->routeIs(...$match) ? 'active' : '' }}">{!! icon($ic) !!}<span>{{ $label }}</span></a>
+                    @endforeach
+                @endif
+            @endforeach
             @if (Route::has('qb.progress'))
                 <div class="stu-sec">{{ __('Question Bank') }}</div>
                 <a href="{{ route('qb.progress') }}" class="stu-link {{ request()->routeIs('qb.progress') ? 'active' : '' }}">{!! icon('bar-chart') !!}<span>{{ __('My progress') }}</span></a>
@@ -70,6 +100,9 @@
             <a href="{{ route('exams.index') }}" class="stu-link">{!! icon('timer') !!}<span>{{ __('Free model tests') }}</span></a>
             <a href="{{ route('books.index') }}" class="stu-link">{!! icon('book') !!}<span>{{ __('Shop') }}</span></a>
             <a href="{{ route('resources.index') }}" class="stu-link">{!! icon('file-text') !!}<span>{{ __('Free resources') }}</span></a>
+            @if (Route::has('tools.index'))<a href="{{ route('tools.index') }}" class="stu-link">{!! icon('ruler') !!}<span>{{ __('Study Tools') }}</span></a>@endif
+            @if (Route::has('community.index'))<a href="{{ route('community.index') }}" class="stu-link">{!! icon('message') !!}<span>{{ __('Community') }}</span></a>@endif
+            @if (Route::has('stories.share'))<a href="{{ route('stories.share') }}" class="stu-link">{!! icon('star') !!}<span>{{ __('Share your result') }}</span></a>@endif
         </nav>
         <form method="POST" action="{{ route('logout') }}" class="stu-logout">@csrf<button>{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
     </aside>
@@ -123,7 +156,9 @@
     document.querySelectorAll('[data-side-close]').forEach(b => b.addEventListener('click', () => document.body.classList.remove('side-open')));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('side-open'); });
 </script>
+<script src="{{ asset('assets/site/pwa.js') }}?v={{ filemtime(public_path('assets/site/pwa.js')) }}" defer></script>
 <script src="{{ asset('assets/site/app.js') }}?v={{ filemtime(public_path('assets/site/app.js')) }}" defer></script>
+@stack('alpine')
 <script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.14.8/dist/cdn.min.js" defer></script>
 @stack('scripts')
 </body>

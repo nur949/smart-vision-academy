@@ -131,6 +131,8 @@
 </section>
 @endif
 
+@include('site.grow.partials.home-offer')
+
 {{-- Latest notices, one line each --}}
 @if ($ticker->isNotEmpty())
     <section class="hm-notice">
@@ -171,7 +173,7 @@
     @endphp
     <section class="tsec tsec-tint-blue">
         <div class="container" x-data="tabs" data-default="all">
-            <div class="hm-head" data-reveal><h2>{{ __('What are you preparing for?') }}<span class="hd-cur" aria-hidden="true">_</span></h2><a href="{{ route('courses.index') }}">{{ __('All courses') }}</a></div>
+            <div class="hm-head" data-reveal><h2>{{ __('What are you preparing for?') }}<span class="hd-cur" aria-hidden="true">_</span></h2><span class="hm-head-links">@if (Route::has('guide.finder'))<a href="{{ route('guide.finder') }}">{!! icon('compass') !!} {{ __('Which course is right for me?') }}</a>@endif<a href="{{ route('courses.index') }}">{{ __('All courses') }}</a></span></div>
             <div class="ct-tabs" data-reveal role="tablist" aria-label="{{ __('Course categories') }}" @click="pick" @keydown="onKey">
                 <button type="button" role="tab" data-tab="all" class="is-active" aria-selected="true">{!! icon('trophy') !!} {{ __('Popular') }}</button>
                 @foreach ($liveCats as $g)
@@ -205,7 +207,7 @@
                         @foreach ($batches as $b)
                             <li>
                                 <span class="d">@if ($b->start_date)<b>{{ local_date($b->start_date, 'd') }}</b>{{ local_date($b->start_date, 'M') }}@else<b>-</b>@endif</span>
-                                <a href="{{ route('courses.show', $b->course->slug) }}"><strong>{{ $b->course->title }}</strong><small>{{ $b->name }}@if ($b->schedule) · {{ $b->schedule }}@endif</small></a>
+                                <a href="{{ route('courses.show', $b->course->slug) }}"><strong>{{ $b->course->label() }}</strong><small>{{ $b->name }}@if ($b->schedule) · {{ $b->schedule }}@endif</small></a>
                             </li>
                         @endforeach
                     </ul>
@@ -229,8 +231,38 @@
     </section>
 @endif
 
+{{-- Free demo class: the admin's video, else the first course with a sample class --}}
+@php
+    $demoVideo = setting('home_demo_video') ?: cache()->remember('home_demo_video', 600, fn () => \App\Models\Course::active()->whereNotNull('intro_video')->where('intro_video', '!=', '')->orderByDesc('is_featured')->value('intro_video')
+        ?: \App\Models\Lesson::active()->where('is_preview', true)->whereNotNull('video_url')->whereHas('module.course', fn ($c) => $c->active())->value('video_url'));
+@endphp
+@if ($demoVideo && video_embed($demoVideo))
+    <section class="tsec">
+        <div class="container hm-demo">
+            <div class="hm-demo-copy" data-reveal>
+                <h2 class="hm-h2">{{ __(setting('home_demo_title', 'Watch a free demo class')) }}<span class="hd-cur" aria-hidden="true">_</span></h2>
+                <p>{{ __(setting('home_demo_text', 'See how our teachers explain a topic before you enroll. Real class, real teacher, no sign-up needed.')) }}</p>
+                <div class="hm-demo-actions">
+                    <a href="{{ route('courses.index') }}" class="tbtn tbtn-purple">{{ __('See all courses') }}</a>
+                    @if (Route::has('guide.schedule'))<a href="{{ route('guide.schedule') }}" class="hm-demo-link">{!! icon('calendar') !!} {{ __('Live class schedule') }}</a>@endif
+                </div>
+            </div>
+            <div data-reveal>@include('site.partials.lite-video', ['url' => $demoVideo, 'title' => __(setting('home_demo_title', 'Watch a free demo class'))])</div>
+        </div>
+    </section>
+@endif
+
+{{-- Today's question (changes daily); the older single sample question is the fallback --}}
+@php $hasDailyQuestion = \App\Services\DailyQuestion::enabled() && \App\Services\DailyQuestion::today(); @endphp
+@if ($hasDailyQuestion)
+    @include('site.engage.partials.daily-question')
+@endif
+
+{{-- Free scholarship test --}}
+<div class="container hm-promo-wrap">@include('site.grow.partials.scholarship-promo')</div>
+
 {{-- Try one question --}}
-@if ($sampleQ)
+@if ($sampleQ && ! $hasDailyQuestion)
     <section class="tsec tsec-tint-lav">
         <div class="container hm-try">
             <div class="hm-try-copy" data-reveal>
@@ -298,8 +330,22 @@
                 </div>
                 <button type="button" class="ml-arrow next" data-next aria-label="{{ __('Next') }}">{!! icon('chevron-right') !!}</button>
             </div>
+            @if (Route::has('stories.index'))
+                <div class="hm-more-links">
+                    <a href="{{ route('stories.index') }}" class="tbtn tbtn-ghostdark">{{ __('See all success stories') }} {!! icon('arrow-right') !!}</a>
+                    @if (Route::has('stories.share'))<a href="{{ route('stories.share') }}" class="hm-demo-link">{!! icon('star') !!} {{ __('Passed with us? Share your result') }}</a>@endif
+                </div>
+            @endif
         </div>
     </section>
+@endif
+
+@include('site.content.partials.google-reviews')
+@include('site.content.partials.youtube-latest')
+
+{{-- Free PDF for a phone number --}}
+@if (\App\Models\LeadMagnet::active()->whereNotNull('file')->exists())
+    <section class="tsec"><div class="container">@include('site.grow.partials.lead-magnet')</div></section>
 @endif
 
 {{-- Teachers --}}

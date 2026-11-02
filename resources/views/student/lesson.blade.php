@@ -16,7 +16,7 @@
 
 @section('dash')
 <div class="ll-head">
-    <a href="{{ route('student.courses.show', $enrollment) }}" class="lc-back">{!! icon('arrow-left') !!} {{ $enrollment->course->title }}</a>
+    <a href="{{ route('student.courses.show', $enrollment) }}" class="lc-back">{!! icon('arrow-left') !!} {{ $enrollment->course->label() }}</a>
     <div class="ll-head-row">
         <div>
             <small class="lc-l-no">{{ $lesson->module->subject?->name ? $lesson->module->subject->name.' · ' : '' }}{{ $lesson->module->title }}@if ($number) · {{ __('Lecture no-:n', ['n' => num(str_pad($number, 2, '0', STR_PAD_LEFT))]) }}@endif</small>
@@ -66,6 +66,8 @@
             </div>
         @endif
 
+        @includeIf('student.engage.partials.lesson-notes', ['lesson' => $lesson])
+
         @if ($lesson->file || $materials->isNotEmpty())
             <section class="lc-block">
                 <div class="lc-block-head"><h2>{{ __('Lecture materials') }}</h2></div>
@@ -75,7 +77,7 @@
                             <span class="ll-mat-ic m-pdf">{!! icon('file-text') !!}</span>
                             <strong>{{ __('Lecture sheet') }}</strong>
                             <a href="{{ route('student.lessons.file', $lesson) }}" target="_blank" rel="noopener" class="tbtn tbtn-sm tbtn-ghostdark">{{ __('Open') }}</a>
-                            @if ($lesson->allow_download)<a href="{{ route('student.lessons.file', [$lesson, 'download' => 1]) }}" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="{{ __('Download') }}">{!! icon('download') !!}</a>@endif
+                            @if ($lesson->allow_download)<a href="{{ route('student.lessons.file', [$lesson, 'download' => 1]) }}" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="{{ __('Download') }}">{!! icon('download') !!}</a><button type="button" class="tbtn tbtn-sm tbtn-ghostdark" data-offline-save data-url="{{ route('student.lessons.file', $lesson) }}" data-title="{{ $lesson->title }}" aria-label="{{ __('Save offline') }}" title="{{ __('Save offline') }}">{!! icon('cloud') !!}</button>@endif
                         </div>
                     @endif
                     @foreach ($materials as $mat)
@@ -83,7 +85,7 @@
                             <span class="ll-mat-ic {{ $mat->file ? 'm-doc' : 'm-link' }}">{!! icon($mat->file ? 'file-text' : 'link') !!}</span>
                             <strong>{{ $mat->title }}</strong>
                             <a href="{{ route('student.materials.show', $mat) }}" target="_blank" rel="noopener" class="tbtn tbtn-sm tbtn-ghostdark">{{ __('Open') }}</a>
-                            @if ($mat->file && $mat->allow_download)<a href="{{ route('student.materials.show', [$mat, 'download' => 1]) }}" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="{{ __('Download') }}">{!! icon('download') !!}</a>@endif
+                            @if ($mat->file && $mat->allow_download)<a href="{{ route('student.materials.show', [$mat, 'download' => 1]) }}" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="{{ __('Download') }}">{!! icon('download') !!}</a><button type="button" class="tbtn tbtn-sm tbtn-ghostdark" data-offline-save data-url="{{ route('student.materials.show', $mat) }}" data-title="{{ $mat->title }}" aria-label="{{ __('Save offline') }}" title="{{ __('Save offline') }}">{!! icon('cloud') !!}</button>@endif
                         </div>
                     @endforeach
                 </div>
@@ -107,6 +109,8 @@
         @endif
 
         @if ($lesson->body)<section class="lc-block"><div class="prose">{!! $lesson->body !!}</div></section>@endif
+
+        @include('student.community.lesson-chat', ['lesson' => $lesson])
 
         @if (! $embed && ! $lesson->file && $materials->isEmpty() && ! $lesson->body && ! $lesson->exam && $lesson->type !== 'live')
             <div class="lc-block ll-soon">{!! icon($lesson->typeIcon()) !!}<h3>{{ __('Content coming soon') }}</h3><p>{{ __('Your instructor has not uploaded this lesson yet. You will see it here as soon as it is published.') }}</p></div>

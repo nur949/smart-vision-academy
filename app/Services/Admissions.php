@@ -47,8 +47,11 @@ class Admissions
         $methods = PaymentMethod::for('courses');
         $method = $methods->firstWhere('code', $input['payment_method'] ?? null);
         $online = ! $free && $method?->code === 'sslcommerz';
+        // Referral, group, credit and installment offers; the fee math lives in Grow\Offers.
+        $quote = \App\Services\Grow\Offers::quote($course, $user, $input, false);
+        $quote = self::withScholarship($quote, $user, $course);
         if ($online) {
-            $input['amount'] = $course->price();
+            $input['amount'] = $quote['due_now'];
         }
         $data = Validator::make($input + ['payment_proof' => $proof], [
             'name' => 'required|string|max:120',
@@ -76,6 +79,9 @@ class Admissions
             'transaction_id.regex' => 'Transaction ID can contain only letters, numbers and dashes.',
             'agree.accepted' => __('Please confirm the information is correct.'),
         ])->validate();
+        if ($quote['errors']) {
+            throw ValidationException::withMessages($quote['errors']);
+        }
 
         $phone = bd_phone($data['phone']);
         if (! $phone) {
@@ -99,7 +105,7 @@ class Admissions
         }
         $user->save();
 
-        $enrollment = Enrollment::create([
+        $enrollment = \Illuminate\Support\Facades\DB::transaction(fn () => tap(Enrollment::create([
             'enrollment_no' => Numbering::enrollment(),
             'user_id' => $user->id, 'course_id' => $course->id, 'batch_id' => $data['batch_id'] ?? null,
             'branch_id' => $data['branch_id'] ?? null,
@@ -112,7 +118,7 @@ class Admissions
             'transaction_id' => $trx,
             'payment_proof' => $proof ? Uploader::store($proof, 'payment-proofs', true) : null,
             'paid_at' => $online ? null : now(),
-        ]);
+        ]), fn (Enrollment $e) => [\App\Services\Grow\Offers::attach($e, $quote), self::claimScholarship($quote, $e)]));
         if ($online) {
             ActivityLog::record('enrollment.submit', $enrollment, "Student applied (online payment): {$enrollment->enrollment_no} for {$course->title}");
 
@@ -128,5 +134,37 @@ class Admissions
         Notifier::person($user->email, 'Application received: '.$enrollment->enrollment_no, "Thank you for applying to {$course->title}.\n\nEnrollment ID: {$enrollment->enrollment_no}\n\nOur admission team will verify your payment and open your classes. You will get a notification when it is done.");
 
         return $enrollment;
+    }
+    /**
+     * Scholarship test waiver on top of the Grow offers, held within the scholarship cap.
+     * Only priced here; the award is claimed right before the enrollment is created.
+     */
+    protected static function withScholarship(array $quote, User $user, Course $course): array
+    {
+        $offer = $quote['net'] > 0 ? \App\Services\Scholarship::quote($user, $course, (float) $quote['net']) : null;
+        if (! $offer) {
+            return $quote;
+        }
+        $quote['scholarship'] = $offer['award'];
+        $quote['scholarship_saving'] = $offer['saving'];
+        $quote['net'] = round($offer['price']);
+        if ($quote['plan'] === 'installments' && $quote['installments']) {
+            $quote['installments'] = \App\Services\Grow\Installments::split($quote['net'], count($quote['installments']));
+        }
+        $quote['due_now'] = $quote['plan'] === 'installments' && $quote['installments'] ? $quote['installments'][0]['amount'] : $quote['net'];
+
+        return $quote;
+    }
+
+    /** Runs inside the enrollment transaction, so a failed admission releases the award. */
+    protected static function claimScholarship(array $quote, Enrollment $enrollment): void
+    {
+        if (empty($quote['scholarship'])) {
+            return;
+        }
+        if (! \App\Services\Scholarship::claim($quote['scholarship'])) {
+            throw ValidationException::withMessages(['course' => __('Your scholarship was already used on another admission. Please submit again.')]);
+        }
+        \App\Services\Scholarship::attach($quote['scholarship'], $enrollment->id);
     }
 }

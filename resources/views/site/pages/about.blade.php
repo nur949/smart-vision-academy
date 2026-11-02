@@ -79,4 +79,5 @@
     <div class="sv-branches">@foreach ($branches as $b)@include('site.more.branch-card', ['branch' => $b])@endforeach</div>
 </div></section>
 @endif
+@include('site.content.partials.google-reviews')
 @endsection

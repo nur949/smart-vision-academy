@@ -53,8 +53,14 @@ class CourseController extends Controller
                 default => null,
             };
         }
+        if (isset(Course::LEVELS[$level = (string) $request->get('level')])) {
+            $query->where('level', $level);
+        }
+        if ($band = Course::DURATIONS[(string) $request->get('duration')] ?? null) {
+            $query->whereBetween('duration_months', [$band[1], $band[2]]);
+        }
         if ($q = trim((string) $request->get('q'))) {
-            $query->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('excerpt', 'like', "%$q%")->orWhere('code', 'like', "%$q%"));
+            $query->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('title_bn', 'like', "%$q%")->orWhere('excerpt', 'like', "%$q%")->orWhere('code', 'like', "%$q%"));
         }
         match ($request->get('sort')) {
             'price_low' => $query->orderByRaw('COALESCE(discount_fee, fee) asc'),
@@ -73,6 +79,12 @@ class CourseController extends Controller
 
     public function show(string $slug)
     {
+        // Duplicate courses were folded into one; old links keep working.
+        $merged = Course::where('slug', $slug)->where('is_active', false)->whereNotNull('merged_into_id')->with('mergedInto:id,slug,is_active')->first();
+        if ($merged?->mergedInto?->is_active) {
+            return redirect()->route('courses.show', $merged->mergedInto->slug, 301);
+        }
+
         $course = Course::active()->where('slug', $slug)->with([
             'category.parent', 'programme', 'year', 'subject', 'instructor',
             'openBatches', 'bundledBook', 'modules' => fn ($q) => $q->active()->whereNull('batch_id')->with(['subject', 'lessons' => fn ($l) => $l->active()->withCount('materials')]),
@@ -98,10 +110,14 @@ class CourseController extends Controller
         $user = $request->user();
         $enrolled = $user->enrollments()->where('course_id', $course->id)->whereIn('status', ['approved', 'completed', 'expired'])->exists();
         abort_unless($enrolled, 403, __('Only enrolled students can review this course.'));
-        $data = $request->validate(['rating' => 'required|integer|min:1|max:5', 'body' => 'required|string|min:10|max:1000']);
+        $data = $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'body' => 'required|string|min:10|max:1000',
+            'display_mode' => 'nullable|in:'.implode(',', array_keys(\App\Models\CourseReview::DISPLAY_MODES)),
+        ]);
         \App\Models\CourseReview::updateOrCreate(
             ['course_id' => $course->id, 'user_id' => $user->id],
-            ['name' => $user->name, 'rating' => $data['rating'], 'body' => clean_dashes($data['body']), 'is_approved' => false]
+            ['name' => $user->name, 'rating' => $data['rating'], 'body' => clean_dashes($data['body']), 'is_approved' => false, 'is_verified' => $enrolled, 'display_mode' => $data['display_mode'] ?? 'full']
         );
         return back()->with('success', __('Thank you. Your review will appear after approval.'));
     }

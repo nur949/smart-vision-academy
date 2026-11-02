@@ -150,6 +150,7 @@ $config = [
             'fields' => [
                 'title' => ['type' => 'text', 'label' => 'Course title', 'rules' => 'required|max:200', 'col' => 8],
                 'code' => ['type' => 'code_upper', 'label' => 'Course code', 'rules' => 'nullable|max:40', 'col' => 4],
+                'title_bn' => ['type' => 'text', 'label' => 'Course title in Bangla', 'rules' => 'nullable|max:200', 'help' => 'Shown to visitors browsing in Bangla. Leave empty to show the English title.'],
                 'slug' => ['type' => 'slug', 'label' => 'URL', 'source' => 'title'],
                 'category_id' => ['type' => 'belongs', 'label' => 'Coaching category', 'model' => Models\Category::class, 'display' => 'full_name', 'order_by' => 'parent_id', 'scope' => ['type', 'course'], 'col' => 6],
                 'instructor_id' => $instructor + ['col' => 6],
@@ -157,6 +158,7 @@ $config = [
                 'academic_year_id' => $year,
                 'subject_id' => $subject,
                 'excerpt' => ['type' => 'textarea', 'label' => 'Short summary', 'rows' => 2, 'help' => 'Shown on course cards.'],
+                'excerpt_bn' => ['type' => 'textarea', 'label' => 'Short summary in Bangla', 'rows' => 2],
                 'description' => ['type' => 'richtext', 'label' => 'About the course'],
                 'syllabus' => ['type' => 'richtext', 'label' => 'Syllabus'],
                 'eligibility' => ['type' => 'textarea', 'label' => 'Eligibility', 'rows' => 3],
@@ -166,17 +168,24 @@ $config = [
                 'faqs' => ['type' => 'keyvalue', 'label' => 'Course FAQs', 'key_label' => 'Question', 'value_label' => 'Answer'],
                 'thumbnail' => ['type' => 'image', 'label' => 'Course image', 'help' => '1200 x 675 px works best.'],
                 'hero_image' => ['type' => 'image', 'label' => 'Header background photo', 'help' => 'Wide photo without text, about 1600 x 700 px. Leave empty to use a photo for the category.'],
-                'intro_video' => ['type' => 'url', 'label' => 'Intro video link (YouTube)'],
+                'intro_video' => ['type' => 'url', 'label' => 'Sample class video (YouTube, Vimeo or Drive)', 'help' => 'Shown on the course page as "Watch a sample class". A lesson marked Preview with a video is used when this is empty.'],
                 'whatsapp_group_url' => ['type' => 'url', 'label' => 'WhatsApp group link', 'help' => 'Shown only to approved students of this course.', 'col' => 6],
+                'telegram_group_url' => ['type' => 'url', 'label' => 'Telegram group link', 'col' => 6],
+                'facebook_group_url' => ['type' => 'url', 'label' => 'Facebook group link', 'col' => 6],
+                'discord_url' => ['type' => 'url', 'label' => 'Discord server link', 'col' => 6],
                 'bundled_book_id' => ['type' => 'belongs', 'label' => 'Printed book included with the course', 'model' => Models\Book::class, 'display' => 'title', 'order_by' => 'title', 'col' => 6, 'help' => 'An order for this book is created when the enrollment is approved.'],
                 'fee' => ['type' => 'money', 'label' => 'Course fee', 'rules' => 'required', 'default' => 0, 'group' => 'Fees and seats'],
                 'discount_fee' => ['type' => 'money', 'label' => 'Discounted fee', 'group' => 'Fees and seats', 'help' => 'Optional. Leave empty for no discount.'],
                 'seats' => ['type' => 'number', 'label' => 'Total seats', 'group' => 'Fees and seats', 'help' => 'Leave empty for unlimited.'],
                 'deadline' => ['type' => 'date', 'label' => 'Admission deadline', 'group' => 'Fees and seats'],
+                'allow_installments' => ['type' => 'toggle', 'label' => 'Allow installment payment', 'group' => 'Fees and seats'],
+                'installment_count' => ['type' => 'select', 'label' => 'Number of installments', 'options' => [2 => '2', 3 => '3'], 'default' => 2, 'group' => 'Fees and seats'],
                 'access_days' => ['type' => 'number', 'label' => 'Access duration (days)', 'group' => 'Fees and seats', 'help' => 'LMS access closes this many days after approval. Empty = until the batch ends.'],
                 'needs_bnmc' => ['type' => 'toggle', 'label' => 'Ask for BNMC registration details', 'group' => 'Fees and seats'],
                 'mode' => ['type' => 'select', 'label' => 'Mode', 'options' => T::COURSE_MODES, 'default' => 'online', 'group' => 'Details'],
                 'duration' => ['type' => 'text', 'label' => 'Duration', 'group' => 'Details', 'help' => 'For example: 4 months'],
+                'duration_months' => ['type' => 'decimal', 'label' => 'Duration in months (for the filter)', 'group' => 'Details', 'help' => 'For example 4, or 1.5 for six weeks.'],
+                'level' => ['type' => 'select', 'label' => 'Level', 'options' => Models\Course::LEVELS, 'group' => 'Details'],
                 'class_count' => ['type' => 'number', 'label' => 'Number of classes', 'group' => 'Details'],
                 'exam_count' => ['type' => 'number', 'label' => 'Number of exams', 'group' => 'Details'],
                 'is_featured' => $featured,
@@ -209,6 +218,10 @@ $config = [
                 'start_date' => ['type' => 'date', 'label' => 'Start date', 'col' => 6],
                 'end_date' => ['type' => 'date', 'label' => 'End date', 'col' => 6],
                 'schedule' => ['type' => 'text', 'label' => 'Class schedule', 'help' => 'For example: Sat, Mon, Wed 8:00 PM to 9:30 PM'],
+                'whatsapp_group_url' => ['type' => 'url', 'label' => 'WhatsApp group link', 'help' => 'Overrides the course link for this batch.', 'col' => 6, 'group' => 'Batch groups'],
+                'telegram_group_url' => ['type' => 'url', 'label' => 'Telegram group link', 'col' => 6, 'group' => 'Batch groups'],
+                'facebook_group_url' => ['type' => 'url', 'label' => 'Facebook group link', 'col' => 6, 'group' => 'Batch groups'],
+                'discord_url' => ['type' => 'url', 'label' => 'Discord server link', 'col' => 6, 'group' => 'Batch groups'],
                 'is_open' => ['type' => 'toggle', 'label' => 'Admission open', 'default' => true, 'group' => 'Publishing'],
                 'is_active' => $active,
             ],
@@ -1266,6 +1279,10 @@ $config = [
                 'email' => ['type' => 'email', 'label' => 'Email', 'col' => 6],
                 'hours' => ['type' => 'text', 'label' => 'Office hours', 'col' => 6],
                 'map_url' => ['type' => 'url', 'label' => 'Map link'],
+                'map_embed_url' => ['type' => 'url', 'label' => 'Google Maps embed link', 'help' => 'In Google Maps: Share, Embed a map, copy only the src link. Shown on the branch page.'],
+                'latitude' => ['type' => 'decimal', 'label' => 'Latitude', 'col' => 6],
+                'longitude' => ['type' => 'decimal', 'label' => 'Longitude', 'col' => 6],
+                'intro' => ['type' => 'textarea', 'label' => 'Branch page intro', 'rows' => 3],
                 'is_active' => $active,
             ],
         ],
@@ -1296,9 +1313,9 @@ $config = [
     ],
 ];
 
-// Feature modules keep their admin screens in config/admin-modules/*.php, each returning
+// Feature modules keep their admin screens in modules/admin/*.php, each returning
 // ['menu' => [group => items], 'resources' => [...]], so this file stays manageable.
-foreach (glob(__DIR__.'/admin-modules/*.php') ?: [] as $moduleFile) {
+foreach (glob(dirname(__DIR__).'/modules/admin/*.php') ?: [] as $moduleFile) {
     $module = require $moduleFile;
     foreach ($module['menu'] ?? [] as $group => $items) {
         $config['menu'][$group] = array_merge($config['menu'][$group] ?? [], $items);

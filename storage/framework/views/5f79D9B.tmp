@@ -1,0 +1,11 @@
+
+<?php if(! empty($late)): ?>
+    <?php if (! $__env->hasRenderedOnce('grow-css-late')): $__env->markAsRenderedOnce('grow-css-late');
+$__env->startPush('alpine'); ?><link rel="stylesheet" href="<?php echo e(asset('assets/site/mod-grow.css')); ?>?v=<?php echo e(filemtime(public_path('assets/site/mod-grow.css'))); ?>"><?php $__env->stopPush(); endif; ?>
+<?php else: ?>
+    <?php if (! $__env->hasRenderedOnce('grow-css')): $__env->markAsRenderedOnce('grow-css');
+$__env->startPush('head'); ?><link rel="stylesheet" href="<?php echo e(asset('assets/site/mod-grow.css')); ?>?v=<?php echo e(filemtime(public_path('assets/site/mod-grow.css'))); ?>"><?php $__env->stopPush(); endif; ?>
+<?php endif; ?>
+<?php if (! $__env->hasRenderedOnce('grow-js')): $__env->markAsRenderedOnce('grow-js');
+$__env->startPush('alpine'); ?><script src="<?php echo e(asset('assets/site/mod-grow.js')); ?>?v=<?php echo e(filemtime(public_path('assets/site/mod-grow.js'))); ?>" defer></script><?php $__env->stopPush(); endif; ?>
+<?php /**PATH D:\Fara IT\SMART VISION ACADEMY\resources\views/site/grow/partials/assets.blade.php ENDPATH**/ ?>

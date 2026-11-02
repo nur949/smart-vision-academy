@@ -42,6 +42,7 @@
 
             <h2 style="font-size:1.25rem" class="mt-3">{{ __('Payment') }}</h2>
             @include('site.partials.payment-fields', ['methods' => $methods, 'amount' => $summary['total'], 'allowCod' => $codAllowed && ($zone === 'inside' || (string) setting('cod_outside_dhaka', '1') === '1')])
+            @include('site.grow.partials.checkout-extras')
 
             <div class="field mt-2"><label for="note">{{ __('Order note') }}</label><textarea class="textarea" id="note" name="note" rows="2" style="min-height:70px" placeholder="{{ __('Delivery time, landmark') }}">{{ old('note') }}</textarea></div>
             @if (setting('checkout_note'))<div class="alert alert-info small">{{ setting('checkout_note') }}</div>@endif

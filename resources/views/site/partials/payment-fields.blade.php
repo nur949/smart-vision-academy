@@ -21,7 +21,7 @@
 @foreach ($methods as $m)
     <div class="pay-detail" data-pay-detail="{{ $m->code }}" hidden>
         @if ($m->account_number)
-            <div>{!! __('Send :amount to this :method :type:', ['amount' => '<strong>'.e(isset($amount) ? money($amount) : __('the amount')).'</strong>', 'method' => e($m->name), 'type' => e(strtolower($m->account_type ?: __('account')))]) !!}</div>
+            <div>{!! __('Send :amount to this :method :type:', ['amount' => '<strong data-pay-amount>'.e(isset($amount) ? money($amount) : __('the amount')).'</strong>', 'method' => e($m->name), 'type' => e(strtolower($m->account_type ?: __('account')))]) !!}</div>
             <div class="mt-1 d-flex" style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
                 <strong class="acc">{{ $m->account_number }}</strong>
                 <button type="button" class="btn btn-sm btn-outline" data-copy="{{ $m->account_number }}">{{ __('Copy') }}</button>
@@ -33,6 +33,7 @@
 @endforeach
 @if (! empty($allowCod))
     <div class="pay-detail" data-pay-detail="cod" hidden>{{ __('Pay the courier in cash when your books arrive. Please keep the exact amount ready.') }}</div>
+    <p class="small muted mt-1">{{ __('Cash on delivery is for printed books only. Course fees are paid by bKash, Nagad, bank or card.') }}</p>
 @endif
 
 <div data-pay-needs class="mt-2">

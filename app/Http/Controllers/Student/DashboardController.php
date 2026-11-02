@@ -145,7 +145,7 @@ class DashboardController extends Controller
             })
             ->where(fn ($q) => $q->whereNotNull('lessons.file')->orWhereHas('materials'))
             ->with(['module.course', 'materials'])->select('lessons.*', 'modules.course_id')->get();
-        $byCourse = $lessons->groupBy(fn ($l) => $l->module->course->title);
+        $byCourse = $lessons->groupBy(fn ($l) => $l->module->course->label());
 
         return view('student.materials', compact('byCourse'));
     }

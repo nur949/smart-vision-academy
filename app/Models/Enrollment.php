@@ -24,6 +24,7 @@ class Enrollment extends Model
     protected $casts = [
         'admission' => 'array', 'amount' => 'decimal:2', 'paid_at' => 'datetime', 'access_starts_at' => 'datetime',
         'access_ends_at' => 'datetime', 'completed_at' => 'datetime', 'verified_at' => 'datetime',
+        'pricing' => 'array', 'suspended_at' => 'datetime', 'payment_reminded_at' => 'datetime',
     ];
 
     public function user()
@@ -67,6 +68,9 @@ class Enrollment extends Model
         if ($this->status === 'approved' && $this->isExpired()) {
             return 'Expired';
         }
+        if ($this->status === 'approved' && $this->suspended_at) {
+            return 'Paused: installment overdue';
+        }
 
         return self::STATUSES[$this->status] ?? ucfirst($this->status);
     }
@@ -78,7 +82,7 @@ class Enrollment extends Model
 
     public function grantsAccess(): bool
     {
-        return $this->status === 'approved' && ! $this->isExpired();
+        return $this->status === 'approved' && ! $this->isExpired() && ! $this->suspended_at;
     }
 
     /** Student may edit the payment details while pending or after a correction request. */

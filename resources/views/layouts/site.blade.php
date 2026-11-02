@@ -32,6 +32,7 @@
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @endif
     <link rel="manifest" href="{{ route('manifest') }}">
+    @if (config('services.webpush.public_key'))<meta name="vapid-key" content="{{ config('services.webpush.public_key') }}">@endif
     @stack('robots')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,13 +48,16 @@
     <link rel="stylesheet" href="{{ asset('assets/site/more.css') }}?v={{ filemtime(public_path('assets/site/more.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/unify.css') }}?v={{ filemtime(public_path('assets/site/unify.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/color.css') }}?v={{ filemtime(public_path('assets/site/color.css')) }}">
-    {{-- Night theme: generated dark surfaces for the older layers, then the theme itself --}}
-    <link rel="stylesheet" href="{{ asset('assets/site/ph-auto.css') }}?v={{ filemtime(public_path('assets/site/ph-auto.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/site/ph-theme.css') }}?v={{ filemtime(public_path('assets/site/ph-theme.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/site/ph-courses.css') }}?v={{ filemtime(public_path('assets/site/ph-courses.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/site/ph-shop.css') }}?v={{ filemtime(public_path('assets/site/ph-shop.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/site/ph-qb.css') }}?v={{ filemtime(public_path('assets/site/ph-qb.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/site/ph-pages.css') }}?v={{ filemtime(public_path('assets/site/ph-pages.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/site/core.css') }}?v={{ filemtime(public_path('assets/site/core.css')) }}">
+    {{-- Night theme: generated dark surfaces for the older layers, then the theme itself. Off in light reading mode. --}}
+    <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-auto.css') }}?v={{ filemtime(public_path('assets/site/ph-auto.css')) }}">
+    <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-theme.css') }}?v={{ filemtime(public_path('assets/site/ph-theme.css')) }}">
+    <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-courses.css') }}?v={{ filemtime(public_path('assets/site/ph-courses.css')) }}">
+    <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-shop.css') }}?v={{ filemtime(public_path('assets/site/ph-shop.css')) }}">
+    <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-qb.css') }}?v={{ filemtime(public_path('assets/site/ph-qb.css')) }}">
+    <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-pages.css') }}?v={{ filemtime(public_path('assets/site/ph-pages.css')) }}">
+    {{-- Apply the reader's saved text size and light/dark choice before the first paint. --}}
+    <script nonce="{{ $cspNonce ?? '' }}">(function(){try{var d=document.documentElement,f=localStorage.getItem('sva-font'),t=localStorage.getItem('sva-theme');if(f)d.setAttribute('data-font',f);if(t==='light'){d.setAttribute('data-theme','light');document.querySelectorAll('link[data-night]').forEach(function(l){l.disabled=true;});}}catch(e){}})();</script>
     @stack('head')
     @if ($ga = setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>
@@ -64,7 +68,7 @@
     @endif
     <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(['@'.'context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $siteName, 'url' => url('/'), 'logo' => logo_url(), 'email' => setting('email'), 'telephone' => setting('phone'), 'address' => setting('address')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
-<body class="@yield('body_class') lang-{{ app()->getLocale() }}">
+<body class="@yield('body_class') lang-{{ app()->getLocale() }}" @auth data-signed-in @endauth>
 <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
 
 @php
@@ -75,6 +79,54 @@
     $noticeSeen = $me?->notices_seen_at ?? request()->cookie('notices_seen');
     $noticeDot = $latestNotice && (! $noticeSeen || \Illuminate\Support\Carbon::parse($latestNotice)->gt(\Illuminate\Support\Carbon::parse($noticeSeen)));
     $otherLocale = is_bn() ? 'en' : 'bn';
+    // Menu groups shared by the desktop dropdowns and the phone drawer. Feature pages appear once their module is installed.
+    $navLink = fn (string $route, string $icon, string $label) => Route::has($route) ? [$route, $icon, $label] : null;
+    $navCoaching = array_filter([
+        $navLink('guide.finder', 'compass', 'Which course is right for me?'),
+        $navLink('guide.schedule', 'calendar', 'Live class schedule'),
+        $navLink('courses.fees', 'receipt', 'Course fees'),
+        $navLink('branch.index', 'map-pin', 'Branches'),
+    ]);
+    $navPractice = array_filter([
+        $navLink('qb.hub', 'clipboard', 'Question Bank & Practice'),
+        $navLink('exampro.hub', 'timer', 'Exam System'),
+        $navLink('exampro.daily', 'zap', 'Daily 10 MCQ'),
+        $navLink('exampro.free', 'clipboard-check', 'Weekly free model test'),
+        $navLink('exampro.scholarship', 'award', 'Scholarship test'),
+        $navLink('engage.leaderboard', 'trophy', 'Weekly leaderboard'),
+        $navLink('tools.index', 'ruler', 'Study Tools'),
+    ]);
+    $navCareer = array_filter([
+        $navLink('career', 'briefcase', 'Careers & Research'),
+        $navLink('trainings.index', 'award', 'Professional Training'),
+        $navLink('abroad.index', 'plane', 'Abroad guide'),
+        $navLink('salary.index', 'wallet', 'Nurse salary scale'),
+        $navLink('examcal.index', 'calendar', 'Exam calendar'),
+        $navLink('govnotice.index', 'flag', 'Govt notices'),
+    ]);
+    $navMore = array_filter([
+        'Learn' => array_filter([
+            $navLink('resources.index', 'file-text', 'Free Resources'),
+            $navLink('blog.index', 'pen', 'Blog and study tips'),
+            $navLink('gk.index', 'book', 'GK Affairs'),
+            $navLink('news.index', 'image', 'News & Activities'),
+        ]),
+        'Community' => array_filter([
+            $navLink('community.index', 'users', 'Community'),
+            $navLink('forum.index', 'message', 'Doubt forum'),
+            $navLink('webinars.index', 'video', 'Weekly webinar'),
+            $navLink('stories.index', 'star', 'Success stories'),
+            $navLink('stories.results', 'bar-chart', 'Results'),
+            $navLink('alumni.index', 'globe', 'Where our students are now'),
+        ]),
+        'Academy' => array_filter([
+            $navLink('notices.index', 'bell', 'Notices'),
+            $navLink('about', 'building', 'About Us'),
+            $navLink('faq', 'help', 'FAQ'),
+            $navLink('links.index', 'qr', 'Official Links & QR'),
+            $navLink('contact', 'phone', 'Contact'),
+        ]),
+    ]);
 @endphp
 
 <header class="site-header tn" data-header>
@@ -135,32 +187,43 @@
                     @foreach ($navCategories ?? [] as $cat)
                         <a href="{{ route('courses.index', ['category' => $cat->slug]) }}">{!! icon($cat->icon ?? 'graduation') !!} {{ $cat->label() }}</a>
                     @endforeach
+                    @if ($navCoaching)<span class="drop-sep"></span>@endif
+                    @foreach ($navCoaching as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
                 </div>
             </div>
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
-            <a href="{{ route('qb.hub') }}" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*') ? 'active' : '' }}">{{ __('Question Bank & Practice') }}</a>
             <div class="nav-item has-drop">
-                <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research', 'trainings.*') ? 'active' : '' }}">{{ __('nav.career') }} {!! icon('chevron-down', 'icon caret') !!}</a>
+                <a href="{{ route('qb.hub') }}" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*', 'exampro.*', 'engage.*', 'tools.*') ? 'active' : '' }}">{{ __('Question Bank & Practice') }} {!! icon('chevron-down', 'icon caret') !!}</a>
                 <div class="drop">
-                    <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Careers & Research') }}</a>
-                    <a href="{{ route('trainings.index') }}">{!! icon('award') !!} {{ __('Professional Training') }}</a>
+                    @foreach ($navPractice as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
                 </div>
             </div>
             <div class="nav-item has-drop">
-                <button type="button" class="nav-link {{ request()->routeIs('resources.*', 'news.*', 'notices.*', 'about', 'links.*', 'contact') ? 'active' : '' }}">{{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</button>
+                <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research', 'trainings.*') ? 'active' : '' }}">{{ __('nav.career') }} {!! icon('chevron-down', 'icon caret') !!}</a>
                 <div class="drop">
-                    <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free Resources') }}</a>
-                    <a href="{{ route('news.index') }}">{!! icon('image') !!} {{ __('News & Activities') }}</a>
-                    <a href="{{ route('gk.index') }}">{!! icon('book') !!} {{ __('GK Affairs') }}</a>
-                    <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notices') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
-                    <a href="{{ route('about') }}">{!! icon('building') !!} {{ __('About Us') }}</a>
-                    <a href="{{ route('links.index') }}">{!! icon('qr') !!} {{ __('Official Links & QR') }}</a>
-                    <a href="{{ route('contact') }}">{!! icon('phone') !!} {{ __('Contact') }}</a>
+                    @foreach ($navCareer as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
+                </div>
+            </div>
+            <div class="nav-item has-drop">
+                <button type="button" class="nav-link {{ request()->routeIs('resources.*', 'news.*', 'notices.*', 'about', 'links.*', 'contact', 'faq', 'gk.*', 'blog.*', 'community.*', 'forum.*', 'webinars.*', 'stories.*', 'alumni.*') ? 'active' : '' }}">{{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</button>
+                <div class="drop drop-wide">
+                    @foreach ($navMore as $group => $links)
+                        <div class="drop-col">
+                            <span class="drop-h">{{ __($group) }}</span>
+                            @foreach ($links as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}@if ($r === 'notices.index' && $noticeDot)<i class="tn-dot"></i>@endif</a>@endforeach
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </nav>
 
         <div class="tn-actions">
+            <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
+                <button type="button" class="icon-btn rp-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Reading preferences') }}" title="{{ __('Reading preferences') }}">{{ is_bn() ? 'ক' : 'Aa' }}</button>
+                <div class="nb-pop rp-pop" x-show="open" x-transition.origin.top.right x-cloak>
+                    @include('site.partials.reading-prefs')
+                </div>
+            </div>
             <a href="{{ route('locale', $otherLocale) }}" class="tn-lang" title="{{ $otherLocale === 'en' ? __('Switch to English') : 'বাংলায় দেখুন' }}">{{ $otherLocale === 'en' ? 'EN' : 'বাং' }}</a>
 
             <div class="nb-pop-wrap" x-data="miniCart" data-cart-initial="{{ cart_count() }}" @keydown.escape.window="close" @click.outside="close">
@@ -219,7 +282,8 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}" class="tn-login">{{ __('Log in') }}</a>
+                <a href="{{ route('login') }}" class="tn-signin">{{ __('Log in') }}</a>
+                <a href="{{ route('register') }}" class="tn-login">{{ __('Sign up') }}</a>
             @endauth
             <button type="button" class="icon-btn menu-btn" data-drawer-open aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
         </div>
@@ -244,32 +308,33 @@
                 @foreach ($navCategories as $group)
                     <a href="{{ route('courses.index', ['category' => $group->slug]) }}" class="sub">{{ $group->label() }}</a>
                 @endforeach
+                @foreach ($navCoaching as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
             </details>
             <a href="{{ route('home') }}">{!! icon('home') !!} {{ __('Home') }}</a>
             <a href="{{ route('books.index') }}">{!! icon('book') !!} {{ __('Publications') }}</a>
-            <a href="{{ route('qb.hub') }}">{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }}</a>
+            <details>
+                <summary>{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
+                @foreach ($navPractice as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
+            </details>
             <details>
                 <summary>{!! icon('briefcase') !!} {{ __('nav.career') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
-                <a href="{{ route('career') }}" class="sub">{{ __('Careers & Research') }}</a>
-                <a href="{{ route('trainings.index') }}" class="sub">{{ __('Professional Training') }}</a>
+                @foreach ($navCareer as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
             </details>
             <details>
                 <summary>{!! icon('grid') !!} {{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</summary>
-                <a href="{{ route('resources.index') }}" class="sub">{{ __('Free Resources') }}</a>
-                <a href="{{ route('news.index') }}" class="sub">{{ __('News & Activities') }}</a>
-                <a href="{{ route('gk.index') }}" class="sub">{{ __('GK Affairs') }}</a>
-                <a href="{{ route('notices.index') }}" class="sub">{{ __('Notices') }}</a>
-                <a href="{{ route('about') }}" class="sub">{{ __('About Us') }}</a>
-                <a href="{{ route('links.index') }}" class="sub">{{ __('Official Links & QR') }}</a>
-                <a href="{{ route('contact') }}" class="sub">{{ __('Contact') }}</a>
+                @foreach ($navMore as $group => $links)
+                    @foreach ($links as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
+                @endforeach
             </details>
             <a href="{{ route('locale', $otherLocale) }}">{!! icon('globe') !!} {{ $otherLocale === 'en' ? 'English' : 'বাংলা' }}</a>
         </nav>
+        <div class="drawer-prefs">@include('site.partials.reading-prefs')</div>
         <div class="drawer-foot">
             @auth
                 <a href="{{ $me->isStaff() ? route('admin.dashboard') : route('student.dashboard') }}" class="btn btn-primary btn-block">{!! icon('graduation') !!} {{ __('Dashboard') }}</a>
             @else
-                <a href="{{ route('login') }}" class="btn btn-primary btn-block">{{ __('Log in') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-primary btn-block">{{ __('Sign up free') }}</a>
+                <a href="{{ route('login') }}" class="btn btn-outline btn-block">{{ __('Log in') }}</a>
             @endauth
         </div>
     </aside>
@@ -316,6 +381,7 @@
             <div>
                 <h3>{{ __('Academy') }}</h3>
                 <a href="{{ route('about') }}">{{ __('About Us') }}</a>
+                <a href="{{ route('faq') }}">{{ __('FAQ') }}</a>
                 <a href="{{ route('news.index') }}">{{ __('News & Activities') }}</a>
                 <a href="{{ route('notices.index') }}">{{ __('Notices') }}</a>
                 <a href="{{ route('links.index') }}">{{ __('Official Links & QR') }}</a>
@@ -324,11 +390,11 @@
             </div>
             <div class="tf-contact">
                 <h3>{{ __('Contact us') }}</h3>
-                @if (setting('phone'))<p>{!! icon('phone') !!} <a href="tel:{{ preg_replace('/[^\d+]/', '', setting('phone')) }}">{{ setting('phone') }}</a></p>@endif
+                @if (setting('phone'))<p>{!! icon('phone') !!} <a href="{{ phone_href(setting('phone')) }}">{{ phone_display(setting('phone')) }}</a></p>@endif
                 @if (setting('email'))<p>{!! icon('mail') !!} <a href="mailto:{{ setting('email') }}">{{ setting('email') }}</a></p>@endif
                 @if (setting('address'))<p>{!! icon('map-pin') !!} <span>{{ setting('address') }}</span></p>@endif
                 @foreach (cache()->remember('footer_branches_v2', 600, fn () => \App\Models\Branch::active()->ordered()->get()->map(fn ($b) => ['name' => $b->name, 'name_bn' => $b->name_bn, 'phone' => $b->phone])->all()) as $fb)
-                    <p class="tf-branch">{!! icon('building') !!} <span><b>{{ is_bn() && $fb['name_bn'] ? $fb['name_bn'] : $fb['name'] }}</b>@if ($fb['phone']) · <a href="tel:{{ preg_replace('/[^\d+]/', '', $fb['phone']) }}">{{ $fb['phone'] }}</a>@endif</span></p>
+                    <p class="tf-branch">{!! icon('building') !!} <span><b>{{ is_bn() && $fb['name_bn'] ? $fb['name_bn'] : $fb['name'] }}</b>@if ($fb['phone']) · <a href="{{ phone_href($fb['phone']) }}">{{ phone_display($fb['phone']) }}</a>@endif</span></p>
                 @endforeach
                 <div class="socials">
                     @foreach (['facebook' => 'facebook', 'youtube' => 'youtube', 'linkedin' => 'linkedin'] as $key => $ic)
@@ -344,14 +410,15 @@
                 @foreach ($footerPayments as $pm)
                     <span class="pm" title="{{ __($pm->name) }}">@if ($pm->logo)<img src="{{ media($pm->logo) }}" alt="{{ __($pm->name) }}" width="72" height="36" loading="lazy">@else{{ __($pm->name) }}@endif</span>
                 @endforeach
-                @if (setting('cod_enabled'))<span class="pm" title="{{ __('Cash on delivery') }}"><img src="{{ asset('uploads/seed/payments/cod.svg') }}" alt="{{ __('Cash on delivery') }}" width="72" height="36" loading="lazy"></span>@endif
+                @if (setting('cod_enabled'))<span class="pm" title="{{ __('Cash on delivery (printed books only)') }}"><img src="{{ asset('uploads/seed/payments/cod.svg') }}" alt="{{ __('Cash on delivery') }}" width="72" height="36" loading="lazy"></span>@endif
             </div>
+            @if (setting('cod_enabled'))<small class="pay-note">{{ __('Cash on delivery is for printed books only. Course fees are paid online or by bKash, Nagad or Rocket.') }}</small>@endif
         </div>
     </div>
     <div class="footer-bottom">
         <div class="container footer-bottom-inner">
-            <span>&copy; {{ num(now()->year) }} {{ $siteName }}. {{ __('All rights reserved.') }}</span>
-            <span>{{ __('Developed by') }} <a href="https://faraitltd.com" target="_blank" rel="noopener">Fara IT Fusion Ltd.</a></span>
+            <span class="fb-copy">&copy; {{ num(now()->year) }} <strong>{{ $siteName }}</strong>. {{ __('All rights reserved.') }}</span>
+            <span class="fb-dev">{{ __('Developed by') }} <a href="https://faraitltd.com" target="_blank" rel="noopener">Fara IT Fusion Ltd.</a></span>
         </div>
     </div>
 </footer>
@@ -361,10 +428,14 @@
     @if (setting('whatsapp'))<a href="https://wa.me/{{ preg_replace('/\D/', '', setting('whatsapp')) }}" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp">{!! icon('whatsapp') !!}</a>@endif
 </div>
 
+@include('site.grow.partials.wa-prompt')
+@include('site.grow.partials.popup')
+
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="{{ asset('assets/site/pwa.js') }}?v={{ filemtime(public_path('assets/site/pwa.js')) }}" defer></script>
 <script src="{{ asset('assets/site/site.js') }}?v={{ filemtime(public_path('assets/site/site.js')) }}"></script>
 <script src="{{ asset('assets/site/app.js') }}?v={{ filemtime(public_path('assets/site/app.js')) }}" defer></script>
 {{-- Module Alpine components register on alpine:init, so they must load before Alpine itself. --}}

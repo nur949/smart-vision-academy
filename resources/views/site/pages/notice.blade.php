@@ -14,7 +14,7 @@
             <div style="display:flex;gap:.7rem;flex-wrap:wrap" class="mt-3">
                 @if ($notice->attachment)<a href="{{ media($notice->attachment) }}" target="_blank" rel="noopener" class="btn btn-primary">{!! icon('download') !!} {{ __('Download attachment') }}</a>@endif
                 @if ($notice->external_url)<a href="{{ $notice->external_url }}" target="_blank" rel="noopener" class="btn btn-outline">{!! icon('external') !!} {{ __('Open link') }}</a>@endif
-                @if ($notice->course)<a href="{{ $notice->course->url() }}" class="btn btn-outline">{!! icon('graduation') !!} {{ $notice->course->title }}</a>@endif
+                @if ($notice->course)<a href="{{ $notice->course->url() }}" class="btn btn-outline">{!! icon('graduation') !!} {{ $notice->course->label() }}</a>@endif
             </div>
         </article>
         <aside>

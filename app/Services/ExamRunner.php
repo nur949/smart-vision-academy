@@ -83,6 +83,7 @@ class ExamRunner
         $attempt->forceFill(['submitted_at' => now(), 'duration_seconds' => max(1, (int) $attempt->started_at->diffInSeconds($end))])->save();
         $attempt->score();
         $attempt->exam->recalculateMerit();
+        \App\Services\Engagement::examFinished($attempt);
         return $attempt->refresh();
     }
 }

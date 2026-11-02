@@ -13,6 +13,16 @@ class ExamAttempt extends Model
 
     protected $hidden = ['token'];
 
+    protected static function booted(): void
+    {
+        // Scholarship tests award their fee waiver the moment an attempt is fully marked.
+        static::saved(function (ExamAttempt $attempt) {
+            if ($attempt->status === 'marked' && $attempt->user_id && $attempt->wasChanged('status')) {
+                \App\Services\Scholarship::awardFor($attempt);
+            }
+        });
+    }
+
     protected $casts = [
         'question_order' => 'array', 'option_orders' => 'array', 'started_at' => 'datetime', 'deadline_at' => 'datetime',
         'submitted_at' => 'datetime', 'passed' => 'boolean',

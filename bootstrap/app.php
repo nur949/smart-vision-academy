@@ -12,8 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Class-based commands in app/Console/Commands (closures stay in routes/console.php).
+    ->withCommands()
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn (Request $r) => $r->is(config('app.admin_path').'*') ? route('admin.login') : route('login'));
+        $middleware->redirectGuestsTo(fn (Request $r) => $r->is(config('app.admin_path').'*', 'teach*') ? route('admin.login') : route('login'));
         $middleware->redirectUsersTo(fn (Request $r) => $r->user()?->isStaff() ? route('admin.dashboard') : route('student.dashboard'));
         $middleware->alias([
             'staff' => \App\Http\Middleware\EnsureStaff::class,

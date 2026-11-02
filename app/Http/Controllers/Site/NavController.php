@@ -27,7 +27,7 @@ class NavController extends Controller
 
         $courses = Course::active()->with('category')->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('code', 'like', $like)->orWhere('excerpt', 'like', $like))
             ->orderByDesc('is_featured')->limit(5)->get()
-            ->map(fn ($c) => ['title' => $c->title, 'meta' => trim(($c->category?->label() ?? __('Course')).' · '.($c->isFree() ? __('Free') : money($c->price()))), 'url' => $c->url(), 'img' => $c->thumbnail ? media($c->thumbnail) : null]);
+            ->map(fn ($c) => ['title' => $c->label(), 'meta' => trim(($c->category?->label() ?? __('Course')).' · '.($c->isFree() ? __('Free') : money($c->price()))), 'url' => $c->url(), 'img' => $c->thumbnail ? media($c->thumbnail) : null]);
         $books = Book::active()->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('author', 'like', $like)->orWhere('isbn', 'like', $like))
             ->limit(4)->get()
             ->map(fn ($b) => ['title' => $b->title, 'meta' => money($b->price()).($b->stock > 0 ? '' : ' · '.__('Out of stock')), 'url' => route('books.show', $b->slug), 'img' => $b->cover ? media($b->cover) : null]);

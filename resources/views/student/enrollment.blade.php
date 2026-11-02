@@ -2,7 +2,7 @@
 @section('title', __('Application :no', ['no' => $enrollment->enrollment_no]))
 
 @section('dash')
-<div class="dash-head"><div><span class="kicker">{{ __('Application') }}</span><h1>{{ $enrollment->course->title }}</h1></div></div>
+<div class="dash-head"><div><span class="kicker">{{ __('Application') }}</span><h1>{{ $enrollment->course->label() }}</h1></div></div>
 
 <div class="panel">
     <div class="sum-row"><span>{{ __('Enrollment ID') }}</span><strong><code>{{ $enrollment->enrollment_no }}</code></strong></div>

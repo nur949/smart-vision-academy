@@ -77,6 +77,7 @@
     </div>
 
     <div class="col-lg-5">
+        @includeIf('admin.grow.enrollment-panel', ['e' => $e])
         @if (in_array($e->status, ['pending', 'correction', 'rejected']))
             <form method="POST" action="{{ route('admin.enrollments.action', $e) }}" class="card mb-3 border-teal">
                 @csrf

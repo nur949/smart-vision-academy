@@ -45,3 +45,14 @@ Schedule::call(function () {
         $a->exam->recalculateMerit();
     });
 })->everyFiveMinutes()->name('auto-submit-attempts');
+
+// "Live class in one hour" reminder (in-app notice, browser push, SMS when the gateway is on).
+Schedule::command('classes:remind')->everyFiveMinutes()->name('class-reminders')->withoutOverlapping();
+
+// Feature modules.
+Schedule::command('stories:invite')->dailyAt('10:00')->name('stories-invite')->withoutOverlapping();
+Schedule::command('exampro:daily-mcq')->dailyAt('06:00')->name('daily-mcq')->withoutOverlapping();
+Schedule::command('community:webinar-reminders')->everyFifteenMinutes()->name('webinar-reminders')->withoutOverlapping();
+Schedule::command('reminders:abandoned')->everyFifteenMinutes()->name('abandoned-reminders')->withoutOverlapping();
+Schedule::command('installments:remind')->dailyAt('10:00')->name('installment-reminders')->withoutOverlapping();
+Schedule::command('govnotices:fetch')->everySixHours()->name('govnotices-fetch')->withoutOverlapping();

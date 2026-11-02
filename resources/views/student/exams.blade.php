@@ -26,7 +26,7 @@
                     <td>@if ($a->resultVisible() && $a->passed !== null)<span class="tag {{ $a->passed ? 'tag-green' : 'tag-red' }}">{{ $a->passed ? __('Pass') : __('Fail') }}</span>@else - @endif</td>
                     <td class="small">{{ $a->resultVisible() ? num($a->correct).' / '.num($a->wrong) : '-' }}</td>
                     <td>{{ $a->resultVisible() && $a->merit_position ? '#'.num($a->merit_position) : '-' }}</td>
-                    <td><a href="{{ $a->status === 'in_progress' ? route('exams.take', $a->token) : route('exams.result', $a->attempt_code) }}" class="link-arrow">{{ $a->status === 'in_progress' ? __('Continue') : __('View') }} {!! icon('arrow-right') !!}</a></td>
+                    <td><a href="{{ $a->status === 'in_progress' ? route('exams.take', $a->token) : route('exams.result', $a->attempt_code) }}" class="link-arrow">{{ $a->status === 'in_progress' ? __('Continue') : __('View') }} {!! icon('arrow-right') !!}</a>@if ($a->resultVisible() && Route::has('student.exampro.analytics'))<a href="{{ route('student.exampro.analytics', $a) }}" class="link-arrow d-block small">{{ __('Analytics') }}</a>@endif</td>
                 </tr>
             @empty
                 <tr><td colspan="8" class="center muted" style="padding:2rem">{{ __('No attempts yet.') }}</td></tr>

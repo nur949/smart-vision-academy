@@ -172,6 +172,19 @@
       };
     });
 
+    /* Video facade: shows a poster and only loads the player iframe when the visitor presses play. */
+    Alpine.data('liteVideo', function () {
+      return {
+        playing: false, src: '',
+        get idle() { return !this.playing; },
+        play: function () {
+          var url = this.$root.dataset.src || '';
+          this.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'autoplay=1';
+          this.playing = true;
+        },
+      };
+    });
+
     /* Cart page: quantity steps, typed quantities, remove and coupon all save through AJAX and redraw the cart. */
     Alpine.data('cartPage', function () {
       var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };

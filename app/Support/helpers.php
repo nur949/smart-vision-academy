@@ -123,6 +123,25 @@ if (! function_exists('bd_phone')) {
     }
 }
 
+if (! function_exists('phone_display')) {
+    /** One display format for every phone on the site: +880 1711-000000. Non-mobile numbers are shown as entered. */
+    function phone_display(?string $phone): string
+    {
+        $mobile = bd_phone($phone);
+
+        return $mobile ? '+880 '.substr($mobile, 1, 4).'-'.substr($mobile, 5) : trim((string) $phone);
+    }
+}
+
+if (! function_exists('phone_href')) {
+    function phone_href(?string $phone): string
+    {
+        $mobile = bd_phone($phone);
+
+        return 'tel:'.($mobile ? '+880'.substr($mobile, 1) : preg_replace('/[^\d+]/', '', (string) $phone));
+    }
+}
+
 if (! function_exists('accent')) {
     /** Escape a heading and turn *word* into a highlighted span. */
     function accent(?string $text): string

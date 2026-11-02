@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NeedsApproval;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class Question extends Model
 {
+    use NeedsApproval;
+
     public const TYPES = ['mcq' => 'MCQ', 'written' => 'Written'];
 
     public const DIFFICULTY = ['easy' => 'Easy', 'medium' => 'Medium', 'hard' => 'Hard'];
@@ -23,7 +26,13 @@ class Question extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['options' => 'array', 'is_active' => 'boolean', 'marks' => 'decimal:2', 'fact_date' => 'date', 'explanation_reviewed' => 'boolean'];
+    protected $casts = ['options' => 'array', 'is_active' => 'boolean', 'marks' => 'decimal:2', 'fact_date' => 'date', 'explanation_reviewed' => 'boolean', 'reviewed_at' => 'datetime'];
+
+    /** Every student-facing question query filters on is_active, so a pending question stays inactive. */
+    protected function approvalGatesActive(): bool
+    {
+        return true;
+    }
 
     public function subject()
     {

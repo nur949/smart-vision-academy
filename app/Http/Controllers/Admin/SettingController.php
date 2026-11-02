@@ -56,6 +56,16 @@ class SettingController extends Controller
         foreach ($fields as $key => $f) {
             $current = Setting::firstOrNew(['key' => $key]);
             $old = $current->value;
+            // Secret fields are never sent back to the browser, so an empty box means "keep the saved value".
+            if (! empty($f['secret']) && ! $request->filled($key)) {
+                if (! $request->boolean("remove_$key")) {
+                    continue;
+                }
+                $current->value = null;
+                $current->save();
+                $changed[] = $key;
+                continue;
+            }
             switch ($f['type']) {
                 case 'image':
                     if ($request->hasFile($key)) {

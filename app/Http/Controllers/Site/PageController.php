@@ -23,6 +23,7 @@ use App\Support\Mailer;
 use App\Support\Notifier;
 use App\Support\Numbering;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -208,9 +209,32 @@ class PageController extends Controller
         foreach (Page::where('is_active', true)->get(['slug', 'updated_at']) as $p) {
             $urls->push([route('page', $p->slug), $p->updated_at, '0.3']);
         }
+        // Feature-module landing pages, then the modules that list their own detail pages.
+        foreach ([
+            'guide.finder' => '0.7', 'guide.schedule' => '0.6', 'gk.index' => '0.6', 'tools.index' => '0.8', 'tools.reference' => '0.7',
+            'tools.clinical' => '0.6', 'exampro.hub' => '0.8', 'exampro.daily' => '0.7', 'exampro.free' => '0.7', 'exampro.scholarship' => '0.7',
+            'engage.leaderboard' => '0.6', 'community.index' => '0.6', 'forum.index' => '0.7', 'webinars.index' => '0.6', 'alumni.index' => '0.5',
+            'stories.index' => '0.7', 'stories.success' => '0.6', 'stories.results' => '0.6',
+        ] as $name => $prio) {
+            if (Route::has($name)) {
+                $urls->push([route($name), null, $prio]);
+            }
+        }
+        foreach ([
+            [\App\Support\ContentSitemap::class, 'urls'],
+            [\App\Http\Controllers\Site\ToolStudyController::class, 'sitemapUrls'],
+            [\App\Support\ClinicalTools::class, 'sitemap'],
+            [\App\Http\Controllers\Site\ToolReferenceController::class, 'sitemapUrls'],
+        ] as $source) {
+            if (is_callable($source)) {
+                $urls = $urls->merge(collect($source())->map(fn ($u) => array_values((array) $u) + [null, null, '0.5']));
+            }
+        }
+
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-        foreach ($urls as [$loc, $mod, $prio]) {
-            $xml .= '<url><loc>'.e($loc).'</loc>'.($mod ? '<lastmod>'.$mod->toAtomString().'</lastmod>' : '').'<priority>'.$prio.'</priority></url>';
+        foreach ($urls->unique(fn ($u) => $u[0]) as [$loc, $mod, $prio]) {
+            $mod = is_string($mod) ? \Illuminate\Support\Carbon::parse($mod) : $mod;
+            $xml .= '<url><loc>'.e($loc).'</loc>'.($mod ? '<lastmod>'.$mod->toAtomString().'</lastmod>' : '').'<priority>'.($prio ?: '0.5').'</priority></url>';
         }
         $xml .= '</urlset>';
 

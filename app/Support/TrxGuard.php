@@ -16,6 +16,8 @@ class TrxGuard
         'enrollments' => ['rejected', 'cancelled'],
         'orders' => ['cancelled'],
         'training_registrations' => ['rejected', 'cancelled'],
+        'enrollment_installments' => ['unpaid', 'cancelled'],
+        'exam_purchases' => ['failed', 'cancelled'],
     ];
 
     public static function inUse(?string $trx, ?string $exceptTable = null, ?int $exceptId = null): bool

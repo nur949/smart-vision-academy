@@ -19,6 +19,11 @@ class Exam extends Model
 
     public const RESULT_MODES = ['instant' => 'Instantly after submitting', 'manual' => 'When an admin publishes it'];
 
+    /** Special runs of the exam system: the Friday free test and the pre-admission scholarship test. */
+    public const KINDS = ['standard' => 'Standard', 'weekly' => 'Weekly free model test', 'scholarship' => 'Scholarship test'];
+
+    public const TIERS = ['free' => 'Free', 'paid' => 'Paid (pack or subscription)'];
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -120,11 +125,14 @@ class Exam extends Model
         if ($this->ends_at && $this->ends_at->isPast()) {
             return __('This exam has ended.');
         }
-        if ($this->access !== 'public' && ! $user) {
+        if (($this->access !== 'public' || $this->needsLogin()) && ! $user) {
             return 'login';
         }
         if ($this->is_practice && $this->created_by !== $user?->id) {
             return __('This practice set belongs to another student.');
+        }
+        if ($this->tier === 'paid' && ! $user->isStaff()) {
+            return \App\Services\ExamAccess::allows($user, $this) ? null : __('This is a paid test. Get a test pack or the monthly subscription to take it.');
         }
         if ($this->access === 'course' && ! $user->isStaff() && ! $user->hasCourseAccess($this->course_id, $this->batch_id)) {
             return __('This exam is only for approved students of :course.', ['course' => $this->course?->title ?? __('the course')]);
@@ -147,8 +155,23 @@ class Exam extends Model
     }
 
     /** Free (public), Member (any login) or Premium (course access). */
+    /** Weekly, scholarship and paid tests collect the student's account (lead capture). */
+    public function needsLogin(): bool
+    {
+        return $this->tier === 'paid' || in_array($this->kind, ['weekly', 'scholarship'], true);
+    }
+
+    public function packs()
+    {
+        return $this->belongsToMany(ExamPack::class, 'exam_pack_exam');
+    }
+
     public function accessTier(): string
     {
+        if ($this->tier === 'paid') {
+            return 'Premium';
+        }
+
         return match ($this->access) {
             'public' => 'Free',
             'login' => 'Member',

@@ -1,13 +1,14 @@
 @extends('layouts.site')
 @section('body_class', 'pg-courses')
-@section('title', __('Enroll: :t', ['t' => $course->title]))
+@section('title', __('Enroll: :t', ['t' => $course->label()]))
 @push('robots')<meta name="robots" content="noindex">@endpush
 
 @section('content')
+@php $sch = auth()->user() ? \App\Services\Scholarship::quote(auth()->user(), $course, $course->price()) : null; @endphp
 @include('site.partials.page-hero', [
-    'crumbs' => ['Coaching' => route('courses.index'), $course->title => route('courses.show', $course->slug), 'Admission' => null],
+    'crumbs' => ['Coaching' => route('courses.index'), $course->label() => route('courses.show', $course->slug), 'Admission' => null],
     'kicker' => 'Admission form',
-    'title' => $course->title,
+    'title' => $course->label(),
     'text' => 'Fill in your details and payment information. Your classes open after we verify the payment.',
 ])
 
@@ -73,12 +74,13 @@
                 </div>
             @endif
 
+            @include('site.grow.partials.enroll-offers')
             @unless ($course->isFree())
                 <h2 style="font-size:1.25rem" class="mt-3">{{ num(3) }}. {{ __('Payment') }}</h2>
                 @if ($methods->isEmpty())
                     <div class="alert alert-warn">{{ __('Online payment details are not set up yet. Please call :phone to complete admission.', ['phone' => setting('phone')]) }}</div>
                 @else
-                    @include('site.partials.payment-fields', ['methods' => $methods, 'amount' => $course->price(), 'withAmount' => true])
+                    @include('site.partials.payment-fields', ['methods' => $methods, 'amount' => $sch['price'] ?? $course->price(), 'withAmount' => true])
                 @endif
             @endunless
 
@@ -86,16 +88,18 @@
             <label class="check mb-3"><input type="checkbox" name="agree" value="1" required @checked(old('agree'))> <span>{{ __('I confirm the information above is correct. I understand classes open after payment verification.') }}</span></label>
             <button class="btn btn-accent btn-lg btn-block">{{ __('Submit application') }} {!! icon('arrow-right') !!}</button>
         </form>
+        @include('site.grow.partials.enroll-group-form')
 
         <aside class="summary-card">
             <h3>{{ __('Course summary') }}</h3>
             <div style="display:flex;gap:.8rem;align-items:center;margin-bottom:1rem">
                 <span class="res-icon" style="background:var(--teal-soft);color:var(--teal)">{!! icon('graduation') !!}</span>
-                <strong style="color:var(--ink);line-height:1.35">{{ $course->title }}</strong>
+                <strong style="color:var(--ink);line-height:1.35">{{ $course->label() }}</strong>
             </div>
             <div class="sum-row"><span>{{ __('Course fee') }}</span><span>{{ money($course->fee) }}</span></div>
             @if ($course->hasDiscount())<div class="sum-row"><span>{{ __('Discount') }}</span><span>-{{ money($course->fee - $course->price()) }}</span></div>@endif
-            <div class="sum-row total"><span>{{ __('To pay') }}</span><span>{{ money($course->price()) }}</span></div>
+            @if ($sch)<div class="sum-row"><span>{{ __('Scholarship (:p%)', ['p' => num($sch['award']->percent)]) }}</span><span>-{{ money($sch['saving']) }}</span></div>@endif
+            <div class="sum-row total"><span>{{ __('To pay') }}</span><span>{{ money($sch['price'] ?? $course->price()) }}</span></div>
             <ul class="include-list">
                 <li>{!! icon('check-circle') !!} {{ __('You get an Enrollment ID right away') }}</li>
                 <li>{!! icon('check-circle') !!} {{ __('We verify the transaction, usually within a few hours') }}</li>

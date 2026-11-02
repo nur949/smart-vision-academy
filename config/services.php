@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Browser push (PWA). Generate the pair once per site; changing it drops every existing subscription.
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', 'mailto:info@smartvisionacademy.com'),
+    ],
+
 ];

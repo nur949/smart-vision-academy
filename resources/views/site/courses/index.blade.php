@@ -44,6 +44,20 @@
                     <option value="paid" @selected(request('price') === 'paid')>{{ __('Paid') }}</option>
                 </select>
             </form>
+            <form method="GET" class="tl-sort">
+                @foreach (request()->except(['level', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+                <select name="level" class="select" data-autosubmit aria-label="{{ __('Level') }}">
+                    <option value="">{{ __('All levels') }}</option>
+                    @foreach (\App\Models\Course::LEVELS as $k => $l)<option value="{{ $k }}" @selected(request('level') === $k)>{{ __($l) }}</option>@endforeach
+                </select>
+            </form>
+            <form method="GET" class="tl-sort">
+                @foreach (request()->except(['duration', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+                <select name="duration" class="select" data-autosubmit aria-label="{{ __('Duration') }}">
+                    <option value="">{{ __('Any duration') }}</option>
+                    @foreach (\App\Models\Course::DURATIONS as $k => $d)<option value="{{ $k }}" @selected(request('duration') === $k)>{{ __($d[0]) }}</option>@endforeach
+                </select>
+            </form>
             <span class="tl-count">{{ __(':count courses', ['count' => num($courses->total())]) }}</span>
             <form method="GET" class="tl-sort">
                 @foreach (request()->except(['sort', 'page']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach

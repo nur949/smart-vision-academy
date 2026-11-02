@@ -10,7 +10,7 @@
         </div>
         <div>
             <div class="chips"><span class="tag {{ $e->grantsAccess() ? 'tag-green' : ($e->isEditable() ? 'tag-orange' : 'tag-red') }}">{{ __($e->statusLabel()) }}</span><code class="small">{{ $e->enrollment_no }}</code></div>
-            <h3 class="mt-1">{{ $e->course->title }}</h3>
+            <h3 class="mt-1">{{ $e->course->label() }}</h3>
             <div class="small muted">{{ $e->batch?->name ?? __('Batch to be assigned') }} @if ($e->access_ends_at) · {{ __('Access until :date', ['date' => local_date($e->access_ends_at)]) }} @endif</div>
             @if ($e->grantsAccess())@php $p = $e->progress(); @endphp<div class="progress"><span style="width:{{ $p }}%"></span></div><div class="small muted">{{ __(':p% complete', ['p' => num($p)]) }}</div>@endif
         </div>

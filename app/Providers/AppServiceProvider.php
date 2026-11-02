@@ -43,6 +43,32 @@ class AppServiceProvider extends ServiceProvider
         // Own bucket: the default throttle key is shared per user, so answering questions would starve the heartbeat.
         RateLimiter::for('qb-ping', fn (Request $r) => Limit::perMinute(6)->by('qb-ping:'.($r->user()?->id ?: $r->ip())));
 
+        // Every in-app notice a student gets is mirrored to their subscribed browsers.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Notifications\Events\NotificationSent::class, function ($event) {
+            if ($event->channel !== 'database' || ! $event->notification instanceof \App\Notifications\StudentNotice || ! $event->notifiable instanceof \App\Models\User) {
+                return;
+            }
+            try {
+                \App\Services\WebPushService::toUser($event->notifiable, $event->notification->title, $event->notification->message, $event->notification->url);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+
+        // Daily 10 MCQ: in-app notices already went out; add browser push and, when the gateway is on, SMS.
+        \Illuminate\Support\Facades\Event::listen(\App\Events\DailyMcqReady::class, function ($event) {
+            try {
+                $ids = \App\Models\User::where('daily_mcq_alerts', true)->pluck('id');
+                \App\Services\WebPushService::toUsers($ids, 'Today\'s '.$event->questionCount.' MCQ are ready', 'Answer them in ten minutes and keep your streak going.', route('exampro.daily'));
+                if (\App\Services\Sms::enabled() && (string) setting('sms_daily_mcq', '0') === '1') {
+                    \App\Models\User::whereIn('id', $ids)->whereNotNull('phone')->pluck('phone')
+                        ->each(fn ($phone) => \App\Services\Sms::send($phone, 'Smart Vision: today\'s '.$event->questionCount.' MCQ are ready. '.route('exampro.daily')));
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+
         View::composer('layouts.site', function ($view) {
             static $data = null;
             $data ??= [

@@ -12,8 +12,18 @@ class Course extends Model
 
     protected $guarded = ['id'];
 
+    public const LEVELS = ['beginner' => 'Beginner', 'intermediate' => 'Intermediate', 'advanced' => 'Advanced'];
+
+    // Filter buckets for the course list, in months: [label, min, max].
+    public const DURATIONS = [
+        'short' => ['Up to 1 month', 0, 1],
+        'medium' => ['1 to 3 months', 1.01, 3],
+        'long' => ['3 to 6 months', 3.01, 6],
+        'year' => ['More than 6 months', 6.01, 99],
+    ];
+
     protected $casts = [
-        'is_active' => 'boolean', 'is_featured' => 'boolean', 'needs_bnmc' => 'boolean',
+        'is_active' => 'boolean', 'is_featured' => 'boolean', 'needs_bnmc' => 'boolean', 'duration_months' => 'decimal:1',
         'benefits' => 'array', 'faqs' => 'array', 'features' => 'array', 'outcomes' => 'array', 'deadline' => 'date',
         'fee' => 'decimal:2', 'discount_fee' => 'decimal:2',
     ];
@@ -119,6 +129,27 @@ class Course extends Model
     {
         return $this->is_active && (! $this->deadline || $this->deadline->endOfDay()->isFuture())
             && ($this->seatsLeft() === null || $this->seatsLeft() > 0);
+    }
+
+    /** Title in the visitor's language: the Bangla title when one is set. */
+    public function label(): string
+    {
+        return is_bn() && $this->title_bn ? $this->title_bn : $this->title;
+    }
+
+    public function summary(): ?string
+    {
+        return is_bn() && $this->excerpt_bn ? $this->excerpt_bn : $this->excerpt;
+    }
+
+    public function levelLabel(): ?string
+    {
+        return $this->level ? __(self::LEVELS[$this->level] ?? $this->level) : null;
+    }
+
+    public function mergedInto()
+    {
+        return $this->belongsTo(self::class, 'merged_into_id');
     }
 
     public function url(): string

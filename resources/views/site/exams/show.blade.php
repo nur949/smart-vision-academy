@@ -68,6 +68,7 @@
                 <h3>{{ __('Not available') }}</h3>
                 <div class="alert alert-warn">{{ __($error) }}</div>
                 @if ($exam->course && $exam->access === 'course')<a href="{{ $exam->course->url() }}" class="btn btn-primary btn-block">{{ __('View the course') }}</a>@endif
+                @if ($exam->tier === 'paid')<a href="{{ route('exampro.hub') }}#paid" class="btn btn-primary btn-block mt-1">{{ __('See test packs and subscription') }}</a>@endif
                 @if ($exam->resultsReleased())<a href="{{ route('exams.merit', $exam->slug) }}" class="btn btn-outline btn-block mt-1">{{ __('Merit list') }}</a>@endif
             @elseif ($left <= 0)
                 <h3>{{ __('No attempts left') }}</h3>

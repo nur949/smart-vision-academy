@@ -2,7 +2,8 @@
 @section('title', __('Notifications'))
 
 @section('dash')
-<div class="dash-head"><h1>{{ __('Notifications') }}</h1></div>
+<div class="dash-head"><h1>{{ __('Notifications') }}</h1><button type="button" class="tbtn tbtn-sm tbtn-ghostdark" data-push-toggle hidden>{!! icon('bell') !!} <span data-push-label>{{ __('Turn on notifications') }}</span></button></div>
+<p class="muted small">{{ __('Turn on notifications to get class reminders and results on this phone or computer, even when the site is closed.') }}</p>
 <div class="panel">
     @forelse ($items as $n)
         @php $d = $n->data; $ic = ['success' => 'check-circle', 'warning' => 'alert', 'danger' => 'x'][$d['kind'] ?? ''] ?? 'bell'; @endphp
