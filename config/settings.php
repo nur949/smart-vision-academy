@@ -7,7 +7,7 @@
 
 $show = ['type' => 'toggle', 'label' => 'Show this section', 'default' => true];
 
-return [
+$groups = [
 
     'general' => [
         'title' => 'General', 'icon' => 'settings',
@@ -256,3 +256,12 @@ return [
         ],
     ],
 ];
+
+// Feature modules add their own tabs or fields from config/settings-modules/*.php.
+foreach (glob(__DIR__.'/settings-modules/*.php') ?: [] as $moduleFile) {
+    foreach (require $moduleFile as $key => $group) {
+        $groups[$key] = isset($groups[$key]) ? ['fields' => $groups[$key]['fields'] + $group['fields']] + $groups[$key] : $group;
+    }
+}
+
+return $groups;

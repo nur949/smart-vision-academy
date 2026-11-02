@@ -62,7 +62,7 @@
     @if ($px = setting('fb_pixel_id'))
         <script nonce="{{ $cspNonce ?? '' }}">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{{ preg_replace('/\D/', '', $px) }}');fbq('track','PageView');</script>
     @endif
-    <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $siteName, 'url' => url('/'), 'logo' => logo_url(), 'email' => setting('email'), 'telephone' => setting('phone'), 'address' => setting('address')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(['@'.'context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $siteName, 'url' => url('/'), 'logo' => logo_url(), 'email' => setting('email'), 'telephone' => setting('phone'), 'address' => setting('address')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
 <body class="@yield('body_class') lang-{{ app()->getLocale() }}">
 <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
@@ -367,6 +367,8 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="{{ asset('assets/site/site.js') }}?v={{ filemtime(public_path('assets/site/site.js')) }}"></script>
 <script src="{{ asset('assets/site/app.js') }}?v={{ filemtime(public_path('assets/site/app.js')) }}" defer></script>
+{{-- Module Alpine components register on alpine:init, so they must load before Alpine itself. --}}
+@stack('alpine')
 <script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.14.8/dist/cdn.min.js" defer></script>
 @stack('scripts')
 </body>

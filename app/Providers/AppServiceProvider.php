@@ -30,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        // Feature modules ship their own lang/modules/<name>/bn.json next to the main file.
+        foreach (glob(lang_path('modules/*'), GLOB_ONLYDIR) ?: [] as $dir) {
+            $this->app['translator']->addJsonPath($dir);
+        }
+
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }

@@ -30,7 +30,7 @@ $course = ['type' => 'belongs', 'label' => 'Course', 'model' => Models\Course::c
 $batch = ['type' => 'belongs', 'label' => 'Batch', 'model' => Models\Batch::class, 'display' => 'label', 'order_by' => 'course_id'];
 $instructor = ['type' => 'belongs', 'label' => 'Instructor', 'model' => Models\User::class, 'display' => 'name', 'order_by' => 'name', 'scope' => ['role', 'instructor']];
 
-return [
+$config = [
 
     /*
     | Sidebar. Items are resource keys, or [label, route, icon, permission] for custom screens.
@@ -1295,3 +1295,15 @@ return [
         ],
     ],
 ];
+
+// Feature modules keep their admin screens in config/admin-modules/*.php, each returning
+// ['menu' => [group => items], 'resources' => [...]], so this file stays manageable.
+foreach (glob(__DIR__.'/admin-modules/*.php') ?: [] as $moduleFile) {
+    $module = require $moduleFile;
+    foreach ($module['menu'] ?? [] as $group => $items) {
+        $config['menu'][$group] = array_merge($config['menu'][$group] ?? [], $items);
+    }
+    $config['resources'] += $module['resources'] ?? [];
+}
+
+return $config;

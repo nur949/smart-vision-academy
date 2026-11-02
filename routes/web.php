@@ -325,5 +325,10 @@ Route::post('inquiry', [Site\PageController::class, 'inquiry'])->name('inquiry')
 Route::get('sitemap.xml', [Site\PageController::class, 'sitemap'])->name('sitemap');
 Route::get('robots.txt', [Site\PageController::class, 'robots'])->name('robots');
 
+// Feature modules register their own routes in routes/modules/*.php.
+foreach (glob(__DIR__.'/modules/*.php') ?: [] as $moduleRoutes) {
+    require $moduleRoutes;
+}
+
 // CMS pages (privacy, terms, refund policy). Keep last.
 Route::get('{slug}', [Site\PageController::class, 'page'])->where('slug', '[a-z0-9\-]+')->name('page');

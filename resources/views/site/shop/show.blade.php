@@ -6,7 +6,7 @@
 @section('og_type', 'product')
 
 @push('head')
-<script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(array_filter(['@context' => 'https://schema.org', '@type' => in_array($book->book_type, ['omr'], true) ? 'Product' : 'Book', 'name' => $book->title, 'author' => $book->author ? ['@type' => 'Person', 'name' => $book->author] : null, 'isbn' => $book->isbn, 'image' => media($book->cover), 'description' => $book->excerpt, 'offers' => ['@type' => 'Offer', 'price' => $book->price(), 'priceCurrency' => 'BDT', 'availability' => $book->inStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', 'url' => url()->current()]]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(array_filter(['@'.'context' => 'https://schema.org', '@type' => in_array($book->book_type, ['omr'], true) ? 'Product' : 'Book', 'name' => $book->title, 'author' => $book->author ? ['@type' => 'Person', 'name' => $book->author] : null, 'isbn' => $book->isbn, 'image' => media($book->cover), 'description' => $book->excerpt, 'offers' => ['@type' => 'Offer', 'price' => $book->price(), 'priceCurrency' => 'BDT', 'availability' => $book->inStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', 'url' => url()->current()]]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endpush
 
 @php
