@@ -26,8 +26,9 @@ class Drug extends Model
     /** Id and name list for the interaction checker picker. */
     public static function pickList(): Collection
     {
-        return Cache::remember(self::CACHE_KEY, now()->addHours(6), fn () => static::active()
-            ->orderBy('generic_name')->get(['id', 'generic_name', 'slug', 'drug_class']));
+        return static::hydrate(Cache::remember(self::CACHE_KEY, now()->addHours(6), fn () => static::active()
+            ->orderBy('generic_name')->get(['id', 'generic_name', 'slug', 'drug_class'])
+            ->map->getAttributes()->all()));
     }
 
     public function url(): string

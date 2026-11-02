@@ -89,6 +89,7 @@
     ]);
     $navPractice = array_filter([
         $navLink('qb.hub', 'clipboard', 'Question Bank & Practice'),
+        $navLink('guide.syllabus', 'list', 'Syllabus explorer'),
         $navLink('exampro.hub', 'timer', 'Exam System'),
         $navLink('exampro.daily', 'zap', 'Daily 10 MCQ'),
         $navLink('exampro.free', 'clipboard-check', 'Weekly free model test'),

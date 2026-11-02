@@ -8,9 +8,8 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Study tools: reference charts (/tools/reference/...) and clinical practice
-| templates (/tools/clinical/...). The calculators module owns tools/{slug};
-| every route here has a fixed first segment after /tools, so none of them
-| reach that catch-all as long as this file is registered first (see report).
+| templates (/tools/clinical/...). The calculators module's tools/{slug} only
+| accepts its own calculator slugs, so "reference" and "clinical" never reach it.
 */
 Route::get('tools/reference', [ToolReferenceController::class, 'index'])->name('tools.reference');
 Route::get('tools/reference/drugs/{slug}', [ToolReferenceController::class, 'drug'])->name('tools.reference.drug')->where('slug', '[a-z0-9\-]+');

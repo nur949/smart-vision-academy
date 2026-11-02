@@ -58,9 +58,11 @@ class ReferenceEntry extends Model
     /** Small charts are read whole and cached; admin edits clear the cache above. */
     public static function forKind(string $kind): Collection
     {
-        return Cache::remember(self::cacheKey($kind), now()->addHours(6), fn () => static::active()
+        // Plain arrays in the cache: the cache store refuses to unserialize objects.
+        return static::hydrate(Cache::remember(self::cacheKey($kind), now()->addHours(6), fn () => static::active()
             ->where('kind', $kind)->ordered()
-            ->get(['id', 'kind', 'group', 'title', 'title_bn', 'value', 'detail', 'detail_bn', 'note', 'extra']));
+            ->get(['id', 'kind', 'group', 'title', 'title_bn', 'value', 'detail', 'detail_bn', 'note', 'extra'])
+            ->map->getAttributes()->all()));
     }
 
     public function pairs(): array

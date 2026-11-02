@@ -23,10 +23,29 @@
     if ($rating) {
         $ldJson['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $rating, 'reviewCount' => $reviews->count()];
     }
+    if ($teachers->isNotEmpty()) {
+        $ldJson['instructor'] = $teachers->map(fn ($t) => array_filter(['@type' => 'Person', 'name' => $t->name, 'jobTitle' => $t->designation, 'image' => $t->avatar ? media($t->avatar) : null]))->values()->all();
+    }
+    $ldJson['hasCourseInstance'] = array_filter([
+        '@type' => 'CourseInstance',
+        'courseMode' => $course->mode === 'offline' ? 'Onsite' : ($course->mode === 'hybrid' ? 'Blended' : 'Online'),
+        'courseWorkload' => $course->duration_months ? 'P'.max(1, (int) round($course->duration_months * 4)).'W' : null,
+        'inLanguage' => 'bn',
+    ]);
+    if ($course->level) {
+        $ldJson['educationalLevel'] = \App\Models\Course::LEVELS[$course->level] ?? $course->level;
+    }
+    $crumbsLd = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => array_values(array_filter([
+        ['@type' => 'ListItem', 'position' => 1, 'name' => __('Home'), 'item' => route('home')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => __('All courses'), 'item' => route('courses.index')],
+        $course->category ? ['@type' => 'ListItem', 'position' => 3, 'name' => $course->category->label(), 'item' => route('courses.index', ['category' => $course->category->slug])] : null,
+        ['@type' => 'ListItem', 'position' => $course->category ? 4 : 3, 'name' => $course->label(), 'item' => $course->url()],
+    ]))];
 @endphp
 
 @push('head')
-<script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode($ldJson, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode($ldJson, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode($crumbsLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')

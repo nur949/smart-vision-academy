@@ -211,7 +211,7 @@ class PageController extends Controller
         }
         // Feature-module landing pages, then the modules that list their own detail pages.
         foreach ([
-            'guide.finder' => '0.7', 'guide.schedule' => '0.6', 'gk.index' => '0.6', 'tools.index' => '0.8', 'tools.reference' => '0.7',
+            'guide.finder' => '0.7', 'guide.schedule' => '0.6', 'guide.syllabus' => '0.7', 'blog.index' => '0.7', 'gk.index' => '0.6', 'tools.index' => '0.8', 'tools.reference' => '0.7',
             'tools.clinical' => '0.6', 'exampro.hub' => '0.8', 'exampro.daily' => '0.7', 'exampro.free' => '0.7', 'exampro.scholarship' => '0.7',
             'engage.leaderboard' => '0.6', 'community.index' => '0.6', 'forum.index' => '0.7', 'webinars.index' => '0.6', 'alumni.index' => '0.5',
             'stories.index' => '0.7', 'stories.success' => '0.6', 'stories.results' => '0.6',
