@@ -7,6 +7,7 @@ use App\Models\AcademicYear;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Paper;
+use App\Models\PaperComment;
 use App\Models\Programme;
 use App\Models\QbCategory;
 use App\Models\QbInstitution;
@@ -180,7 +181,48 @@ class QbController extends Controller
         $answersHidden = ! $paper->answersVisibleTo($user);
         $sectionCounts = $paper->sectionCounts();
 
-        return view('site.qb.paper', compact('paper', 'sections', 'bookmarks', 'reads', 'sources', 'related', 'canRun', 'answersHidden', 'sectionCounts'));
+        $comments = $paper->comments()->approved()->with('user:id,name,avatar')->latest()->limit(50)->get();
+        $likedByMe = $paper->isLikedBy($user);
+
+        return view('site.qb.paper', compact('paper', 'sections', 'bookmarks', 'reads', 'sources', 'related', 'canRun', 'answersHidden', 'sectionCounts', 'comments', 'likedByMe'));
+    }
+
+    public function like(Request $request, string $slug)
+    {
+        $paper = Paper::listed()->where('slug', $slug)->firstOrFail();
+        abort_if($paper->accessError($request->user()) !== null, 403);
+
+        $paper->likes()->toggle($request->user()->id);
+        $paper->forceFill(['like_count' => $paper->likes()->count()])->saveQuietly();
+
+        return back()->withFragment('qb-engage');
+    }
+
+    public function comment(Request $request, string $slug)
+    {
+        $paper = Paper::listed()->where('slug', $slug)->firstOrFail();
+        abort_if($paper->accessError($request->user()) !== null, 403);
+
+        $data = $request->validate(['body' => ['required', 'string', 'max:1000']]);
+        $paper->comments()->create([
+            'user_id' => $request->user()->id,
+            'body' => trim(strip_tags($data['body'])),
+        ]);
+        $paper->forceFill(['comment_count' => $paper->comments()->approved()->count()])->saveQuietly();
+
+        return back()->withFragment('qb-comments')->with('status', __('Your comment has been posted.'));
+    }
+
+    public function deleteComment(Request $request, string $slug, PaperComment $comment)
+    {
+        $paper = Paper::listed()->where('slug', $slug)->firstOrFail();
+        abort_unless($comment->paper_id === $paper->id, 404);
+        abort_unless($request->user()->id === $comment->user_id || $request->user()->isStaff(), 403);
+
+        $comment->delete();
+        $paper->forceFill(['comment_count' => $paper->comments()->approved()->count()])->saveQuietly();
+
+        return back()->withFragment('qb-comments');
     }
 
     /** Exam intro: the paper's original exam rules, shown before the timer starts. */

@@ -36,6 +36,21 @@ class Resource extends Model
         return $this->belongsTo(Exam::class);
     }
 
+    public function likes()
+    {
+        return $this->belongsToMany(User::class, 'resource_likes')->withTimestamps();
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(ResourceComment::class);
+    }
+
+    public function isLikedBy(?User $user): bool
+    {
+        return $user ? $this->likes()->whereKey($user->id)->exists() : false;
+    }
+
     public function typeLabel(): string
     {
         return Taxonomy::RESOURCE_TYPES[$this->type] ?? ucfirst($this->type);

@@ -139,13 +139,19 @@
             </div>
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
             <a href="{{ route('qb.hub') }}" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*') ? 'active' : '' }}">{{ __('Question Bank & Practice') }}</a>
-            <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research') ? 'active' : '' }}">{{ __('nav.career') }}</a>
-            <a href="{{ route('trainings.index') }}" class="nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}">{{ __('nav.training') }}</a>
+            <div class="nav-item has-drop">
+                <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research', 'trainings.*') ? 'active' : '' }}">{{ __('nav.career') }} {!! icon('chevron-down', 'icon caret') !!}</a>
+                <div class="drop">
+                    <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Careers & Research') }}</a>
+                    <a href="{{ route('trainings.index') }}">{!! icon('award') !!} {{ __('Professional Training') }}</a>
+                </div>
+            </div>
             <div class="nav-item has-drop">
                 <button type="button" class="nav-link {{ request()->routeIs('resources.*', 'news.*', 'notices.*', 'about', 'links.*', 'contact') ? 'active' : '' }}">{{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</button>
                 <div class="drop">
                     <a href="{{ route('resources.index') }}">{!! icon('file-text') !!} {{ __('Free Resources') }}</a>
                     <a href="{{ route('news.index') }}">{!! icon('image') !!} {{ __('News & Activities') }}</a>
+                    <a href="{{ route('gk.index') }}">{!! icon('book') !!} {{ __('GK Affairs') }}</a>
                     <a href="{{ route('notices.index') }}">{!! icon('bell') !!} {{ __('Notices') }}@if ($noticeDot)<i class="tn-dot"></i>@endif</a>
                     <a href="{{ route('about') }}">{!! icon('building') !!} {{ __('About Us') }}</a>
                     <a href="{{ route('links.index') }}">{!! icon('qr') !!} {{ __('Official Links & QR') }}</a>
@@ -242,12 +248,16 @@
             <a href="{{ route('home') }}">{!! icon('home') !!} {{ __('Home') }}</a>
             <a href="{{ route('books.index') }}">{!! icon('book') !!} {{ __('Publications') }}</a>
             <a href="{{ route('qb.hub') }}">{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }}</a>
-            <a href="{{ route('career') }}">{!! icon('briefcase') !!} {{ __('Career & Research') }}</a>
-            <a href="{{ route('trainings.index') }}">{!! icon('award') !!} {{ __('Professional Training') }}</a>
+            <details>
+                <summary>{!! icon('briefcase') !!} {{ __('nav.career') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
+                <a href="{{ route('career') }}" class="sub">{{ __('Careers & Research') }}</a>
+                <a href="{{ route('trainings.index') }}" class="sub">{{ __('Professional Training') }}</a>
+            </details>
             <details>
                 <summary>{!! icon('grid') !!} {{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</summary>
                 <a href="{{ route('resources.index') }}" class="sub">{{ __('Free Resources') }}</a>
                 <a href="{{ route('news.index') }}" class="sub">{{ __('News & Activities') }}</a>
+                <a href="{{ route('gk.index') }}" class="sub">{{ __('GK Affairs') }}</a>
                 <a href="{{ route('notices.index') }}" class="sub">{{ __('Notices') }}</a>
                 <a href="{{ route('about') }}" class="sub">{{ __('About Us') }}</a>
                 <a href="{{ route('links.index') }}" class="sub">{{ __('Official Links & QR') }}</a>

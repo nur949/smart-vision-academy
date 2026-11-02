@@ -146,6 +146,23 @@
     </section>
 @endif
 
+{{-- GK Affairs: the Academy's daily general knowledge and current affairs feed --}}
+@if ($gkAffairs->isNotEmpty())
+    <section class="tsec">
+        <div class="container">
+            <div class="hm-head" data-reveal><h2>{{ __('GK Affairs') }}<span class="hd-cur" aria-hidden="true">_</span></h2><a href="{{ route('gk.index') }}">{{ __('All GK Affairs') }}</a></div>
+            <div class="gk-home" data-reveal>
+                @foreach ($gkAffairs as $it)
+                    <a href="{{ $it->url() }}" class="gk-home-item">
+                        <span class="gk-date"><b>{{ local_date($it->affair_date, 'd') }}</b><small>{{ local_date($it->affair_date, 'M') }}</small></span>
+                        <span class="gk-main">@if ($it->categoryLabel())<span class="gk-meta"><span class="tg">{{ __($it->categoryLabel()) }}</span></span>@endif<strong>{{ $it->title }}</strong>@if ($it->excerpt)<span class="ex">{{ \Illuminate\Support\Str::limit($it->excerpt, 110) }}</span>@endif</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+@endif
+
 {{-- Courses by category: tabs switch the carousel in place (Alpine "tabs") --}}
 @if ((section_on('home_courses_show') || section_on('home_categories_show')) && $courses->isNotEmpty())
     @php

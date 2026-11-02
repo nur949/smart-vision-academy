@@ -84,7 +84,7 @@ class ShopController extends Controller
 
     public function show(string $slug)
     {
-        $book = Book::active()->where('slug', $slug)->with(['category.parent', 'categories', 'programme', 'year', 'subject', 'course', 'resources'])->firstOrFail();
+        $book = Book::active()->where('slug', $slug)->with(['category.parent', 'categories', 'programme', 'year', 'subject', 'course', 'resources.book:id,cover'])->firstOrFail();
         $related = $this->relatedBooks($book);
         $courses = \App\Models\Course::active()->where('bundled_book_id', $book->id)->limit(3)->get();
         return view('site.shop.show', compact('book', 'related', 'courses'));

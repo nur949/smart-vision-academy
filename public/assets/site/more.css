@@ -188,3 +188,24 @@
 }
 /* Floating call/WhatsApp buttons sit above the mobile register bar */
 @media (max-width: 860px) { body:has(.tr-sticky) .tn-float { bottom: 84px; } }
+
+/* GK Affairs: daily list page and home feed */
+.gk-list { display: grid; gap: 10px; margin-top: 1rem; }
+.gk-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--t-line); border-radius: 12px; background: var(--c); color: var(--t-text); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.gk-item:hover { border-color: var(--t-red); box-shadow: var(--t-shadow); transform: translateY(-1px); color: var(--t-text); }
+.gk-date { flex: 0 0 auto; width: 54px; text-align: center; line-height: 1; }
+.gk-date b { display: block; font-size: 1.4rem; font-weight: 800; color: var(--t-red); }
+.gk-date small { display: block; font-size: .72rem; color: var(--t-muted); text-transform: uppercase; letter-spacing: .03em; margin-top: 2px; }
+.gk-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.gk-main strong { font-size: 1rem; line-height: 1.35; color: var(--t-ink); }
+.gk-main .ex { font-size: .86rem; color: var(--t-muted); line-height: 1.5; }
+.gk-meta { display: flex; align-items: center; gap: 8px; }
+.gk-meta .tg { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--t-red); background: var(--t-red-soft); padding: 2px 8px; border-radius: 999px; }
+.gk-src { font-size: .76rem; color: var(--t-muted); }
+.gk-go { flex: 0 0 auto; width: 18px; height: 18px; color: var(--t-muted); margin-left: auto; }
+
+.gk-home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 1rem; }
+.gk-home-item { display: flex; gap: 14px; padding: 14px 16px; border: 1px solid var(--t-line); border-radius: 12px; background: var(--c); color: var(--t-text); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.gk-home-item:hover { border-color: var(--t-red); box-shadow: var(--t-shadow); transform: translateY(-1px); }
+.gk-home-item .gk-main strong { font-size: .95rem; }
+@media (max-width: 720px) { .gk-home { grid-template-columns: minmax(0, 1fr); } }

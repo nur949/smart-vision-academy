@@ -180,12 +180,15 @@
                                     <span>{{ trans_choice(':n question|:n questions', (int) $paper->questions_count, ['n' => num($paper->questions_count)]) }}</span>
                                     <span class="qb-origin qb-origin-{{ $paper->origin }}">{{ __($paper->originLabel()) }}</span>
                                     <span class="qb-access qb-access-{{ $paper->access }}">{{ __(\App\Models\Paper::ACCESS[$paper->access] ?? 'Free') }}</span>
+                                    <span class="qb-row-eng">{!! icon('eye') !!} {{ num($paper->view_count) }}</span>
+                                    @if ($paper->like_count)<span class="qb-row-eng">{!! icon('heart') !!} {{ num($paper->like_count) }}</span>@endif
+                                    @if ($paper->comment_count)<span class="qb-row-eng">{!! icon('message') !!} {{ num($paper->comment_count) }}</span>@endif
                                 </div>
                             </a>
                             <div class="qb-paper-row-act">
                                 <a href="{{ $paper->url() }}" class="tbtn tbtn-sm tbtn-red">{!! icon('book-open') !!} {{ __('Read / Solve') }}</a>
                                 @if ($paper->hasSource())<a href="{{ route('qb.paper.source', $paper->slug) }}" target="_blank" rel="noopener" class="tbtn tbtn-sm tbtn-ghostdark">{!! icon('eye') !!} {{ __('Preview') }}</a>@endif
-                                @if ($paper->canDownload())<a href="{{ route('qb.paper.source', [$paper->slug, 'download' => 1]) }}" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="{{ __('Download PDF') }}">{!! icon('download') !!}</a>@endif
+                                @if ($paper->canDownload())<a href="{{ route('qb.paper.source', [$paper->slug, 'download' => 1]) }}" class="tbtn tbtn-sm tbtn-ghostdark" aria-label="{{ __('Download PDF') }}">{!! icon('download') !!} <span>{{ num($paper->download_count) }}</span></a>@endif
                             </div>
                         </article>
                     @empty

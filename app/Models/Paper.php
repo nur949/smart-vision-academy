@@ -75,6 +75,21 @@ class Paper extends Model
         return $this->belongsToMany(QbPost::class, 'paper_qb_post');
     }
 
+    public function likes()
+    {
+        return $this->belongsToMany(User::class, 'paper_likes')->withTimestamps();
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(PaperComment::class);
+    }
+
+    public function isLikedBy(?User $user): bool
+    {
+        return $user ? $this->likes()->whereKey($user->id)->exists() : false;
+    }
+
     /** Questions in their original order. */
     public function questions()
     {

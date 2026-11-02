@@ -271,6 +271,9 @@ Route::prefix('question-bank')->name('qb.')->group(function () {
         Route::get('my/progress', [Site\QbController::class, 'myProgress'])->name('progress');
         Route::get('my/bookmarks', [Site\QbController::class, 'myBookmarks'])->name('bookmarks');
         Route::get('my/mistakes', [Site\QbController::class, 'myMistakes'])->name('mistakes');
+        Route::post('paper/{slug}/like', [Site\QbController::class, 'like'])->name('paper.like')->middleware('throttle:60,1');
+        Route::post('paper/{slug}/comment', [Site\QbController::class, 'comment'])->name('paper.comment')->middleware('throttle:20,1');
+        Route::delete('paper/{slug}/comment/{comment}', [Site\QbController::class, 'deleteComment'])->name('paper.comment.delete');
     });
     Route::post('report/{question}', [Site\QbController::class, 'report'])->name('report')->middleware('throttle:20,1');
 });
@@ -291,6 +294,11 @@ Route::get('result', [Site\ExamController::class, 'lookup'])->name('exams.lookup
 Route::get('free-resources', [Site\ResourceController::class, 'index'])->name('resources.index');
 Route::get('free-resources/{slug}', [Site\ResourceController::class, 'show'])->name('resources.show');
 Route::get('free-resources/{slug}/file', [Site\ResourceController::class, 'file'])->name('resources.file');
+Route::middleware('auth')->group(function () {
+    Route::post('free-resources/{slug}/like', [Site\ResourceController::class, 'like'])->name('resources.like')->middleware('throttle:60,1');
+    Route::post('free-resources/{slug}/comment', [Site\ResourceController::class, 'comment'])->name('resources.comment')->middleware('throttle:20,1');
+    Route::delete('free-resources/{slug}/comment/{comment}', [Site\ResourceController::class, 'deleteComment'])->name('resources.comment.delete');
+});
 Route::get('q/{code}', [Site\ResourceController::class, 'qr'])->name('qr.go')->middleware('throttle:120,1');
 
 Route::get('career', [Site\PageController::class, 'career'])->name('career');
@@ -305,6 +313,8 @@ Route::get('research-consultancy', [Site\PageController::class, 'research'])->na
 Route::get('services/{slug}', [Site\PageController::class, 'service'])->name('services.show');
 Route::get('news-activities', [Site\MoreController::class, 'news'])->name('news.index');
 Route::get('news-activities/{slug}', [Site\MoreController::class, 'newsShow'])->name('news.show');
+Route::get('gk-affairs', [Site\GkAffairController::class, 'index'])->name('gk.index');
+Route::get('gk-affairs/{slug}', [Site\GkAffairController::class, 'show'])->name('gk.show');
 Route::get('official-links', [Site\MoreController::class, 'links'])->name('links.index');
 Route::get('go/{slug}', [Site\MoreController::class, 'go'])->name('links.go');
 Route::get('go/{slug}/qr', [Site\MoreController::class, 'qr'])->name('links.qr');

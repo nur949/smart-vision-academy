@@ -30,6 +30,24 @@
             @if ($paper->original_marks)<div><b>{{ num((float) $paper->original_marks) }}</b><small>{{ __('original marks') }}</small></div>@endif
             @if ($paper->original_minutes)<div><b>{{ num($paper->original_minutes) }}</b><small>{{ __('minutes') }}</small></div>@endif
         </div>
+
+        <div class="qb-engage" id="qb-engage">
+            <span class="qb-eng-stat">{!! icon('clock') !!} {{ __('Added') }} {{ local_date($paper->created_at, 'd M Y') }}</span>
+            <span class="qb-eng-stat">{!! icon('eye') !!} {{ num($paper->view_count) }} <small>{{ __('views') }}</small></span>
+            @if ($paper->download_count)<span class="qb-eng-stat">{!! icon('download') !!} {{ num($paper->download_count) }} <small>{{ __('downloads') }}</small></span>@endif
+            @auth
+                <form method="POST" action="{{ route('qb.paper.like', $paper->slug) }}" class="qb-eng-form">@csrf
+                    <button type="submit" class="qb-eng-btn {{ $likedByMe ? 'is-on' : '' }}" aria-pressed="{{ $likedByMe ? 'true' : 'false' }}" aria-label="{{ $likedByMe ? __('Remove like') : __('Like this paper') }}">{!! icon('heart') !!} <span>{{ num($paper->like_count) }}</span></button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="qb-eng-btn" aria-label="{{ __('Log in to like') }}">{!! icon('heart') !!} <span>{{ num($paper->like_count) }}</span></a>
+            @endauth
+            <a href="#qb-comments" class="qb-eng-btn">{!! icon('message') !!} <span>{{ num($paper->comment_count) }}</span></a>
+            <span class="qb-eng-share">{{ __('Share:') }}
+                <a href="https://wa.me/?text={{ urlencode($paper->label().' '.$paper->url()) }}" target="_blank" rel="noopener">WhatsApp</a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($paper->url()) }}" target="_blank" rel="noopener">Facebook</a>
+            </span>
+        </div>
     </div>
 </section>
 
@@ -65,6 +83,36 @@
                     @include('site.qb.partials.question', ['question' => $question])
                 @endforeach
             @endforeach
+
+            <section class="qb-comments" id="qb-comments">
+                <h2>{{ __('Comments') }} <small>{{ num($paper->comment_count) }}</small></h2>
+                @auth
+                    <form method="POST" action="{{ route('qb.paper.comment', $paper->slug) }}" class="qb-comment-form">@csrf
+                        <textarea name="body" rows="3" maxlength="1000" required placeholder="{{ __('Write a comment...') }}"></textarea>
+                        <button type="submit" class="tbtn tbtn-red">{!! icon('send') !!} {{ __('Post comment') }}</button>
+                    </form>
+                @else
+                    <p class="qb-comment-login"><a href="{{ route('login') }}">{{ __('Log in') }}</a> {{ __('to join the discussion.') }}</p>
+                @endauth
+                <div class="qb-comment-list">
+                    @forelse ($comments as $c)
+                        <div class="qb-comment">
+                            <span class="qb-cm-av">@if ($c->user?->avatar)<img src="{{ media($c->user->avatar) }}" alt="">@else{{ initials($c->user?->name ?? '?') }}@endif</span>
+                            <div class="qb-cm-body">
+                                <div class="qb-cm-head"><strong>{{ $c->user?->name ?? __('User') }}</strong><small>{{ local_date($c->created_at, 'd M Y, h:i A') }}</small></div>
+                                <p>{{ $c->body }}</p>
+                                @auth
+                                    @if (auth()->id() === $c->user_id || auth()->user()->isStaff())
+                                        <form method="POST" action="{{ route('qb.paper.comment.delete', [$paper->slug, $c->id]) }}" class="qb-cm-del">@csrf @method('DELETE')<button type="submit">{!! icon('trash') !!} {{ __('Delete') }}</button></form>
+                                    @endif
+                                @endauth
+                            </div>
+                        </div>
+                    @empty
+                        <p class="qb-comment-empty">{{ __('No comments yet. Be the first to comment.') }}</p>
+                    @endforelse
+                </div>
+            </section>
         </div>
 
         <aside class="qb-paper-side">

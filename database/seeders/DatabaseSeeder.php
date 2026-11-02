@@ -458,20 +458,20 @@ class DatabaseSeeder extends Seeder
     {
         $pdf = $this->samplePdf('Smart Vision Academy - Sample Material');
         $defs = [
-            ['BNMC Licensing Exam Syllabus and Mark Distribution', 'syllabus', 'public', null, null, $pdf, null],
-            ['Nursing Admission Previous Questions (Free PDF)', 'pdf', 'public', null, null, $pdf, null],
-            ['NGO Guide Chapter 1: Sample Chapter', 'sample_chapter', 'public', $books[0]->id, null, $pdf, null],
-            ['NGO Guide Supplement: Interview Questions Video', 'supplement', 'public', $books[0]->id, null, null, $exams[1]->id],
-            ['Professional CV Template for Nurses', 'cv', 'public', $books[1]->id, null, $pdf, null],
-            ['Licensing Batch Lecture Sheet Pack (students only)', 'practice', 'course', null, $courses['BNMC-LIC-01']->id, $pdf, null],
-            ['Free Model Test: BNMC Practice Set', 'model_test', 'public', $books[2]->id, null, null, $exams[0]->id],
-            ['Class Routine: November 2026 Batches', 'routine', 'login', null, null, $pdf, null],
+            ['BNMC Licensing Exam Syllabus and Mark Distribution', 'syllabus', 'public', null, null, $pdf, null, 'uploads/seed/pexels/course-bnmc.jpg'],
+            ['Nursing Admission Previous Questions (Free PDF)', 'pdf', 'public', null, null, $pdf, null, 'uploads/seed/pexels/course-admission.jpg'],
+            ['NGO Guide Chapter 1: Sample Chapter', 'sample_chapter', 'public', $books[0]->id, null, $pdf, null, 'uploads/seed/pexels/course-ngo.jpg'],
+            ['NGO Guide Supplement: Interview Questions Video', 'supplement', 'public', $books[0]->id, null, null, $exams[1]->id, 'uploads/seed/pexels/career-pathway.jpg'],
+            ['Professional CV Template for Nurses', 'cv', 'public', $books[1]->id, null, $pdf, null, 'uploads/seed/pexels/career-cv.jpg'],
+            ['Licensing Batch Lecture Sheet Pack (students only)', 'practice', 'course', null, $courses['BNMC-LIC-01']->id, $pdf, null, 'uploads/seed/pexels/training-ipc.jpg'],
+            ['Free Model Test: BNMC Practice Set', 'model_test', 'public', $books[2]->id, null, null, $exams[0]->id, 'uploads/seed/pexels/course-osce.jpg'],
+            ['Class Routine: November 2026 Batches', 'routine', 'login', null, null, $pdf, null, 'uploads/seed/pexels/course-diploma.jpg'],
         ];
         $res = [];
-        foreach ($defs as $i => [$title, $type, $access, $book, $course, $file, $exam]) {
+        foreach ($defs as $i => [$title, $type, $access, $book, $course, $file, $exam, $thumbnail]) {
             $res[] = Resource::create([
                 'title' => $title, 'slug' => Str::slug($title), 'type' => $type, 'access' => $access, 'book_id' => $book, 'course_id' => $course,
-                'exam_id' => $exam, 'file' => $file, 'description' => 'Prepared by the Smart Vision academic team. Updated for 2026.',
+                'exam_id' => $exam, 'file' => $file, 'thumbnail' => $thumbnail, 'description' => 'Prepared by the Smart Vision academic team. Updated for 2026.',
                 'is_featured' => $i < 4, 'view_count' => 120 - $i * 9, 'download_count' => 40 - $i * 3,
             ]);
         }

@@ -44,7 +44,7 @@ class PageController extends Controller
             ->orderByDesc('is_featured')->ordered()->paginate(12)->withQueryString();
         // Entry cards: services with a full detail page (overview, support, process).
         $services = ConsultancyService::active()->whereNotNull('support')->ordered()->get();
-        $resources = Resource::listed()->where('type', 'cv')->latest()->limit(6)->get();
+        $resources = Resource::listed()->with('book:id,cover')->where('type', 'cv')->latest()->limit(6)->get();
         $books = Book::active()->where('book_type', 'career')->limit(4)->get();
 
         return view('site.pages.career', compact('posts', 'resources', 'books', 'services'));

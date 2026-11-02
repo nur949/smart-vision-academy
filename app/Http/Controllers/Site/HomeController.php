@@ -45,6 +45,7 @@ class HomeController extends Controller
             'books' => Book::active()->orderByDesc('is_featured')->ordered()->limit(10)->get(),
             'notices' => Notice::current()->orderByDesc('is_pinned')->orderByDesc('publish_at')->latest()->limit(6)->get(),
             'ticker' => Notice::current()->orderByDesc('is_pinned')->latest()->limit(8)->get(['title', 'slug', 'category']),
+            'gkAffairs' => \App\Models\GkAffair::published()->latestFirst()->limit(6)->get(),
             'stats' => Stat::active()->ordered()->get(),
             'faculty' => TeamMember::active()->where('group', 'faculty')->ordered()->limit(4)->get(),
             'stories' => Testimonial::active()->ordered()->limit(10)->get(),
@@ -83,7 +84,7 @@ class HomeController extends Controller
                 'courses' => Course::active()->with('category.parent')->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like)->orWhere('code', 'like', $like))->limit(9)->get(),
                 'books' => Book::active()->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('author', 'like', $like)->orWhere('isbn', 'like', $like))->limit(10)->get(),
                 'exams' => Exam::where('is_active', true)->whereIn('access', ['public', 'login'])->withCardTotals()->where('title', 'like', $like)->limit(6)->get(),
-                'resources' => Resource::listed()->where('title', 'like', $like)->limit(6)->get(),
+                'resources' => Resource::listed()->with('book:id,cover')->where('title', 'like', $like)->limit(6)->get(),
                 'notices' => Notice::current()->where('title', 'like', $like)->limit(6)->get(),
             ];
         }

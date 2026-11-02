@@ -223,3 +223,46 @@
 @media (prefers-reduced-motion: reduce) {
   .qb-fl, .qb-fl.is-open { transition: none; }
 }
+
+/* Paper engagement row (likes, comments, views, downloads) on the dark hero */
+.qb-engage { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.14); font-size: .85rem; color: rgba(255,255,255,.82); }
+.qb-engage .icon { width: 16px; height: 16px; vertical-align: -3px; }
+.qb-eng-stat { display: inline-flex; align-items: center; gap: 5px; }
+.qb-eng-stat small { color: rgba(255,255,255,.6); }
+.qb-eng-form { margin: 0; }
+.qb-eng-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(255,255,255,.06); color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+.qb-eng-btn:hover { background: rgba(255,255,255,.14); color: #fff; }
+.qb-eng-btn.is-on { background: var(--t-red); border-color: var(--t-red); }
+.qb-eng-btn.is-on .icon { fill: #fff; stroke: #fff; }
+.qb-eng-share { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: rgba(255,255,255,.7); }
+.qb-eng-share a { color: #fff; text-decoration: underline; }
+
+/* Compact engagement counts on paper list rows (light background) */
+.qb-row-eng { display: inline-flex; align-items: center; gap: 4px; color: var(--t-muted); }
+.qb-row-eng .icon { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* Comments under a paper */
+.qb-comments { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--t-line); }
+.qb-comments h2 { font-size: 1.1rem; margin-bottom: 14px; }
+.qb-comments h2 small { color: var(--t-muted); font-weight: 500; }
+.qb-comment-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.qb-comment-form textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--t-line); border-radius: 10px; font: inherit; font-size: 16px; resize: vertical; background: var(--c); color: var(--t-text); }
+.qb-comment-form textarea:focus { outline: none; border-color: var(--t-red); }
+.qb-comment-form button { align-self: flex-start; }
+.qb-comment-login { color: var(--t-muted); margin-bottom: 20px; }
+.qb-comment-login a { color: var(--t-red); font-weight: 600; }
+.qb-comment-list { display: grid; gap: 16px; }
+.qb-comment { display: flex; gap: 12px; }
+.qb-cm-av { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--t-red-soft); color: var(--t-red); display: grid; place-items: center; font-weight: 700; font-size: .85rem; overflow: hidden; }
+.qb-cm-av img { width: 100%; height: 100%; object-fit: cover; }
+.qb-cm-body { min-width: 0; flex: 1; }
+.qb-cm-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.qb-cm-head strong { font-size: .92rem; }
+.qb-cm-head small { color: var(--t-muted); font-size: .78rem; }
+.qb-cm-body p { margin: 4px 0 0; line-height: 1.55; word-break: break-word; }
+.qb-cm-del { margin-top: 4px; }
+.qb-cm-del button { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 0; color: var(--t-muted); font-size: .78rem; cursor: pointer; }
+.qb-cm-del button:hover { color: var(--t-red); }
+.qb-cm-del .icon { width: 13px; height: 13px; }
+.qb-comment-empty { color: var(--t-muted); }
+@media (max-width: 720px) { .qb-eng-share { margin-left: 0; width: 100%; } }

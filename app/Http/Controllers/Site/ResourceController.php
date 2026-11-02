@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\QrCode;
 use App\Models\QrScan;
 use App\Models\Resource;
+use App\Models\ResourceComment;
 use App\Models\Taxonomy;
 use App\Support\Uploader;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class ResourceController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Resource::listed()->with('book');
+        $query = Resource::listed()->with('book:id,cover');
         if ($t = $request->get('type')) {
             $query->where('type', $t);
         }
@@ -39,8 +40,49 @@ class ResourceController extends Controller
         if (! $error) {
             $resource->increment('view_count');
         }
-        $related = Resource::listed()->where('id', '!=', $resource->id)->where(fn ($q) => $q->where('type', $resource->type)->orWhere('book_id', $resource->book_id))->limit(3)->get();
-        return view('site.resources.show', compact('resource', 'error', 'related'));
+        $related = Resource::listed()->with('book:id,cover')->where('id', '!=', $resource->id)->where(fn ($q) => $q->where('type', $resource->type)->orWhere('book_id', $resource->book_id))->limit(3)->get();
+        $comments = $error ? collect() : $resource->comments()->approved()->with('user:id,name,avatar')->latest()->limit(50)->get();
+        $likedByMe = $resource->isLikedBy($request->user());
+
+        return view('site.resources.show', compact('resource', 'error', 'related', 'comments', 'likedByMe'));
+    }
+
+    public function like(Request $request, string $slug)
+    {
+        $resource = Resource::where('slug', $slug)->firstOrFail();
+        abort_if($resource->accessError($request->user()) !== null, 403);
+
+        $resource->likes()->toggle($request->user()->id);
+        $resource->forceFill(['like_count' => $resource->likes()->count()])->saveQuietly();
+
+        return back()->withFragment('res-engage');
+    }
+
+    public function comment(Request $request, string $slug)
+    {
+        $resource = Resource::where('slug', $slug)->firstOrFail();
+        abort_if($resource->accessError($request->user()) !== null, 403);
+
+        $data = $request->validate(['body' => ['required', 'string', 'max:1000']]);
+        $resource->comments()->create([
+            'user_id' => $request->user()->id,
+            'body' => trim(strip_tags($data['body'])),
+        ]);
+        $resource->forceFill(['comment_count' => $resource->comments()->approved()->count()])->saveQuietly();
+
+        return back()->withFragment('res-comments')->with('status', __('Your comment has been posted.'));
+    }
+
+    public function deleteComment(Request $request, string $slug, ResourceComment $comment)
+    {
+        $resource = Resource::where('slug', $slug)->firstOrFail();
+        abort_unless($comment->resource_id === $resource->id, 404);
+        abort_unless($request->user()->id === $comment->user_id || $request->user()->isStaff(), 403);
+
+        $comment->delete();
+        $resource->forceFill(['comment_count' => $resource->comments()->approved()->count()])->saveQuietly();
+
+        return back()->withFragment('res-comments');
     }
 
     /** Stream a resource file after the access check. */

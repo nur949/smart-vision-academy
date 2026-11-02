@@ -45,7 +45,7 @@ class LearningController extends Controller
         $exams = Exam::where('is_active', true)->where('course_id', $course->id)->where(fn ($q) => $q->whereNull('batch_id')->orWhere('batch_id', $enrollment->batch_id))->withCount('questions')->latest()->get();
         $myAttempts = $request->user()->attempts()->whereIn('exam_id', $exams->pluck('id'))->get()->groupBy('exam_id');
         $notices = Notice::forEnrollments(collect([$enrollment]))->orderByDesc('is_pinned')->latest()->limit(8)->get();
-        $resources = Resource::active()->where(fn ($q) => $q->where('course_id', $course->id)->orWhere('batch_id', $enrollment->batch_id))->whereIn('access', ['course', 'batch', 'login'])->latest()->get()->filter(fn ($r) => ! $r->accessError($request->user()));
+        $resources = Resource::active()->with('book:id,cover')->where(fn ($q) => $q->where('course_id', $course->id)->orWhere('batch_id', $enrollment->batch_id))->whereIn('access', ['course', 'batch', 'login'])->latest()->get()->filter(fn ($r) => ! $r->accessError($request->user()));
 
         $discussions = (string) setting('discussion_enabled', '1') === '1'
             ? Discussion::where('course_id', $course->id)->whereNull('parent_id')->where(fn ($q) => $q->whereNull('batch_id')->orWhere('batch_id', $enrollment->batch_id))
