@@ -139,6 +139,8 @@ function walk(string $css, string $colorProps): string
             [$p, $v] = array_map('trim', explode(':', $d, 2));
             if (! preg_match($colorProps, $p)) { continue; }
             if (! preg_match('/#[0-9a-f]{3,8}\b|rgba?\(|(?<![\w-])(white|black)(?![\w-])/i', $v)) { continue; }
+            // A white plate behind an image (payment and partner logos) stays white; turned dark it hides the logo.
+            if (preg_match('/\bimg\b/', $prelude) && preg_match('/^background(-color)?$/i', $p) && preg_match('/^(#fff(fff)?|white)$/i', $v)) { continue; }
             $nv = mapValue($v, $p);
             if ($nv !== $v) { $decls[] = "$p: $nv"; }
         }

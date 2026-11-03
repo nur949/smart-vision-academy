@@ -49,7 +49,6 @@ html[data-theme="light"] select option, html[data-theme="light"] select optgroup
 html[data-theme="light"] .pay-opt label { background: rgba(0, 0, 0, 0.03); }
 html[data-theme="light"] .pay-opt label strong { color: #131118; }
 html[data-theme="light"] .pay-opt input:checked + label, html[data-theme="light"] .zone-opts .pay-opt input:checked + label { background: rgba(225, 28, 242, 0.1); box-shadow: 0 0 0 3px rgba(225, 28, 242, 0.099); }
-html[data-theme="light"] .pay-opt label img { background: #000000; }
 html[data-theme="light"] .qty { background: rgba(0, 0, 0, 0.03); }
 html[data-theme="light"] .qty button { color: #131118; }
 html[data-theme="light"] .qty input { color: #131118; }
@@ -586,7 +585,6 @@ html[data-theme="light"] .stu-body .error-text { color: #700019; }
 html[data-theme="light"] .stu-body .pay-opt label { background: rgba(0, 0, 0, 0.03); }
 html[data-theme="light"] .stu-body .pay-opt label strong { color: #131118; }
 html[data-theme="light"] .stu-body .pay-opt input:checked + label { background: rgba(225, 28, 242, 0.1); box-shadow: 0 0 0 3px rgba(225, 28, 242, 0.099); }
-html[data-theme="light"] .stu-body .pay-opt label img { background: #000000; }
 html[data-theme="light"] .stu-body .pay-detail strong.acc { color: #131118; }
 html[data-theme="light"] .stu-body .kpi .k-icon, html[data-theme="light"] .stu-body .kpi:nth-child(n) .k-icon { background: rgba(225, 28, 242, 0.14); }
 html[data-theme="light"] .stu-body .course-art { background: color-mix(in srgb, var(--c, #8A2BF5) 40%, #F7F6F9); }
@@ -872,16 +870,14 @@ html[data-theme="light"] .jb-own { color: #B70BC5; }
 html[data-theme="light"] .jb-save.is-saved { color: #B70BC5; }
 html[data-theme="light"] .jb-circular { background: #000000; }
 html[data-theme="light"] .jb-status-applied, html[data-theme="light"] .jb-status-submitted, html[data-theme="light"] .jb-status-reviewing { color: #001370; }
-html[data-theme="light"] .jb-res-thumb img { box-shadow: 0 8px 20px rgba(60, 34, 110, 0.08); background: #000000; }
+html[data-theme="light"] .jb-res-thumb img { box-shadow: 0 8px 20px rgba(60, 34, 110, 0.08); }
 html[data-theme="light"] .jb-res-paper { background: #000000; box-shadow: 0 8px 20px rgba(60, 34, 110, 0.08); }
 html[data-theme="light"] .jb-res-paper b { color: #534766; }
 html[data-theme="light"] .jb-res-paper i { background: #201B2B; }
 html[data-theme="light"] .jb-pdf { background: #000000; }
 html[data-theme="light"] .pg-jobs .cf-opt:has(input:checked) { background: rgba(225, 28, 242, 0.08); }
-html[data-theme="light"] .pg-jobs .cf-opt img { background: #000000; }
 html[data-theme="light"] .ep-steps li::before { color: #131118; }
 html[data-theme="light"] .ep-logo { background: #000000; color: #3F208D; }
-html[data-theme="light"] .jb-employer img { background: #000000; }
 
 /* mod-qbx.css */
 html[data-theme="light"] .qx-tabs nav a.active { color: #131118; }
