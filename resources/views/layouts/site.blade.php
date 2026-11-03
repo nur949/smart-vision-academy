@@ -97,13 +97,15 @@
         $navLink('engage.leaderboard', 'trophy', 'Weekly leaderboard'),
         $navLink('tools.index', 'ruler', 'Study Tools'),
     ]);
-    $navCareer = array_filter([
-        $navLink('career', 'briefcase', 'Careers & Research'),
-        $navLink('trainings.index', 'award', 'Professional Training'),
-        $navLink('abroad.index', 'plane', 'Abroad guide'),
-        $navLink('salary.index', 'wallet', 'Nurse salary scale'),
+    $navJobs = array_filter([
+        $navLink('jobs.index', 'search', 'Find Jobs'),
+        $navLink('jobs.saved', 'heart', 'Saved Jobs'),
+        $navLink('jobs.tracker', 'clipboard-check', 'My Applications'),
+        $navLink('jobs.resources', 'file-text', 'CV & Application Resources'),
         $navLink('examcal.index', 'calendar', 'Exam calendar'),
         $navLink('govnotice.index', 'flag', 'Govt notices'),
+        $navLink('salary.index', 'wallet', 'Nurse salary scale'),
+        $navLink('abroad.index', 'plane', 'Abroad guide'),
     ]);
     $navMore = array_filter([
         'Learn' => array_filter([
@@ -200,11 +202,16 @@
                 </div>
             </div>
             <div class="nav-item has-drop">
-                <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research', 'trainings.*') ? 'active' : '' }}">{{ __('nav.career') }} {!! icon('chevron-down', 'icon caret') !!}</a>
+                <a href="{{ route('jobs.index') }}" class="nav-link {{ request()->routeIs('jobs.*', 'examcal.*', 'govnotice.*', 'salary.*', 'abroad.*') ? 'active' : '' }}">{{ __('nav.jobs') }} {!! icon('chevron-down', 'icon caret') !!}</a>
                 <div class="drop">
-                    @foreach ($navCareer as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
+                    @foreach ($navJobs as [$r, $ic, $label])
+                        @if ($loop->index === 4)<span class="drop-sep"></span>@endif
+                        <a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>
+                    @endforeach
                 </div>
             </div>
+            <a href="{{ route('career') }}" class="nav-link {{ request()->routeIs('career*', 'services.*', 'research') ? 'active' : '' }}">{{ __('nav.career') }}</a>
+            <a href="{{ route('trainings.index') }}" class="nav-link {{ request()->routeIs('trainings.*') ? 'active' : '' }}">{{ __('nav.training') }}</a>
             <div class="nav-item has-drop">
                 <button type="button" class="nav-link {{ request()->routeIs('resources.*', 'news.*', 'notices.*', 'about', 'links.*', 'contact', 'faq', 'gk.*', 'blog.*', 'community.*', 'forum.*', 'webinars.*', 'stories.*', 'alumni.*') ? 'active' : '' }}">{{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</button>
                 <div class="drop drop-wide">
@@ -318,9 +325,11 @@
                 @foreach ($navPractice as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
             </details>
             <details>
-                <summary>{!! icon('briefcase') !!} {{ __('nav.career') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
-                @foreach ($navCareer as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
+                <summary>{!! icon('briefcase') !!} {{ __('Jobs & Recruitment') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
+                @foreach ($navJobs as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
             </details>
+            <a href="{{ route('career') }}">{!! icon('compass') !!} {{ __('Career & Research') }}</a>
+            <a href="{{ route('trainings.index') }}">{!! icon('award') !!} {{ __('Professional Training') }}</a>
             <details>
                 <summary>{!! icon('grid') !!} {{ __('More') }}@if ($noticeDot)<i class="tn-dot"></i>@endif {!! icon('chevron-down', 'icon caret') !!}</summary>
                 @foreach ($navMore as $group => $links)
@@ -374,6 +383,7 @@
                 <a href="{{ route('courses.index') }}">{{ __('Coaching') }}</a>
                 <a href="{{ route('books.index') }}">{{ __('Publications') }}</a>
                 <a href="{{ route('qb.hub') }}">{{ __('Question Bank & Practice') }}</a>
+                <a href="{{ route('jobs.index') }}">{{ __('Jobs & Recruitment') }}</a>
                 <a href="{{ route('career') }}">{{ __('Career & Research') }}</a>
                 <a href="{{ route('trainings.index') }}">{{ __('Professional Training') }}</a>
                 <a href="{{ route('resources.index') }}">{{ __('Free Resources') }}</a>

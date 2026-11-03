@@ -56,3 +56,4 @@ Schedule::command('community:webinar-reminders')->everyFifteenMinutes()->name('w
 Schedule::command('reminders:abandoned')->everyFifteenMinutes()->name('abandoned-reminders')->withoutOverlapping();
 Schedule::command('installments:remind')->dailyAt('10:00')->name('installment-reminders')->withoutOverlapping();
 Schedule::command('govnotices:fetch')->everySixHours()->name('govnotices-fetch')->withoutOverlapping();
+Schedule::command('jobs:maintain')->dailyAt('09:00')->name('jobs-maintain')->withoutOverlapping();

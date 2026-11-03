@@ -258,6 +258,18 @@
     @include('site.engage.partials.daily-question')
 @endif
 
+{{-- Latest verified job openings --}}
+@php $homeJobs = \App\Models\JobPost::open()->orderByDesc('is_featured')->orderByRaw('deadline_date IS NULL')->orderBy('deadline_date')->limit(3)->get(); @endphp
+@if ($homeJobs->isNotEmpty())
+    <section class="tsec">
+        <div class="container">
+            @include('site.jobs._assets')
+            <div class="hm-head" data-reveal><h2>{{ __('Latest job openings') }}<span class="hd-cur" aria-hidden="true">_</span></h2><a href="{{ route('jobs.index') }}">{{ __('All jobs') }}</a></div>
+            @foreach ($homeJobs as $job)@include('site.jobs._card', ['job' => $job, 'savedIds' => []])@endforeach
+        </div>
+    </section>
+@endif
+
 {{-- Free scholarship test --}}
 <div class="container hm-promo-wrap">@include('site.grow.partials.scholarship-promo')</div>
 

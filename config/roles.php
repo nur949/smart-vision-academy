@@ -39,6 +39,8 @@ return [
         'notices' => 'Notices',
         'pages' => 'Pages and website content',
         'career' => 'Career, training and research',
+        'jobs' => 'Job listings and CV resources',
+        'recruitment' => 'Own vacancies: applicants and CVs',
         'reports' => 'Reports and exports',
         'settings' => 'Settings and email routing',
         'activity' => 'Activity logs',
@@ -49,6 +51,6 @@ return [
         'coaching_admin' => ['dashboard', 'students', 'payments', 'inquiries', 'taxonomy', 'courses', 'enrollments', 'lms', 'discussions', 'notices', 'reports'],
         'instructor' => ['dashboard', 'lms', 'discussions', 'questions', 'exams'],
         'publications_admin' => ['dashboard', 'payments', 'inquiries', 'books', 'orders', 'reports'],
-        'content_manager' => ['dashboard', 'inquiries', 'resources', 'notices', 'pages', 'career'],
+        'content_manager' => ['dashboard', 'inquiries', 'resources', 'notices', 'pages', 'career', 'jobs'],
     ],
 ];

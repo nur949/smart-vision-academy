@@ -4,4 +4,5 @@
 return [
     'career' => 'Careers',
     'training' => 'Training',
+    'jobs' => 'Jobs',
 ];
