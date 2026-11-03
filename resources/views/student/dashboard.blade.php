@@ -4,8 +4,42 @@
 @php
     $first = \Illuminate\Support\Str::before($user->name, ' ') ?: $user->name;
     $a = $analytics;
+    $in = $insights;
+    $sum = $in['sum'];
     $spark = \App\Support\Analytics::sparkline($a['trend']);
+    $fmtTime = function (int $sec) {
+        $h = intdiv($sec, 3600); $m = intdiv($sec % 3600, 60);
+        return $h ? __(':h h :m min', ['h' => num($h), 'm' => num($m)]) : ($m ? __(':m min', ['m' => num($m)]) : __(':s sec', ['s' => num($sec)]));
+    };
+    $delta = function (?int $pct) {
+        if ($pct === null) { return ''; }
+        $cls = $pct > 0 ? 'up' : ($pct < 0 ? 'down' : '');
+        return '<span class="sd-delta '.$cls.'">'.($pct > 0 ? '+' : '').e(num($pct)).'% <small>'.e(__('vs previous')).'</small></span>';
+    };
+    $quick = array_values(array_filter([
+        Route::has('qb.fast') ? ['qb.fast', 'clipboard-check', 'Practice', 'violet'] : null,
+        ['qb.hub', 'book-open', 'Question Bank', 'blue'],
+        Route::has('engage.leaderboard') ? ['engage.leaderboard', 'trophy', 'Leaderboard', 'gold'] : null,
+        Route::has('exampro.daily') ? ['exampro.daily', 'zap', 'Daily MCQ', 'pink'] : null,
+        ['exams.index', 'timer', 'Exams', 'green'],
+        Route::has('student.flashcards') ? ['student.flashcards', 'layers', 'Flashcards', 'violet'] : null,
+        ['books.index', 'book', 'Books', 'orange'],
+        Route::has('gk.index') ? ['gk.index', 'globe', 'GK', 'blue'] : null,
+        Route::has('tools.index') ? ['tools.index', 'ruler', 'Study Tools', 'green'] : null,
+    ]));
+    // Engagement chart geometry (viewBox 600 x 190).
+    $series = $in['series'];
+    $n = max(1, count($series));
+    $maxMin = max(10, collect($series)->max('minutes'));
+    $maxAns = max(10, collect($series)->max('answered'));
+    $cw = 560 / $n;
+    $pts = collect($series)->values()->map(fn ($s, $i) => round(30 + $i * $cw + $cw / 2, 1).','.round(160 - $s['answered'] / $maxAns * 140, 1))->implode(' ');
+    $acc = $sum['accuracy'];
+    $donutTotal = max(1, $sum['correct'] + $sum['wrong'] + $sum['skipped']);
+    $seg = fn ($v) => round($v / $donutTotal * 100, 2);
 @endphp
+
+@push('head')<link rel="stylesheet" href="{{ asset('assets/site/mod-studentdash.css') }}?v={{ filemtime(public_path('assets/site/mod-studentdash.css')) }}">@endpush
 
 @section('dash')
 <div class="ld-head">
@@ -19,6 +53,48 @@
     </div>
 </div>
 
+@foreach ($enrollments->where('status', 'unpaid') as $e)
+    <div class="alert alert-warn sd-alert">
+        <div><strong>{{ $e->course->label() }}</strong> · <code>{{ $e->enrollment_no }}</code><br>{{ __('Your seat is saved. Pay :amount online to open your classes.', ['amount' => money($e->amount)]) }}</div>
+        <a href="{{ route('payment.enrollment', $e) }}" class="tbtn tbtn-sm tbtn-green">{{ __('Pay online now') }}</a>
+    </div>
+@endforeach
+@foreach ($enrollments->whereIn('status', ['pending', 'correction', 'rejected']) as $e)
+    <div class="alert sd-alert {{ $e->status === 'correction' ? 'alert-warn' : ($e->status === 'rejected' ? 'alert-error' : 'alert-info') }}">
+        <div>
+            <strong>{{ $e->course->label() }}</strong> · <code>{{ $e->enrollment_no }}</code><br>
+            @if ($e->status === 'pending') {{ __('Payment submitted. We are verifying it and will open your classes soon.') }}
+            @elseif ($e->status === 'correction') {{ __('Please correct your payment details. Note: :note', ['note' => $e->remarks]) }}
+            @else {{ __('Not approved.') }} {{ $e->remarks }} @endif
+        </div>
+        @if ($e->isEditable())<a href="{{ route('student.enrollments.edit', $e) }}" class="tbtn tbtn-sm {{ $e->status === 'correction' ? 'tbtn-red' : 'tbtn-ghostdark' }}">{{ $e->status === 'correction' ? __('Fix payment details') : __('View application') }}</a>@endif
+    </div>
+@endforeach
+
+{{-- Shortcuts and streak --}}
+<div class="sd-top">
+    <nav class="sd-quick" aria-label="{{ __('Shortcuts') }}">
+        @foreach ($quick as [$route, $ic, $label, $tone])
+            <a href="{{ route($route) }}" class="sd-q sd-t-{{ $tone }}"><span>{!! icon($ic) !!}</span>{{ __($label) }}</a>
+        @endforeach
+    </nav>
+    @if ($in['streak'])
+        <a href="{{ Route::has('student.streak') ? route('student.streak') : '#' }}" class="sd-streak {{ $in['streak']['active_today'] ? 'is-on' : '' }}">
+            <span class="sd-flame" aria-hidden="true">{!! icon('zap') !!}</span>
+            <span class="sd-streak-main">
+                <small>{{ __('Current streak') }}</small>
+                <b>{{ num($in['streak']['current']) }} <em>{{ __('days') }}</em></b>
+                <span>{{ $in['streak']['active_today'] ? __('Done for today. Keep it going tomorrow.') : __('Practise some MCQs today to keep your streak.') }}</span>
+            </span>
+            <span class="sd-streak-side">
+                @if ($in['rank'])<em>{{ __('Rank #:n this week', ['n' => num($in['rank']['rank'] ?? $in['rank']['position'] ?? 0)]) }}</em>@endif
+                <small>{{ __('Best: :n days', ['n' => num($in['streak']['longest'])]) }}</small>
+            </span>
+        </a>
+    @endif
+</div>
+
+{{-- Today's live class --}}
 @forelse ($todayLive as $l)
     <div class="lc-live">
         <span class="lc-live-ic">{!! icon('live') !!}</span>
@@ -30,42 +106,94 @@
         <a href="{{ route('student.lessons.show', $l->id) }}" class="tbtn tbtn-red">{{ __('Join class') }}</a>
     </div>
 @empty
-    @if ($active->isNotEmpty())
+    @if ($active->isNotEmpty() && $upcomingLive->isNotEmpty())
         <div class="lc-live ld-nolive">
             <span class="lc-live-ic">{!! icon('live') !!}</span>
-            <div class="lc-live-t"><small>{{ __("Today's live class") }}</small><strong>{{ __('No live class today') }}</strong>@if ($upcomingLive->isNotEmpty())<span>{{ __('Next: :t, :d', ['t' => $upcomingLive->first()->title, 'd' => local_date($upcomingLive->first()->live_at, 'd M, h:i A')]) }}</span>@endif</div>
+            <div class="lc-live-t"><small>{{ __("Today's live class") }}</small><strong>{{ __('No live class today') }}</strong><span>{{ __('Next: :t, :d', ['t' => $upcomingLive->first()->title, 'd' => local_date($upcomingLive->first()->live_at, 'd M, h:i A')]) }}</span></div>
         </div>
     @endif
 @endforelse
 
-@foreach ($enrollments->where('status', 'unpaid') as $e)
-    <div class="alert alert-warn" style="display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap">
-        <div><strong>{{ $e->course->label() }}</strong> · <code>{{ $e->enrollment_no }}</code><br>{{ __('Your seat is saved. Pay :amount online to open your classes.', ['amount' => money($e->amount)]) }}</div>
-        <a href="{{ route('payment.enrollment', $e) }}" class="tbtn tbtn-sm tbtn-green">{{ __('Pay online now') }}</a>
+{{-- Study stats for the chosen period --}}
+<section class="sd-stats" id="dash-stats" x-data="ajaxRegion" :class="busyClass">
+    <div class="sd-head">
+        <h2>{{ __('Your study, last :n days', ['n' => num($in['days'])]) }}</h2>
+        <nav class="sd-range" aria-label="{{ __('Period') }}">
+            @foreach (\App\Services\StudentInsights::RANGES as $r)
+                <a href="{{ route('student.dashboard', ['range' => $r]) }}#dash-stats" class="{{ $in['days'] === $r ? 'active' : '' }}" @if ($in['days'] === $r) aria-current="true" @endif>{{ num($r) }}{{ is_bn() ? 'দি' : 'D' }}</a>
+            @endforeach
+        </nav>
     </div>
-@endforeach
-
-@foreach ($enrollments->whereIn('status', ['pending', 'correction', 'rejected']) as $e)
-    <div class="alert {{ $e->status === 'correction' ? 'alert-warn' : ($e->status === 'rejected' ? 'alert-error' : 'alert-info') }}" style="display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap">
-        <div>
-            <strong>{{ $e->course->label() }}</strong> · <code>{{ $e->enrollment_no }}</code><br>
-            @if ($e->status === 'pending') {{ __('Payment submitted. We are verifying it and will open your classes soon.') }}
-            @elseif ($e->status === 'correction') {{ __('Please correct your payment details. Note: :note', ['note' => $e->remarks]) }}
-            @else {{ __('Not approved.') }} {{ $e->remarks }} @endif
+    <div class="sd-grid">
+        <div class="sd-card sd-mini">
+            <div class="sd-card-h"><span>{{ __('Study time') }}</span>{!! icon('clock') !!}</div>
+            <b>{{ $fmtTime($sum['seconds']) }}</b>
+            {!! $delta($in['change']['seconds']) !!}
+            <small>{{ __('Active on :n of :d days', ['n' => num($in['activeDays']), 'd' => num($in['days'])]) }}</small>
         </div>
-        @if ($e->isEditable())<a href="{{ route('student.enrollments.edit', $e) }}" class="tbtn tbtn-sm {{ $e->status === 'correction' ? 'tbtn-red' : 'tbtn-ghostdark' }}">{{ $e->status === 'correction' ? __('Fix payment details') : __('View application') }}</a>@endif
+        <div class="sd-card sd-mini">
+            <div class="sd-card-h"><span>{{ __('Exams taken') }}</span>{!! icon('timer') !!}</div>
+            <b>{{ num($sum['exams']) }}</b>
+            {!! $delta($in['change']['exams']) !!}
+            <small>{{ __(':n MCQs answered', ['n' => num($sum['answered'])]) }} {!! $delta($in['change']['answered']) !!}</small>
+        </div>
+        <div class="sd-card sd-acc">
+            <div class="sd-card-h"><span>{{ __('Accuracy') }}</span>@if (Route::has('qb.mistakes'))<a href="{{ route('qb.mistakes') }}" aria-label="{{ __('Wrong questions') }}">{!! icon('arrow-right') !!}</a>@endif</div>
+            <div class="sd-donut-wrap">
+                <svg class="sd-donut" viewBox="0 0 42 42" role="img" aria-label="{{ __('Accuracy') }} {{ $acc !== null ? $acc.'%' : '-' }}">
+                    <circle cx="21" cy="21" r="15.9" class="bg"/>
+                    @if ($sum['answered'] || $sum['skipped'])
+                        <circle cx="21" cy="21" r="15.9" class="ok" stroke-dasharray="{{ $seg($sum['correct']) }} {{ 100 - $seg($sum['correct']) }}" stroke-dashoffset="25"/>
+                        <circle cx="21" cy="21" r="15.9" class="bad" stroke-dasharray="{{ $seg($sum['wrong']) }} {{ 100 - $seg($sum['wrong']) }}" stroke-dashoffset="{{ 25 - $seg($sum['correct']) }}"/>
+                        <circle cx="21" cy="21" r="15.9" class="skip" stroke-dasharray="{{ $seg($sum['skipped']) }} {{ 100 - $seg($sum['skipped']) }}" stroke-dashoffset="{{ 25 - $seg($sum['correct']) - $seg($sum['wrong']) }}"/>
+                    @endif
+                </svg>
+                <span class="sd-donut-v"><b>{{ $acc !== null ? num($acc).'%' : '-' }}</b><small>{{ __('correct') }}</small></span>
+            </div>
+            <ul class="sd-legend">
+                <li><i class="ok"></i>{{ num($sum['correct']) }} {{ __('right') }}</li>
+                <li><i class="bad"></i>{{ num($sum['wrong']) }} {{ __('wrong') }}</li>
+                <li><i class="skip"></i>{{ num($sum['skipped']) }} {{ __('skipped') }}</li>
+            </ul>
+        </div>
+        <div class="sd-card sd-chart">
+            <div class="sd-card-h"><span>{{ __('Daily activity') }}</span>
+                <span class="sd-key"><i class="bar"></i>{{ __('Minutes') }} <i class="line"></i>{{ __('MCQs') }}</span></div>
+            @if ($sum['seconds'] || $sum['answered'])
+                <svg viewBox="0 0 600 190" class="sd-chart-svg" role="img" aria-label="{{ __('Daily activity') }}" preserveAspectRatio="none">
+                    @foreach ([0, 0.5, 1] as $g)<line x1="30" x2="590" y1="{{ 160 - $g * 140 }}" y2="{{ 160 - $g * 140 }}" class="grid"/>@endforeach
+                    @foreach ($series as $i => $s)
+                        @php $h = $s['minutes'] / $maxMin * 140; $x = 30 + $i * $cw + $cw * 0.18; @endphp
+                        <rect x="{{ round($x, 1) }}" y="{{ round(160 - $h, 1) }}" width="{{ round($cw * 0.64, 1) }}" height="{{ round(max($h, $s['minutes'] ? 2 : 0), 1) }}" rx="2" class="bar"><title>{{ local_date($s['date'], 'd M') }}: {{ num($s['minutes']) }} {{ __('min') }}, {{ num($s['answered']) }} MCQ</title></rect>
+                        @if ($n <= 15 || $i % 3 === 0)<text x="{{ round(30 + $i * $cw + $cw / 2, 1) }}" y="182" class="lbl">{{ local_date($s['date'], 'd') }}</text>@endif
+                    @endforeach
+                    <polyline points="{{ $pts }}" class="line"/>
+                    <text x="0" y="24" class="lbl ax">{{ num($maxMin) }}m</text>
+                    <text x="0" y="163" class="lbl ax">0</text>
+                </svg>
+            @else
+                <div class="sd-empty">{!! icon('bar-chart') !!}<p>{{ __('No study logged in this period. Practise a few MCQs or watch a lesson and it will show here.') }}</p>@if (Route::has('qb.fast'))<a href="{{ route('qb.fast') }}" class="tbtn tbtn-sm tbtn-purple">{{ __('Start practising') }}</a>@endif</div>
+            @endif
+        </div>
     </div>
-@endforeach
+</section>
 
-<div class="lc-stats">
-    <div><small>{{ __('Active courses') }}</small><strong>{{ num($stats['courses']) }}</strong></div>
-    <div><small>{{ __('Tests taken') }}</small><strong>{{ num($stats['tests']) }}</strong></div>
-    <div><small>{{ __('MCQ accuracy') }}</small><strong>{{ $a['accuracy'] !== null ? num($a['accuracy']).'%' : '-' }}</strong></div>
-    <div><small>{{ __('Latest merit position') }}</small><strong>@if ($a['rank'])#{{ num($a['rank']['position']) }} <em>/ {{ num($a['rank']['of']) }}</em>@else-@endif</strong></div>
-</div>
+{{-- Missions --}}
+<section class="lc-block sd-missions-block">
+    <div class="lc-block-head"><h2>{{ __('Missions') }}</h2>@if (Route::has('student.achievements'))<a href="{{ route('student.achievements') }}" class="ld-link">{{ __('Achievements') }} {!! icon('arrow-right') !!}</a>@endif</div>
+    <div class="sd-missions">
+        @foreach ($in['missions'] as $m)
+            <a href="{{ Route::has($m['route']) ? route($m['route']).($m['anchor'] ?? '') : '#' }}" class="sd-mission {{ $m['pct'] >= 100 ? 'is-done' : '' }}">
+                <span class="sd-mission-ic">{!! icon($m['pct'] >= 100 ? 'check-circle' : $m['icon']) !!}</span>
+                <span class="sd-mission-t"><strong>{{ __($m['title']) }}</strong><small>{{ __('Progress: :d of :g', ['d' => num(min($m['done'], $m['goal'])), 'g' => num($m['goal'])]) }}</small></span>
+                <em class="sd-tag">{{ __($m['period']) }}</em>
+                <span class="sd-bar"><span style="width: {{ $m['pct'] }}%"></span></span>
+            </a>
+        @endforeach
+    </div>
+</section>
 
-@includeIf('student.engage.partials.streak-card')
-
+{{-- Courses --}}
 <section class="lc-block">
     <div class="lc-block-head"><h2>{{ __('Continue learning') }}</h2><a href="{{ route('student.courses') }}" class="ld-link">{{ __('All my courses') }} {!! icon('arrow-right') !!}</a></div>
     @forelse ($active as $e)
@@ -85,41 +213,46 @@
     @endforelse
 </section>
 
+{{-- Subjects and recent activity --}}
 <div class="lc-two">
     <section class="lc-block">
-        <div class="lc-block-head"><h2>{{ __('Subject accuracy') }}</h2></div>
-        @forelse ($a['subjects'] as $s)
-            <div class="ld-acc">
-                <div><span>{{ __($s['name']) }}</span><b class="{{ $s['pct'] >= 70 ? 'good' : ($s['pct'] < 50 ? 'bad' : '') }}">{{ num($s['pct']) }}%</b></div>
-                <span class="ld-acc-bar"><span class="{{ $s['pct'] >= 70 ? 'good' : ($s['pct'] < 50 ? 'bad' : '') }}" style="width:{{ $s['pct'] }}%"></span></span>
-                <small>{{ __(':c of :t correct', ['c' => num($s['correct']), 't' => num($s['total'])]) }}</small>
-            </div>
+        <div class="lc-block-head"><h2>{{ __('Subjects report') }}</h2>@if (Route::has('qb.progress'))<a href="{{ route('qb.progress') }}" class="ld-link">{{ __('Details') }} {!! icon('arrow-right') !!}</a>@endif</div>
+        @forelse ($in['subjects'] as $s)
+            <details class="sd-subj">
+                <summary>
+                    <span class="sd-subj-n">{{ $s['name'] }}</span>
+                    <b class="{{ $s['pct'] >= 70 ? 'good' : ($s['pct'] < 50 ? 'bad' : '') }}">{{ num($s['pct']) }}%</b>
+                    {!! icon('chevron-down', 'icon caret') !!}
+                    <span class="sd-bar sd-bar-full"><span class="{{ $s['pct'] >= 70 ? 'good' : ($s['pct'] < 50 ? 'bad' : '') }}" style="width: {{ $s['pct'] }}%"></span></span>
+                </summary>
+                <div class="sd-subj-d">
+                    <span>{{ __(':n answered', ['n' => num($s['total'])]) }}</span><span class="ok">{{ __(':n right', ['n' => num($s['correct'])]) }}</span><span class="bad">{{ __(':n wrong', ['n' => num($s['wrong'])]) }}</span>
+                    @if (Route::has('qb.fast.run'))<a href="{{ route('qb.fast.run', ['subject' => $s['id']]) }}" class="tbtn tbtn-sm tbtn-ghostdark">{{ __('Practise this subject') }}</a>@endif
+                </div>
+            </details>
         @empty
             <p class="lc-empty">{{ __('Answer a few MCQs to see your accuracy by subject.') }}</p>
         @endforelse
+        @if ($a['weak']->isNotEmpty())
+            <h3 class="ld-h3">{{ __('Weak topics') }}</h3>
+            @foreach ($a['weak'] as $w)<div class="ld-weak"><span>{{ __($w['name']) }}</span><b>{{ num($w['pct']) }}%</b></div>@endforeach
+        @endif
     </section>
     <section class="lc-block">
-        <div class="lc-block-head"><h2>{{ __('Score trend') }}</h2><small class="muted">{{ __('Last :n exams', ['n' => num($a['trend']->count())]) }}</small></div>
-        @if ($spark)
-            <svg class="ld-spark" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="{{ __('Score trend') }}">
-                <line x1="0" y1="40" x2="300" y2="40" class="mid"/>
-                <polyline points="{{ $spark }}"/>
-                @foreach (explode(' ', $spark) as $pt)@php [$x, $y] = explode(',', $pt); @endphp<circle cx="{{ $x }}" cy="{{ $y }}" r="3"/>@endforeach
-            </svg>
-            <div class="ld-spark-l"><span>{{ num((int) $a['trend']->first()->percentage) }}%</span><span>{{ num((int) $a['trend']->last()->percentage) }}%</span></div>
-        @else
-            <p class="lc-empty">{{ __('Your score trend appears after your first exam.') }}</p>
-        @endif
-        <h3 class="ld-h3">{{ __('Weak topics') }}</h3>
-        @forelse ($a['weak'] as $w)
-            <div class="ld-weak"><span>{{ __($w['name']) }}</span><b>{{ num($w['pct']) }}%</b></div>
+        <div class="lc-block-head"><h2>{{ __('Recent activity') }}</h2></div>
+        @forelse ($in['recent'] as $r)
+            <div class="sd-act">
+                <span class="sd-act-ic sd-t-{{ $r['tone'] }}">{!! icon($r['icon']) !!}</span>
+                <span class="sd-act-t"><strong>{{ $r['title'] }}</strong>@if (! empty($r['detail']))<small>{{ \Illuminate\Support\Str::limit($r['detail'], 60) }}</small>@endif</span>
+                <span class="sd-act-r">@if (! empty($r['badge']))<em>{{ $r['badge'] }}</em>@endif<small>{{ $r['when']->locale(app()->getLocale())->diffForHumans() }}</small></span>
+            </div>
         @empty
-            <p class="lc-empty">{{ $a['answered'] ? __('No weak topics. Keep it up.') : __('We will list topics to revise here.') }}</p>
+            <p class="lc-empty">{{ __('Your lessons, exams and practice will appear here.') }}</p>
         @endforelse
-        @if ($a['weak']->isNotEmpty() && Route::has('practice.index'))<a href="{{ route('practice.index') }}" class="tbtn tbtn-purple tbtn-sm mt-2">{{ __('Practice weak topics') }}</a>@endif
     </section>
 </div>
 
+{{-- Exams and results --}}
 <div class="lc-two">
     <section class="lc-block">
         <div class="lc-block-head"><h2>{{ __('Upcoming exams') }}</h2><a href="{{ route('student.exams') }}" class="ld-link">{{ __('All') }} {!! icon('arrow-right') !!}</a></div>
@@ -134,7 +267,14 @@
         @endforelse
     </section>
     <section class="lc-block">
-        <div class="lc-block-head"><h2>{{ __('Recent results') }}</h2></div>
+        <div class="lc-block-head"><h2>{{ __('Recent results') }}</h2>@if ($a['rank'])<small class="muted">{{ __('Latest merit: #:p of :o', ['p' => num($a['rank']['position']), 'o' => num($a['rank']['of'])]) }}</small>@endif</div>
+        @if ($spark)
+            <svg class="ld-spark" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="{{ __('Score trend') }}">
+                <line x1="0" y1="40" x2="300" y2="40" class="mid"/>
+                <polyline points="{{ $spark }}"/>
+                @foreach (explode(' ', $spark) as $pt)@php [$x, $y] = explode(',', $pt); @endphp<circle cx="{{ $x }}" cy="{{ $y }}" r="3"/>@endforeach
+            </svg>
+        @endif
         @forelse ($attempts as $at)
             <a href="{{ route('exams.result', $at->attempt_code) }}" class="lc-row ld-res">
                 <div class="lc-row-t"><strong>{{ \Illuminate\Support\Str::limit($at->exam?->title, 48) }}</strong><small>{{ local_date($at->submitted_at ?? $at->created_at, 'd M Y') }}</small></div>
