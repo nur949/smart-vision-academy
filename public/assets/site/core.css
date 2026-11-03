@@ -136,18 +136,18 @@ html[data-font="lg"] { font-size: 112.5%; }
 html[data-theme="light"] .tn .logo-on-dark { display: none; }
 html[data-theme="light"] .tn .logo-on-light:has(+ .logo-on-dark), html[data-theme="light"] .tn .logo-on-light { display: block; }
 /* The footer stays night-blue in light mode: a dark base under a light page, with its own dark tokens. */
-html[data-theme="light"] .tf.site-footer {
+html[data-theme="light"] body .tf.site-footer {
   --ph-text: #D8D0F2; --ph-muted: #9C8FC6; --ph-ink: #FFFFFF; --ph-ink2: #E9DDFF; --ph-soft: rgba(255, 255, 255, .06);
   --ph-line: rgba(196, 140, 255, .16); --ph-line2: rgba(196, 140, 255, .28); --ph-surface: #170A33;
   background: radial-gradient(700px 260px at 50% 0%, rgba(138, 43, 245, .2), transparent 70%), #07010F; color: #D8D0F2;
 }
-html[data-theme="light"] .tf a { color: #CFC5EE; }
-html[data-theme="light"] .tf a:hover { color: #F08CFF; }
-html[data-theme="light"] .tf h3, html[data-theme="light"] .tf strong { color: #FFFFFF; }
-html[data-theme="light"] .tf .socials a { background: rgba(255, 255, 255, .06); color: #FFFFFF; }
-html[data-theme="light"] .tf .footer-pay { border-top-color: rgba(196, 140, 255, .16); }
-html[data-theme="light"] .tf .footer-bottom { background: #040009; color: #B9AEDB; }
-html[data-theme="light"] .tf .footer-bottom a { color: #F08CFF; }
+html[data-theme="light"] body .tf a { color: #CFC5EE; }
+html[data-theme="light"] body .tf a:hover { color: #F08CFF; }
+html[data-theme="light"] body .tf h3, html[data-theme="light"] .tf strong { color: #FFFFFF; }
+html[data-theme="light"] body .tf .socials a { background: rgba(255, 255, 255, .06); color: #FFFFFF; }
+html[data-theme="light"] body .tf .footer-pay { border-top-color: rgba(196, 140, 255, .16); }
+html[data-theme="light"] body .tf .footer-bottom { background: #040009; color: #B9AEDB; }
+html[data-theme="light"] body .tf .footer-bottom a { color: #F08CFF; }
 html[data-theme="light"] body { background: #F7F5FB; color: var(--ph-text); }
 html[data-theme="light"] img { color-scheme: light; }
 /* Brand-gradient panels keep their night look in light mode, so they need the night tokens inside. */
@@ -204,3 +204,10 @@ html[data-theme="light"] :is(.tn-search, form.tl-search, .drawer-search, .stu-se
 .tb-modal-pdf .pdfv-pages { max-height: calc(100vh - 170px); }
 .tb-modal:has(.tb-modal-pdf) [data-zoom] { display: none; }
 .jb-circular-v { margin-bottom: 12px; }
+/* Like, comment and share bar (qb.css paints it white-on-dark only) */
+html[data-theme="light"] body .qb-engage { border-top-color: var(--ph-line); color: var(--ph-text); }
+html[data-theme="light"] body .qb-eng-stat small, html[data-theme="light"] body .qb-eng-share { color: var(--ph-muted); }
+html[data-theme="light"] body .qb-eng-share a { color: #B00FC4; }
+html[data-theme="light"] body .qb-eng-btn { border-color: var(--ph-line2); background: #fff; color: var(--ph-ink); }
+html[data-theme="light"] body .qb-eng-btn:hover { background: var(--ph-soft); color: var(--ph-ink); }
+html[data-theme="light"] body .qb-eng-btn.is-on { background: #B00FC4; border-color: #B00FC4; color: #fff; }
