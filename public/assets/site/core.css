@@ -103,3 +103,15 @@ html[data-font="lg"] { font-size: 112.5%; }
 .hm-demo-link .icon { width: 18px; height: 18px; }
 .hm-promo-wrap:empty { display: none; }
 .hm-promo-wrap { margin-top: 8px; margin-bottom: 8px; }
+
+/* Header fit: eight menu items plus search and account buttons on laptop widths */
+@media (max-width: 1500px) {
+  .tn-signin { display: none; }
+  .tn-nav .nav-link { padding-left: .45rem; padding-right: .45rem; }
+}
+/* Below laptop width the eight items move into the menu drawer instead of squeezing. */
+@media (max-width: 1280px) {
+  .tn-nav { display: none; }
+  .tn .menu-btn { display: inline-grid; }
+  .tn-actions { margin-left: auto; }
+}

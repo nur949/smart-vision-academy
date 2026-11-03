@@ -25,15 +25,15 @@
                     <div class="jb-res-body">
                         <span class="jb-cat">{{ __(\App\Models\CvResource::GROUPS[$r->group] ?? $r->group) }}</span>
                         <h3>{{ $r->label() }}</h3>
-                        @if ($r->description)<p>{{ $r->description }}</p>@endif
+                        @if ($r->description)<p>{{ __($r->description) }}</p>@endif
                         <dl class="jb-res-facts">
-                            @if ($r->intended_use)<div><dt>{{ __('Use it for') }}</dt><dd>{{ $r->intended_use }}</dd></div>@endif
-                            @if ($r->language)<div><dt>{{ __('Language') }}</dt><dd>{{ $r->language }}</dd></div>@endif
-                            @if ($r->layout_note)<div><dt>{{ __('Layout') }}</dt><dd>{{ $r->layout_note }}</dd></div>@endif
+                            @if ($r->intended_use)<div><dt>{{ __('Use it for') }}</dt><dd>{{ __($r->intended_use) }}</dd></div>@endif
+                            @if ($r->language)<div><dt>{{ __('Language') }}</dt><dd>{{ __($r->language) }}</dd></div>@endif
+                            @if ($r->layout_note)<div><dt>{{ __('Layout') }}</dt><dd>{{ __($r->layout_note) }}</dd></div>@endif
                             @if ($r->isExternal() && $r->cost)<div><dt>{{ __('Cost') }}</dt><dd>{{ __(\App\Models\CvResource::COSTS[$r->cost] ?? $r->cost) }}@if ($r->last_checked_on) <small>({{ __('checked :d', ['d' => local_date($r->last_checked_on)]) }})</small>@endif</dd></div>@endif
                         </dl>
                         @if ($r->instructions)
-                            <details class="jb-res-how"><summary>{{ __('How to complete it') }}</summary><p class="jb-pre">{{ $r->instructions }}</p></details>
+                            <details class="jb-res-how"><summary>{{ __('How to complete it') }}</summary><p class="jb-pre">{{ __($r->instructions) }}</p></details>
                         @endif
                         <div class="jb-res-actions">
                             @if ($r->pdf_file)<a href="{{ route('jobs.resources.preview', $r->slug) }}" class="btn btn-primary btn-sm">{!! icon('eye') !!} {{ __('Preview') }}</a>@endif
