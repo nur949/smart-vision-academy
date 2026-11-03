@@ -6,7 +6,7 @@
 @section('content')
 @include('site.partials.page-hero', ['crumbs' => ['Career and Research' => null], 'title' => setting('career_title', 'Career, Higher Education and Research'), 'text' => setting('career_text', 'Choose your goal, explore guidance and request relevant support.')])
 
-<section class="page-body" id="list-region" x-data="ajaxRegion" :class="busyClass">
+<section class="page-body">
     <div class="container">
         @if ($services->isNotEmpty())
             <div class="sv-services">
@@ -21,6 +21,8 @@
             </div>
         @endif
 
+        {{-- Only the guide list reloads when a filter is picked; the service cards and forms stay put. --}}
+        <div id="list-region" x-data="ajaxRegion" :class="busyClass">
         <div class="ml-head mt-4"><h2>{{ __('Guides and opportunities') }}</h2></div>
         <form class="tl-search mb-2" method="GET" role="search" style="max-width:420px">
             @if (request('type'))<input type="hidden" name="type" value="{{ request('type') }}">@endif
@@ -62,6 +64,7 @@
         @else
             <div class="empty">{!! icon('briefcase') !!}<h3>{{ __('Nothing here yet') }}</h3></div>
         @endif
+        </div>
 
         @if ($resources->isNotEmpty() || $books->isNotEmpty())
             <div class="ml-head mt-4"><h2>{{ __('CV and career resources') }}</h2></div>

@@ -521,7 +521,10 @@
             if (!a || a.target || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey) return;
             var url = new URL(a.href, location.href);
             if (url.origin !== location.origin || url.pathname !== location.pathname) return;
-            e.preventDefault(); self.go(url.href, true);
+            e.preventDefault();
+            // A filter tab or chip stays where it was on screen after the list reloads; pagination still goes back to the top.
+            self.anchor = a.closest('.pagination') ? null : { href: a.getAttribute('href'), top: a.getBoundingClientRect().top };
+            self.go(url.href, true);
           });
           el.addEventListener('submit', function (e) {
             var f = e.target;
@@ -550,8 +553,10 @@
           window.addEventListener('popstate', function () { self.go(location.href, false); });
         },
         seq: 0,
+        anchor: null,
         go: function (href, push) {
-          var self = this, el = this.$root, my = ++this.seq;
+          var self = this, el = this.$root, my = ++this.seq, anchor = this.anchor;
+          this.anchor = null;
           this.loading = true;
           fetch(href, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
             .then(function (r) { if (!r.ok) throw r; return r.text(); })
@@ -576,8 +581,16 @@
                   try { again.setSelectionRange(keep.start, keep.end); } catch (err) {}
                 }
               } else {
-                var top = el.getBoundingClientRect().top + window.scrollY - 90;
-                if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+                var same = null;
+                if (anchor) {
+                  el.querySelectorAll('a[href]').forEach(function (x) { if (!same && x.getAttribute('href') === anchor.href) same = x; });
+                }
+                if (same) {
+                  window.scrollBy({ top: same.getBoundingClientRect().top - anchor.top, behavior: 'instant' });
+                } else {
+                  var top = el.getBoundingClientRect().top + window.scrollY - 90;
+                  if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+                }
               }
               document.dispatchEvent(new CustomEvent('region-updated', { detail: { el: el } }));
             })
