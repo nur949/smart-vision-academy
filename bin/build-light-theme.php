@@ -129,6 +129,8 @@ function walk(string $css, string $colorProps): string
             }
             continue;
         }
+        // Rules already written for a specific theme are hand-tuned; leave them alone.
+        if (str_contains($prelude, 'data-theme')) { continue; }
         preg_match_all('/\.([a-zA-Z][\w-]+)/', $prelude, $selClasses);
         if (array_intersect($selClasses[1], array_keys($keepDark))) { continue; }
         $decls = [];

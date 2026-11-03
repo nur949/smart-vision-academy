@@ -915,8 +915,6 @@ html[data-theme="light"] .sd-t-gold { --tone-bg: rgba(245, 184, 61, 0.15); }
 html[data-theme="light"] .sd-t-pink { --tone: #8D0B4F; --tone-bg: rgba(141, 11, 79, 0.14); }
 html[data-theme="light"] .sd-t-green { --tone-bg: rgba(52, 211, 153, 0.14); }
 html[data-theme="light"] .sd-t-orange { --tone-bg: rgba(251, 146, 60, 0.15); }
-html[data-theme="light"][data-theme="light"] .sd-t-gold { --tone: #F2F0ED; }
-html[data-theme="light"][data-theme="light"] .sd-t-green { --tone: #F1F5F4; }
 html[data-theme="light"] .sd-streak { border: 1px solid rgba(251, 146, 60, 0.45); background: linear-gradient(135deg, rgba(251, 146, 60, 0.16), rgba(141, 11, 79, 0.08)); }
 html[data-theme="light"] .sd-streak-side em { color: #F57105; }
 html[data-theme="light"] .sd-range a.active { color: #131118; }
