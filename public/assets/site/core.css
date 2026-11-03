@@ -211,3 +211,6 @@ html[data-theme="light"] body .qb-eng-share a { color: #B00FC4; }
 html[data-theme="light"] body .qb-eng-btn { border-color: var(--ph-line2); background: #fff; color: var(--ph-ink); }
 html[data-theme="light"] body .qb-eng-btn:hover { background: var(--ph-soft); color: var(--ph-ink); }
 html[data-theme="light"] body .qb-eng-btn.is-on { background: #B00FC4; border-color: #B00FC4; color: #fff; }
+/* Student sidebar logo: white logo on the night sidebar, the normal logo in light mode. */
+html[data-theme="light"] body .stu-brand .tf-logo-dark { display: none; }
+html[data-theme="light"] body .stu-brand .tf-logo-light { display: block; }

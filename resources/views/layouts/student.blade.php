@@ -67,7 +67,7 @@
     <aside class="stu-side" aria-label="{{ __('My account') }}">
         <div class="stu-brand">
             <a href="{{ route('home') }}">
-                @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ setting('site_name') }}" class="brand-logo-full">@else<span class="brand-mark" aria-hidden="true"><span></span></span><span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>{{ __('My Learning') }}</small></span>@endif
+                @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ setting('site_name') }}" class="brand-logo-full tf-logo-dark"><img src="{{ logo_url() }}" alt="" aria-hidden="true" class="brand-logo-full tf-logo-light">@else<span class="brand-mark" aria-hidden="true"><span></span></span><span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>{{ __('My Learning') }}</small></span>@endif
             </a>
             <button type="button" class="stu-icon-btn stu-close" data-side-close aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
         </div>
