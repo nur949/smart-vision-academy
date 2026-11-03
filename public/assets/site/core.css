@@ -116,10 +116,17 @@ html[data-font="lg"] { font-size: 112.5%; }
   .tn-actions { margin-left: auto; }
 }
 
-/* Signed-in account button: avatar, first name and a caret; the account menu opens under it. */
-.tn .nb-me { background: var(--ph-soft); border-color: var(--ph-line2); color: var(--ph-ink); padding: 3px 10px 3px 3px; }
-.tn .nb-me:hover, .tn .nb-me[aria-expanded="true"] { background: var(--ph-soft); border-color: #C514D9; }
-.tn .nb-me .av { background: var(--ph-grad); color: #fff; }
-.nb-me-caret { width: 14px; height: 14px; transition: rotate .15s; }
+/* Signed-in account button: round avatar, first name and a caret; the account menu opens under it. */
+.tn .nb-me { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px 0 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ph-ink); }
+.tn .nb-me:hover, .tn .nb-me[aria-expanded="true"] { background: var(--ph-soft); border-color: var(--ph-line2); }
+.tn .nb-me .av { width: 34px; height: 34px; border-radius: 50%; background: var(--ph-grad); color: #fff; font-size: .78rem; box-shadow: 0 0 0 2px var(--ph-bg), 0 0 0 3px rgba(225, 28, 242, .55); }
+.tn .nb-me .nm { max-width: 110px; font-weight: 600; font-size: .9rem; }
+.nb-me-caret { width: 14px; height: 14px; color: var(--ph-muted); transition: rotate .15s; }
 .nb-me[aria-expanded="true"] .nb-me-caret { rotate: 180deg; }
 @media (max-width: 1500px) { .tn .nb-me .nm { display: none; } }
+/* Account menu: links, then text size, light or dark, notifications. */
+.nb-pop.nb-user { max-height: calc(100vh - 90px); overflow-y: auto; }
+.nb-prefs { margin: 6px 10px 4px; padding: 12px 6px 4px; border-top: 1px solid var(--ph-line); }
+.nb-prefs h3 { margin: 0 0 8px; font-size: .78rem; font-weight: 600; color: var(--ph-muted); }
+.nb-prefs .rp-sizes { margin-bottom: 8px; }
+.nb-prefs .rp-row { margin-top: 6px; }

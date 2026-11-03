@@ -171,7 +171,6 @@
         </div>
 
         <nav class="tn-nav" aria-label="{{ __('Main menu') }}">
-            <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">{{ __('Home') }}</a>
             <div class="nav-item has-drop">
                 <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}">{{ __('Coaching') }} {!! icon('chevron-down', 'icon caret') !!}</a>
                 <div class="drop">
@@ -215,12 +214,15 @@
         </nav>
 
         <div class="tn-actions">
-            <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
-                <button type="button" class="icon-btn rp-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Reading preferences') }}" title="{{ __('Reading preferences') }}">{{ is_bn() ? 'ক' : 'Aa' }}</button>
-                <div class="nb-pop rp-pop" x-show="open" x-transition.origin.top.right x-cloak>
-                    @include('site.partials.reading-prefs')
+            @guest
+                {{-- Visitors get the reading settings in their own menu; signed-in users find them in the account menu. --}}
+                <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
+                    <button type="button" class="icon-btn rp-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Reading preferences') }}" title="{{ __('Reading preferences') }}">{!! icon('sliders') !!}</button>
+                    <div class="nb-pop rp-pop" x-show="open" x-transition.origin.top.right x-cloak>
+                        @include('site.partials.reading-prefs')
+                    </div>
                 </div>
-            </div>
+            @endguest
             <a href="{{ route('locale', $otherLocale) }}" class="tn-lang" title="{{ $otherLocale === 'en' ? __('Switch to English') : 'বাংলায় দেখুন' }}">{{ $otherLocale === 'en' ? 'EN' : 'বাং' }}</a>
 
             <div class="nb-pop-wrap" x-data="miniCart" data-cart-initial="{{ cart_count() }}" @keydown.escape.window="close" @click.outside="close">
@@ -284,6 +286,7 @@
                             <a href="{{ route('student.notifications') }}" class="nb-item">{!! icon('bell') !!} {{ __('Notifications') }} @if ($meUnread)<b>{{ num($meUnread) }}</b>@endif</a>
                             <a href="{{ route('student.profile') }}" class="nb-item">{!! icon('user') !!} {{ __('Profile') }}</a>
                         @endif
+                        <div class="nb-prefs">@include('site.partials.reading-prefs')</div>
                         <form method="POST" action="{{ route('logout') }}" class="nb-out">@csrf<button class="nb-item">{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
                     </div>
                 </div>
