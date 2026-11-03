@@ -130,3 +130,36 @@ html[data-font="lg"] { font-size: 112.5%; }
 .nb-prefs h3 { margin: 0 0 8px; font-size: .78rem; font-weight: 600; color: var(--ph-muted); }
 .nb-prefs .rp-sizes { margin-bottom: 8px; }
 .nb-prefs .rp-row { margin-top: 6px; }
+
+/* Light reading mode: hand-tuned extras on top of the generated ph-light.css */
+.tf-logo-light { display: none; }
+html[data-theme="light"] .tn .logo-on-dark { display: none; }
+html[data-theme="light"] .tn .logo-on-light:has(+ .logo-on-dark), html[data-theme="light"] .tn .logo-on-light { display: block; }
+/* The footer stays night-blue in light mode: a dark base under a light page, with its own dark tokens. */
+html[data-theme="light"] .tf.site-footer {
+  --ph-text: #D8D0F2; --ph-muted: #9C8FC6; --ph-ink: #FFFFFF; --ph-ink2: #E9DDFF; --ph-soft: rgba(255, 255, 255, .06);
+  --ph-line: rgba(196, 140, 255, .16); --ph-line2: rgba(196, 140, 255, .28); --ph-surface: #170A33;
+  background: radial-gradient(700px 260px at 50% 0%, rgba(138, 43, 245, .2), transparent 70%), #07010F; color: #D8D0F2;
+}
+html[data-theme="light"] .tf a { color: #CFC5EE; }
+html[data-theme="light"] .tf a:hover { color: #F08CFF; }
+html[data-theme="light"] .tf h3, html[data-theme="light"] .tf strong { color: #FFFFFF; }
+html[data-theme="light"] .tf .socials a { background: rgba(255, 255, 255, .06); color: #FFFFFF; }
+html[data-theme="light"] .tf .footer-pay { border-top-color: rgba(196, 140, 255, .16); }
+html[data-theme="light"] .tf .footer-bottom { background: #040009; color: #B9AEDB; }
+html[data-theme="light"] .tf .footer-bottom a { color: #F08CFF; }
+html[data-theme="light"] body { background: #F7F5FB; color: var(--ph-text); }
+html[data-theme="light"] img { color-scheme: light; }
+/* Brand-gradient panels keep their night look in light mode, so they need the night tokens inside. */
+html[data-theme="light"] :is(.hv-stats, .hb-card, .stats-band, .ct-info, .auth-art) {
+  --ph-text: #E7E0FA; --ph-muted: #D3C8F2; --ph-ink: #FFFFFF; --ph-ink2: #F3ECFF; --ph-soft: rgba(255, 255, 255, .1);
+  --ph-line: rgba(255, 255, 255, .2); --ph-line2: rgba(255, 255, 255, .3);
+}
+/* Form fields read as white paper on the light page. */
+html[data-theme="light"] :is(.input, .select, .textarea, .form-control, input[type="text"], input[type="search"], input[type="email"], input[type="tel"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input[type="url"], select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  background-color: #FFFFFF; border-color: #D9D2E8; color: #15111F;
+}
+html[data-theme="light"] :is(.input, .textarea, input, textarea)::placeholder { color: #8A829E; }
+html[data-theme="light"] :is(.input, .select, .textarea, input, select, textarea):focus { border-color: #B00FC4; outline-color: #B00FC4; }
+/* Search boxes draw their own pill; the field inside stays see-through. */
+html[data-theme="light"] :is(.tn-search, form.tl-search, .drawer-search, .stu-search) input { background: transparent !important; border-color: transparent !important; }

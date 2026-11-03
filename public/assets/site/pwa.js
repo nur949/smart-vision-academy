@@ -25,9 +25,8 @@
   };
   var applyTheme = function (theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    document.querySelectorAll('link[data-night]').forEach(function (l) { l.disabled = theme === 'light'; });
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#0A0118');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#F7F5FB' : '#0A0118');
     document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
       b.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
       var label = b.querySelector('[data-theme-label]');

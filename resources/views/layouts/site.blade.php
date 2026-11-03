@@ -49,16 +49,17 @@
     <link rel="stylesheet" href="{{ asset('assets/site/unify.css') }}?v={{ filemtime(public_path('assets/site/unify.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/color.css') }}?v={{ filemtime(public_path('assets/site/color.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/site/core.css') }}?v={{ filemtime(public_path('assets/site/core.css')) }}">
-    {{-- Night theme: generated dark surfaces for the older layers, then the theme itself. Off in light reading mode. --}}
+    {{-- Night theme: generated dark surfaces for the older layers, then the theme itself. Light mode recolours it (ph-light.css). --}}
     <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-auto.css') }}?v={{ filemtime(public_path('assets/site/ph-auto.css')) }}">
     <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-theme.css') }}?v={{ filemtime(public_path('assets/site/ph-theme.css')) }}">
     <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-courses.css') }}?v={{ filemtime(public_path('assets/site/ph-courses.css')) }}">
     <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-shop.css') }}?v={{ filemtime(public_path('assets/site/ph-shop.css')) }}">
     <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-qb.css') }}?v={{ filemtime(public_path('assets/site/ph-qb.css')) }}">
     <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-pages.css') }}?v={{ filemtime(public_path('assets/site/ph-pages.css')) }}">
-    {{-- Apply the reader's saved text size and light/dark choice before the first paint. --}}
-    <script nonce="{{ $cspNonce ?? '' }}">(function(){try{var d=document.documentElement,f=localStorage.getItem('sva-font'),t=localStorage.getItem('sva-theme');if(f)d.setAttribute('data-font',f);if(t==='light'){d.setAttribute('data-theme','light');document.querySelectorAll('link[data-night]').forEach(function(l){l.disabled=true;});}}catch(e){}})();</script>
+    {{-- Apply the reader's saved text size and light/dark choice before the first paint; ph-light.css holds the light colours. --}}
+    <script nonce="{{ $cspNonce ?? '' }}">(function(){try{var d=document.documentElement,f=localStorage.getItem('sva-font'),t=localStorage.getItem('sva-theme');if(f)d.setAttribute('data-font',f);if(t==='light')d.setAttribute('data-theme','light');}catch(e){}})();</script>
     @stack('head')
+    <link rel="stylesheet" href="{{ asset('assets/site/ph-light.css') }}?v={{ filemtime(public_path('assets/site/ph-light.css')) }}">
     @if ($ga = setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga }}"></script>
         <script nonce="{{ $cspNonce ?? '' }}">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ $ga }}');</script>
@@ -368,7 +369,7 @@
         <div class="tf-grid">
             <div class="tf-about">
                 <a href="{{ route('home') }}" class="brand">
-                    @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="924" height="264" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
+                    @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full tf-logo-dark" width="924" height="264" loading="lazy"><img src="{{ logo_url() }}" alt="" aria-hidden="true" class="brand-logo-full tf-logo-light" width="924" height="264" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
                 </a>
                 <p>{{ __('Nursing admission and health job preparation, everything in one platform.') }}</p>
                 {{-- App badges appear only once a real store link is set in Site settings. --}}
