@@ -3,19 +3,22 @@
 @section('pretitle', 'Good '.(now()->hour < 12 ? 'morning' : (now()->hour < 17 ? 'afternoon' : 'evening')).', '.auth()->user()->name)
 
 @section('content')
-<div class="row row-cards mb-3">
+@php
+    // Even rows on wide screens: 10 cards become 2 rows of 5 instead of 4 + 4 + 2.
+    $kpiCount = count($kpi);
+    $kpiCols = $kpiCount <= 4 ? max(1, $kpiCount) : (int) ceil($kpiCount / ceil($kpiCount / 5));
+@endphp
+<div class="kpi-grid mb-3" style="--kpi-cols: {{ $kpiCols }}">
     @foreach ($kpi as [$label, $value, $ic, $url, $tone])
-        <div class="col-6 col-xl-3">
-            <a href="{{ $url }}" class="card card-link stat-card text-reset">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <span class="stat-icon {{ $tone }}">{!! icon($ic, 'icon icon-lg') !!}</span>
-                    <div>
-                        <div class="kpi-value">{{ $value }}</div>
-                        <div class="text-secondary small">{{ $label }}</div>
-                    </div>
+        <a href="{{ $url }}" class="card card-link stat-card text-reset">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon {{ $tone }}">{!! icon($ic, 'icon icon-lg') !!}</span>
+                <div class="min-w-0">
+                    <div class="kpi-value">{{ $value }}</div>
+                    <div class="text-secondary small">{{ $label }}</div>
                 </div>
-            </a>
-        </div>
+            </div>
+        </a>
     @endforeach
 </div>
 
@@ -29,7 +32,13 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    @php $max = max(1, $trend->max(fn ($t) => max($t['values'] ?: [0]))); @endphp
+                    @php
+                        $trendMax = $trend->max(fn ($t) => max($t['values'] ?: [0]));
+                        $max = max(1, $trendMax);
+                    @endphp
+                    @if (! $trendMax)
+                        <div class="dash-empty">{!! icon('bar-chart') !!}<span>No enrollments or orders in the last 14 days.</span></div>
+                    @else
                     <div class="dash-chart">
                         @foreach ($trend as $t)
                             <div class="col-day" title="{{ $t['label'] }}: {{ collect($t['values'])->map(fn ($v, $k) => $v.' '.strtolower($k))->join(', ') }}">
@@ -40,6 +49,7 @@
                             </div>
                         @endforeach
                     </div>
+                    @endif
                 </div>
             </div>
         @endif
@@ -54,7 +64,7 @@
                         <tbody>
                         @forelse ($lists['attempts'] as $at)
                             <tr>
-                                <td><a href="{{ route('admin.attempts.show', $at) }}" class="fw-medium text-reset">{{ $at->user?->name ?? $at->guest_name ?? 'Candidate' }}</a><div class="small text-secondary"><code>{{ $at->attempt_code }}</code></div></td>
+                                <td class="text-nowrap"><a href="{{ route('admin.attempts.show', $at) }}" class="fw-medium text-reset">{{ $at->user?->name ?? $at->guest_name ?? 'Candidate' }}</a><div class="small text-secondary"><code>{{ $at->attempt_code }}</code></div></td>
                                 <td class="text-secondary">{{ \Illuminate\Support\Str::limit($at->exam?->title, 40) }}</td>
                                 <td><span class="badge {{ $at->status === 'submitted' ? 'bg-orange-lt' : 'bg-green-lt' }}">{{ $at->status === 'submitted' ? 'To mark' : 'Marked' }}</span></td>
                                 <td class="text-secondary small text-nowrap">{{ dhaka_time($at->submitted_at ?? $at->created_at) }}</td>
@@ -78,9 +88,9 @@
                         <tbody>
                         @forelse ($lists['enrollments'] as $e)
                             <tr>
-                                <td><a href="{{ route('admin.enrollments.show', $e) }}" class="fw-medium text-reset">{{ $e->user?->name }}</a><div class="small text-secondary text-nowrap"><code>{{ $e->enrollment_no }}</code></div></td>
+                                <td class="text-nowrap"><a href="{{ route('admin.enrollments.show', $e) }}" class="fw-medium text-reset">{{ $e->user?->name }}</a><div class="small text-secondary text-nowrap"><code>{{ $e->enrollment_no }}</code></div></td>
                                 <td class="text-secondary">{{ \Illuminate\Support\Str::limit($e->course?->title, 40) }}</td>
-                                <td>{{ money($e->amount) }}</td>
+                                <td class="text-nowrap text-end">{{ money($e->amount) }}</td>
                                 <td><span class="badge {{ status_badge($e->status) }}">{{ $e->statusLabel() }}</span></td>
                                 <td class="text-secondary small text-nowrap">{{ dhaka_time($e->created_at) }}</td>
                             </tr>
@@ -104,7 +114,7 @@
                         @forelse ($lists['orders'] as $o)
                             <tr>
                                 <td><a href="{{ route('admin.orders.show', $o) }}" class="fw-medium text-reset"><code>{{ $o->order_no }}</code></a><div class="small text-secondary">{{ $o->name }}, {{ $o->phone }}</div></td>
-                                <td>{{ money($o->total) }}</td>
+                                <td class="text-nowrap text-end">{{ money($o->total) }}</td>
                                 <td><span class="badge {{ status_badge($o->payment_status) }}">{{ $o->paymentLabel() }}</span></td>
                                 <td><span class="badge {{ status_badge($o->status) }}">{{ $o->statusLabel() }}</span></td>
                                 <td class="text-secondary small text-nowrap">{{ dhaka_time($o->created_at) }}</td>

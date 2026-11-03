@@ -76,11 +76,14 @@
         </div>
 
         <div class="card mb-3">
-            <div class="card-header"><h3 class="card-title">{{ __('My courses') }}</h3></div>
+            <div class="card-header"><h3 class="card-title">{{ __('My courses') }}</h3>
+                @if ($courses->count() > 8)<div class="card-actions"><a href="{{ route('teach.courses.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('All courses') }} ({{ num($courses->count()) }})</a></div>@endif
+            </div>
+            <div class="table-responsive">
             <table class="table card-table table-vcenter">
                 <thead><tr><th>{{ __('Course') }}</th><th class="text-end">{{ __('Students') }}</th><th class="text-end">{{ __('Rating') }}</th><th class="text-end">{{ __('Reviews') }}</th></tr></thead>
                 <tbody>
-                @forelse ($courses as $c)
+                @forelse ($courses->sortByDesc('students_count')->take(8) as $c)
                     <tr>
                         <td><a href="{{ route('teach.courses.show', $c) }}" class="text-reset fw-medium">{{ $c->title }}</a></td>
                         <td class="text-end">{{ num($c->students_count) }}</td>
@@ -92,6 +95,7 @@
                 @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 

@@ -20,7 +20,8 @@ class PanelController extends Controller
         $today = $live->filter(fn ($l) => $l->live_at->isToday());
         $upcoming = $live->reject(fn ($l) => $l->live_at->isToday());
 
-        $progress = $courses->take(8)->flatMap(fn ($c) => TeacherStats::progress($c)->map(fn ($r) => $r + ['course' => $c->title]));
+        // Only courses with learners can have anyone falling behind; alphabetical order used to skip them.
+        $progress = $courses->where('students_count', '>', 0)->sortByDesc('students_count')->take(8)->flatMap(fn ($c) => TeacherStats::progress($c)->map(fn ($r) => $r + ['course' => $c->title]));
         $active = $progress->filter(fn ($r) => ! $r['quiet'])->sortByDesc('last_at')->take(6);
         $behind = $progress->filter(fn ($r) => $r['quiet'] || $r['behind'])->sortBy('percent')->take(6);
 

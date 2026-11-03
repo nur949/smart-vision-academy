@@ -28,7 +28,7 @@
     </script>
     @stack('head')
 </head>
-<body class="teach">
+<body class="teach" x-data="panelShell" :class="bodyClass" @keydown.escape.window="closeSide">
 @php
     $me = auth()->user();
     $openDoubts = cache()->remember('teach.doubts.'.$me->id, 120, fn () => \App\Services\TeacherStats::unansweredDoubts($me)->count());
@@ -56,7 +56,7 @@
                     <span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>{{ __('Teacher panel') }}</small></span>
                 @endif
             </a>
-            <button type="button" class="adm-icon-btn adm-close" data-side-close aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
+            <button type="button" class="adm-icon-btn adm-close" @click="closeSide" aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
         </div>
         <nav class="adm-nav">
             <div class="adm-sec">{{ __('Teacher panel') }}</div>
@@ -65,13 +65,14 @@
                 <a class="adm-link {{ $isActive ? 'active' : '' }}" href="{{ route($item[1]) }}" @if ($isActive) aria-current="page" @endif>{!! icon($item[2]) !!}<span>{{ $item[0] }}</span>@if ($item[1] === 'teach.doubts' && $openDoubts)<b class="adm-badge">{{ num($openDoubts) }}</b>@endif</a>
             @endforeach
         </nav>
+        @include('site.partials.nav-scroll', ['panel' => 'teach'])
         <a class="adm-site-link" href="{{ route('admin.dashboard') }}">{!! icon('arrow-left') !!} {{ __('Admin panel') }}</a>
     </aside>
-    <div class="adm-backdrop" data-side-close></div>
+    <div class="adm-backdrop" @click="closeSide"></div>
 
     <div class="adm-main">
         <header class="adm-top d-print-none">
-            <button type="button" class="adm-icon-btn adm-burger" data-side-open aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
+            <button type="button" class="adm-icon-btn adm-burger" @click="openSide" :aria-expanded="sideOpen" aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
             <div class="teach-top-title">{{ __('Teacher panel') }}</div>
             <div class="adm-top-right">
                 <a href="{{ route('home') }}" target="_blank" rel="noopener" class="adm-icon-btn adm-hide-sm" title="{{ __('View website') }}">{!! icon('globe') !!}</a>
@@ -130,5 +131,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js"></script>
 @stack('scripts')
 <script src="{{ asset('assets/site/mod-teach.js') }}?v={{ filemtime(public_path('assets/site/mod-teach.js')) }}"></script>
+<script src="{{ asset('assets/site/panel.js') }}?v={{ filemtime(public_path('assets/site/panel.js')) }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.14.8/dist/cdn.min.js" defer></script>
 </body>
 </html>

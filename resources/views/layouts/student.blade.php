@@ -30,7 +30,7 @@
     @stack('head')
     <link rel="stylesheet" href="{{ asset('assets/site/ph-light.css') }}?v={{ filemtime(public_path('assets/site/ph-light.css')) }}">
 </head>
-<body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}" data-signed-in>
+<body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}" data-signed-in x-data="panelShell" :class="bodyClass" @keydown.escape.window="closeSide">
 @php
     $me = auth()->user();
     $unread = $me->unreadNotifications()->count();
@@ -69,7 +69,7 @@
             <a href="{{ route('home') }}">
                 @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ setting('site_name') }}" class="brand-logo-full tf-logo-dark"><img src="{{ logo_url() }}" alt="" aria-hidden="true" class="brand-logo-full tf-logo-light">@else<span class="brand-mark" aria-hidden="true"><span></span></span><span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>{{ __('My Learning') }}</small></span>@endif
             </a>
-            <button type="button" class="stu-icon-btn stu-close" data-side-close aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
+            <button type="button" class="stu-icon-btn stu-close" @click="closeSide" aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
         </div>
         <div class="stu-me">
             <span class="av">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
@@ -105,12 +105,13 @@
             @if (Route::has('community.index'))<a href="{{ route('community.index') }}" class="stu-link">{!! icon('message') !!}<span>{{ __('Community') }}</span></a>@endif
             @if (Route::has('stories.share'))<a href="{{ route('stories.share') }}" class="stu-link">{!! icon('star') !!}<span>{{ __('Share your result') }}</span></a>@endif
         </nav>
+        @include('site.partials.nav-scroll', ['panel' => 'student'])
     </aside>
-    <div class="stu-backdrop" data-side-close></div>
+    <div class="stu-backdrop" @click="closeSide"></div>
 
     <div class="stu-main">
         <header class="stu-top">
-            <button type="button" class="stu-icon-btn stu-burger" data-side-open aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
+            <button type="button" class="stu-icon-btn stu-burger" @click="openSide" :aria-expanded="sideOpen" aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
             <form action="{{ route('courses.index') }}" class="stu-search" role="search">
                 {!! icon('search') !!}
                 <input type="search" name="q" placeholder="{{ __('Search courses') }}" aria-label="{{ __('Search courses') }}">
@@ -163,18 +164,14 @@
     <a href="{{ route('student.courses') }}" class="{{ request()->routeIs('student.courses*', 'student.lessons.*') ? 'active' : '' }}">{!! icon('graduation') !!}<span>{{ __('Courses') }}</span></a>
     <a href="{{ route('student.exams') }}" class="{{ request()->routeIs('student.exams') ? 'active' : '' }}">{!! icon('trophy') !!}<span>{{ __('Results') }}</span></a>
     <a href="{{ route('student.orders') }}" class="{{ request()->routeIs('student.orders') ? 'active' : '' }}">{!! icon('cart') !!}<span>{{ __('Orders') }}</span></a>
-    <button type="button" data-side-open>{!! icon('menu') !!}<span>{{ __('More') }}</span></button>
+    <button type="button" @click="openSide">{!! icon('menu') !!}<span>{{ __('More') }}</span></button>
 </nav>
 
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 <script src="{{ asset('assets/site/site.js') }}?v={{ filemtime(public_path('assets/site/site.js')) }}"></script>
-<script nonce="{{ $cspNonce ?? '' }}">
-    document.querySelectorAll('[data-side-open]').forEach(b => b.addEventListener('click', () => document.body.classList.add('side-open')));
-    document.querySelectorAll('[data-side-close]').forEach(b => b.addEventListener('click', () => document.body.classList.remove('side-open')));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('side-open'); });
-</script>
 <script src="{{ asset('assets/site/pwa.js') }}?v={{ filemtime(public_path('assets/site/pwa.js')) }}" defer></script>
 <script src="{{ asset('assets/site/app.js') }}?v={{ filemtime(public_path('assets/site/app.js')) }}" defer></script>
+<script src="{{ asset('assets/site/panel.js') }}?v={{ filemtime(public_path('assets/site/panel.js')) }}"></script>
 @stack('alpine')
 <script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.14.8/dist/cdn.min.js" defer></script>
 @stack('scripts')

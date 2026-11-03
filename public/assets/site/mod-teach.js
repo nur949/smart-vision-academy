@@ -25,11 +25,6 @@
         mq.addEventListener('change', function () { if (pref === 'system') applyTheme('system'); });
     }
 
-    // Mobile sidebar drawer.
-    document.querySelectorAll('[data-side-open]').forEach(function (b) { b.addEventListener('click', function () { document.body.classList.add('side-open'); }); });
-    document.querySelectorAll('[data-side-close]').forEach(function (b) { b.addEventListener('click', function () { document.body.classList.remove('side-open'); }); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.body.classList.remove('side-open'); });
-
     document.querySelectorAll('form[data-confirm]').forEach(function (f) {
         f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
     });

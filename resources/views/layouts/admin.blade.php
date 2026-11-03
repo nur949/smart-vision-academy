@@ -30,7 +30,7 @@
     </script>
     @stack('head')
 </head>
-<body>
+<body x-data="panelShell" :class="bodyClass" @keydown.escape.window="closeSide">
 @php $me = auth()->user(); @endphp
 <div class="adm">
     <aside class="adm-side" id="adm-side" aria-label="Admin menu">
@@ -44,7 +44,7 @@
                     <span class="txt"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Admin panel</small></span>
                 @endif
             </a>
-            <button type="button" class="adm-icon-btn adm-close" data-side-close aria-label="Close menu">{!! icon('x') !!}</button>
+            <button type="button" class="adm-icon-btn adm-close" @click="closeSide" aria-label="Close menu">{!! icon('x') !!}</button>
         </div>
         <nav class="adm-nav">
             <a class="adm-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">{!! icon('home') !!}<span>Dashboard</span></a>
@@ -72,13 +72,14 @@
                 @endif
             @endforeach
         </nav>
+        @include('site.partials.nav-scroll', ['panel' => 'admin'])
         <a class="adm-site-link" href="{{ route('home') }}" target="_blank" rel="noopener">{!! icon('arrow-up-right') !!} View website</a>
     </aside>
-    <div class="adm-backdrop" data-side-close></div>
+    <div class="adm-backdrop" @click="closeSide"></div>
 
     <div class="adm-main">
         <header class="adm-top d-print-none">
-            <button type="button" class="adm-icon-btn adm-burger" data-side-open aria-label="Open menu">{!! icon('menu') !!}</button>
+            <button type="button" class="adm-icon-btn adm-burger" @click="openSide" :aria-expanded="sideOpen" aria-label="Open menu">{!! icon('menu') !!}</button>
             <form action="{{ route('admin.search') }}" class="adm-search" role="search">
                 {!! icon('search') !!}
                 <input type="search" name="q" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" placeholder="Search students, enrollment or order ID" aria-label="Search">
@@ -222,14 +223,6 @@
         mq.addEventListener && mq.addEventListener('change', () => { if (pref === 'system') apply('system'); });
     })();
 
-    // Mobile sidebar drawer.
-    const side = document.getElementById('adm-side');
-    document.querySelectorAll('[data-side-open]').forEach(b => b.addEventListener('click', () => document.body.classList.add('side-open')));
-    document.querySelectorAll('[data-side-close]').forEach(b => b.addEventListener('click', () => document.body.classList.remove('side-open')));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('side-open'); });
-    const act = side && side.querySelector('.adm-link.active');
-    if (act) { const nav = side.querySelector('.adm-nav'); nav.scrollTop = act.offsetTop - nav.clientHeight / 2; }
-
     // Wide tables scroll inside their card on small screens.
     document.querySelectorAll('.adm-body table.table').forEach(function (t) {
         if (t.closest('.table-responsive')) return;
@@ -262,5 +255,7 @@
     });
 </script>
 @stack('scripts')
+<script src="{{ asset('assets/site/panel.js') }}?v={{ filemtime(public_path('assets/site/panel.js')) }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.14.8/dist/cdn.min.js" defer></script>
 </body>
 </html>
