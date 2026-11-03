@@ -66,7 +66,7 @@
         @if ($resources->isNotEmpty() || $books->isNotEmpty())
             <div class="ml-head mt-4"><h2>{{ __('CV and career resources') }}</h2></div>
             <div class="res-grid">@foreach ($resources as $r)@include('site.partials.resource-card', ['resource' => $r])@endforeach</div>
-            @if ($books->isNotEmpty())<div class="book-grid mt-3">@foreach ($books as $b)@include('site.partials.book-card', ['book' => $b])@endforeach</div>@endif
+            @if ($books->isNotEmpty())<h3 class="cr-subhead">{{ __('Books for your career') }}</h3><div class="book-grid">@foreach ($books as $b)@include('site.partials.book-card', ['book' => $b])@endforeach</div>@endif
         @endif
 
         <div class="split mt-4" style="align-items:start" id="counselling">

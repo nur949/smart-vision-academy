@@ -222,3 +222,15 @@ html[data-theme="light"] body .stu-brand .tf-logo-light { display: block; }
 .tc-teacher a { color: inherit; }
 .tc-teacher .tc-profile { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: .84rem; font-weight: 600; color: var(--ph-ink); }
 .tc-teacher .tc-profile .icon { width: 14px; height: 14px; }
+
+/* Career page: roomier service cards with buttons pinned to the bottom, and a lead story that stays readable on phones. */
+.sv-service { padding: 22px; gap: 10px; }
+.sv-service .sv-actions { margin-top: 8px; }
+.sv-service .sv-actions .btn { min-height: 42px; padding: .5rem 1rem; font-size: .9rem; }
+.cr-subhead { margin: 28px 0 14px; font-size: 1.1rem; color: var(--ph-ink); }
+@media (max-width: 640px) {
+  .blog-lead { min-height: 420px; }
+  .blog-lead::after { background: linear-gradient(180deg, transparent 15%, rgba(0, 0, 0, .88) 62%); }
+  .blog-lead .txt { padding: 18px; }
+  .sv-service { padding: 18px; }
+}
