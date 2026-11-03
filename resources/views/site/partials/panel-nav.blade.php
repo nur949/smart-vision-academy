@@ -7,14 +7,14 @@
         '' => [
             ['student.dashboard', ['student.dashboard'], 'home', __('Dashboard'), true],
             ['qb.fast', ['qb.fast*', 'practice.*'], 'play-circle', __('Practice'), false],
-            ['qb.hub', ['qb.hub', 'qb.papers', 'qb.paper*', 'qb.institution*', 'qb.post*', 'qb.subject*', 'qb.models'], 'zap', __('Question Bank'), false],
+            ['qb.hub', ['qb.hub', 'qb.paper', 'qb.paper.*', 'qb.institution*', 'qb.post*', 'qb.subject*', 'qb.models'], 'zap', __('Question Bank'), false],
             ['engage.leaderboard', ['engage.leaderboard*'], 'bar-chart', __('Leaderboard'), false],
             ['exams.index', ['exams.*'], 'timer', __('Exams'), false],
             ['books.index', ['books.*'], 'book', __('Books'), false],
             ['gk.index', ['gk.*'], 'grid', __('GK & Affairs'), false],
             ['student.profile', ['student.profile'], 'user', __('Profile'), true],
         ],
-        __('Progress') => [
+        __('Learning progress') => [
             ['qb.mistakes', ['qb.mistakes'], 'refresh', __('Mistake Vault'), true],
             ['qb.bookmarks', ['qb.bookmarks'], 'star', __('Bookmarks'), true],
             ['student.achievements', ['student.achievements*'], 'award', __('Achievements'), true],

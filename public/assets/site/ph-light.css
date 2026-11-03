@@ -888,6 +888,14 @@ html[data-theme="light"] .qx-btn-soft:hover { background: rgba(225, 28, 242, 0.2
 html[data-theme="light"] .qx-chips input:checked + span { color: #131118; }
 html[data-theme="light"] .qx-pills a.active { color: #131118; }
 html[data-theme="light"] .qx-test-f a { color: #131118; }
+html[data-theme="light"] .qx-cats a.active { background: rgba(225, 28, 242, 0.1); }
+html[data-theme="light"] .qx-reset { color: #131118; }
+html[data-theme="light"] .qx-badge { color: #131118; }
+html[data-theme="light"] .qx-slist a.active { background: rgba(46, 211, 138, 0.12); }
+html[data-theme="light"] .qx-th { background: rgba(225, 28, 242, 0.12); }
+html[data-theme="light"] .qx-phead { border: 1px solid rgba(225, 28, 242, 0.3); background: rgba(225, 28, 242, 0.07); }
+html[data-theme="light"] .qx-sectabs button.active { color: #131118; }
+html[data-theme="light"] .qx-count-chip { background: rgba(46, 211, 138, 0.14); }
 
 /* mod-stories.css */
 html[data-theme="light"] .st-av { background: rgba(225, 28, 242, 0.16); color: #640073; }

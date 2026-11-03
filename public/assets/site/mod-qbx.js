@@ -17,3 +17,14 @@ document.addEventListener('alpine:init', function () {
     };
   });
 });
+
+/* Paper page: subject tabs show one section of the paper at a time. */
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-qx-section]');
+  if (!btn) return;
+  var name = btn.getAttribute('data-qx-section');
+  btn.parentNode.querySelectorAll('[data-qx-section]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+  document.querySelectorAll('.qx-sec[data-section]').forEach(function (sec) {
+    sec.hidden = name !== '' && sec.getAttribute('data-section') !== name;
+  });
+});

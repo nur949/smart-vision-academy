@@ -159,9 +159,13 @@ class QbController extends Controller
 
     public function papers(Request $request)
     {
-        $query = Paper::listed()->with(['institution', 'examiner', 'programme', 'year', 'subject'])->withCount('questions');
+        $query = Paper::listed()->with(['institution', 'examiner', 'programme', 'year', 'subject', 'categories:id,name,name_bn,slug,group'])->withCount('questions');
         $tree = $this->categoryTree();
 
+        $group = isset(QbCategory::GROUPS[$request->get('group')]) ? (string) $request->get('group') : null;
+        if ($group) {
+            $query->whereHas('categories', fn ($q) => $q->where('qb_categories.group', $group));
+        }
         $category = $request->filled('category') ? $tree->firstWhere('slug', (string) $request->get('category')) : null;
         if ($category) {
             $query->whereHas('categories', fn ($q) => $q->whereIn('qb_categories.id', $category->familyIds()));
@@ -186,6 +190,10 @@ class QbController extends Controller
         }
         if (($type = $request->get('type')) && isset(Paper::TYPES[$type])) {
             $query->where('paper_type', $type);
+        }
+        $within = ['1m' => 1, '6m' => 6, '1y' => 12, '3y' => 36][(string) $request->get('within')] ?? null;
+        if ($within) {
+            $query->whereDate('exam_date', '>=', now()->subMonths($within)->toDateString());
         }
         if ($from = $this->dateParam($request, 'date_from')) {
             $query->whereDate('exam_date', '>=', $from);
@@ -226,11 +234,15 @@ class QbController extends Controller
                 ->select('stage', DB::raw('COUNT(*) as n'))->groupBy('stage')->pluck('n', 'stage')->filter(fn ($n, $s) => isset(Paper::STAGES[$s]))
             : collect();
         $postSummary = $post ? $this->postSummary($post) : null;
-        $activeFilters = collect(['category', 'institution', 'post', 'programme', 'ayear', 'session', 'subject', 'stage', 'year', 'type', 'date_from', 'date_to'])
+        $groupCounts = DB::table('paper_qb_category')->join('papers', 'papers.id', '=', 'paper_qb_category.paper_id')
+            ->join('qb_categories', 'qb_categories.id', '=', 'paper_qb_category.qb_category_id')->where('papers.is_active', true)
+            ->select('qb_categories.group', DB::raw('COUNT(DISTINCT papers.id) as n'))->groupBy('qb_categories.group')->pluck('n', 'group');
+        $sideGroup = $group ?? $category?->group;
+        $activeFilters = collect(['institution', 'post', 'programme', 'ayear', 'session', 'stage', 'year', 'type', 'date_from', 'date_to'])
             ->filter(fn ($k) => $request->filled($k))->count();
 
         return view('site.qb.papers', compact('papers', 'years', 'institutions', 'posts', 'subjects', 'stages', 'programmes', 'academicYears', 'sessions',
-            'groups', 'category', 'parentCategory', 'institution', 'post', 'children', 'stageCounts', 'postSummary', 'activeFilters'));
+            'groups', 'category', 'parentCategory', 'institution', 'post', 'children', 'stageCounts', 'postSummary', 'activeFilters', 'group', 'groupCounts', 'sideGroup'));
     }
 
     public function paper(Request $request, string $slug)
@@ -274,7 +286,10 @@ class QbController extends Controller
         $comments = $paper->comments()->approved()->with('user:id,name,avatar')->latest()->limit(50)->get();
         $likedByMe = $paper->isLikedBy($user);
 
-        return view('site.qb.paper', compact('paper', 'sections', 'bookmarks', 'reads', 'sources', 'related', 'canRun', 'answersHidden', 'sectionCounts', 'comments', 'likedByMe'));
+        $recent = Paper::listed()->where('id', '!=', $paper->id)->whereNotIn('id', $related->pluck('id'))->latest()->limit(6)->get(['id', 'slug', 'title', 'title_en']);
+        $typeCounts = ['mcq' => $paper->questions->where('type', 'mcq')->count(), 'written' => $paper->questions->where('type', 'written')->count()];
+
+        return view('site.qb.paper', compact('paper', 'sections', 'bookmarks', 'reads', 'sources', 'related', 'recent', 'typeCounts', 'canRun', 'answersHidden', 'sectionCounts', 'comments', 'likedByMe'));
     }
 
     public function like(Request $request, string $slug)
