@@ -125,6 +125,7 @@
         </nav>
     </div>
     <div class="sd-grid">
+        <div class="sd-minis">
         <div class="sd-card sd-mini">
             <div class="sd-card-h"><span>{{ __('Study time') }}</span>{!! icon('clock') !!}</div>
             <b>{{ $fmtTime($sum['seconds']) }}</b>
@@ -136,6 +137,7 @@
             <b>{{ num($sum['exams']) }}</b>
             {!! $delta($in['change']['exams']) !!}
             <small>{{ __(':n MCQs answered', ['n' => num($sum['answered'])]) }} {!! $delta($in['change']['answered']) !!}</small>
+        </div>
         </div>
         <div class="sd-card sd-acc">
             <div class="sd-card-h"><span>{{ __('Accuracy') }}</span>@if (Route::has('qb.mistakes'))<a href="{{ route('qb.mistakes') }}" aria-label="{{ __('Wrong questions') }}">{!! icon('arrow-right') !!}</a>@endif</div>
@@ -185,8 +187,7 @@
         @foreach ($in['missions'] as $m)
             <a href="{{ Route::has($m['route']) ? route($m['route']).($m['anchor'] ?? '') : '#' }}" class="sd-mission {{ $m['pct'] >= 100 ? 'is-done' : '' }}">
                 <span class="sd-mission-ic">{!! icon($m['pct'] >= 100 ? 'check-circle' : $m['icon']) !!}</span>
-                <span class="sd-mission-t"><strong>{{ __($m['title']) }}</strong><small>{{ __('Progress: :d of :g', ['d' => num(min($m['done'], $m['goal'])), 'g' => num($m['goal'])]) }}</small></span>
-                <em class="sd-tag">{{ __($m['period']) }}</em>
+                <span class="sd-mission-t"><strong>{{ __($m['title']) }}</strong><small><em class="sd-tag">{{ __($m['period']) }}</em> {{ __('Progress: :d of :g', ['d' => num(min($m['done'], $m['goal'])), 'g' => num($m['goal'])]) }}</small></span>
                 <span class="sd-bar"><span style="width: {{ $m['pct'] }}%"></span></span>
             </a>
         @endforeach

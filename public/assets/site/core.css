@@ -214,3 +214,4 @@ html[data-theme="light"] body .qb-eng-btn.is-on { background: #B00FC4; border-co
 /* Student sidebar logo: white logo on the night sidebar, the normal logo in light mode. */
 html[data-theme="light"] body .stu-brand .tf-logo-dark { display: none; }
 html[data-theme="light"] body .stu-brand .tf-logo-light { display: block; }
+.stu-brand img.tf-logo-light { display: none; }
