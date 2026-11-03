@@ -105,7 +105,6 @@
             @if (Route::has('community.index'))<a href="{{ route('community.index') }}" class="stu-link">{!! icon('message') !!}<span>{{ __('Community') }}</span></a>@endif
             @if (Route::has('stories.share'))<a href="{{ route('stories.share') }}" class="stu-link">{!! icon('star') !!}<span>{{ __('Share your result') }}</span></a>@endif
         </nav>
-        <form method="POST" action="{{ route('logout') }}" class="stu-logout">@csrf<button>{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
     </aside>
     <div class="stu-backdrop" data-side-close></div>
 
