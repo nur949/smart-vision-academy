@@ -15,8 +15,7 @@
                 <a href="{{ media($resource->pdf_file) }}" class="btn btn-outline btn-sm" download>{!! icon('download') !!} PDF</a>
             </div>
         </div>
-        <iframe class="jb-pdf" src="{{ media($resource->pdf_file) }}#view=FitH" title="{{ $resource->label() }}"></iframe>
-        <p class="jb-muted small">{{ __('If the preview does not open on your phone, download the PDF.') }}</p>
+        @include('site.partials.pdf-viewer', ['src' => media($resource->pdf_file), 'download' => media($resource->pdf_file), 'title' => $resource->label()])
     </div>
 </section>
 @endsection

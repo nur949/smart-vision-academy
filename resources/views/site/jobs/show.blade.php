@@ -69,7 +69,7 @@
                 <h2>{{ __('Original circular and application instructions') }}</h2>
                 @if ($job->attachment && $job->attachment_authorised)
                     @if (str_ends_with(strtolower($job->attachment), '.pdf'))
-                        <iframe class="jb-circular" src="{{ media($job->attachment) }}#toolbar=0" title="{{ __('Original circular') }}" loading="lazy"></iframe>
+                        <div class="jb-circular-v">@include('site.partials.pdf-viewer', ['src' => media($job->attachment), 'download' => media($job->attachment), 'title' => __('Original circular')])</div>
                     @else
                         <img class="jb-circular-img" src="{{ media($job->attachment) }}" alt="{{ __('Original circular') }}" loading="lazy">
                     @endif

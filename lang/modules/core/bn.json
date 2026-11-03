@@ -156,5 +156,8 @@
     "No subjects yet": "এখনো কোনো বিষয় নেই",
     "Topics appear here as questions are added to the question bank.": "প্রশ্নব্যাংকে প্রশ্ন যোগ হলে টপিকগুলো এখানে দেখা যাবে।",
     "Other topics": "অন্যান্য টপিক",
-    "General": "সাধারণ"
+    "General": "সাধারণ",
+    "Loading PDF...": "পিডিএফ লোড হচ্ছে...",
+    "Open the PDF": "পিডিএফ খুলুন",
+    "PDF": "পিডিএফ"
 }

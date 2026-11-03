@@ -184,7 +184,7 @@
                 </div>
             </div>
             @if ($isPdf)
-                <iframe data-src="{{ $sample }}#toolbar=0&navpanes=0" title="{{ __('Sample pages') }}"></iframe>
+                <div class="tb-modal-pdf">@include('site.partials.pdf-viewer', ['src' => $sample, 'title' => __('Sample pages')])</div>
             @else
                 <div class="tb-modal-img"><img data-src="{{ $sample }}" alt="{{ __('Sample pages') }}"></div>
             @endif

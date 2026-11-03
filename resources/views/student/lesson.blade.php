@@ -90,8 +90,8 @@
                     @endforeach
                 </div>
                 @if ($isPdf && ! $embed)
-                    <div class="pdf-frame mt-2">
-                        <iframe src="{{ route('student.lessons.file', $lesson) }}#toolbar={{ $lesson->allow_download ? 1 : 0 }}&navpanes=0" title="{{ $lesson->title }}"></iframe>
+                    <div class="pdf-frame pdf-frame-v mt-2">
+                        @include('site.partials.pdf-viewer', ['src' => route('student.lessons.file', $lesson), 'download' => $lesson->allow_download ? route('student.lessons.file', [$lesson, 'download' => 1]) : null, 'title' => $lesson->title])
                         @if ($wm)<span class="watermark" style="color:rgba(15,42,68,.18)">{{ $u->name }} · {{ $u->phone }}</span>@endif
                     </div>
                 @elseif ($isImg)

@@ -46,7 +46,7 @@
                     </div>
                 @endif
                 @if ($isPdf)
-                    <div class="pdf-frame mb-3"><iframe src="{{ route('resources.file', $resource->slug) }}#toolbar={{ $resource->allow_download ? 1 : 0 }}" title="{{ $resource->title }}"></iframe></div>
+                    <div class="pdf-frame pdf-frame-v mb-3">@include('site.partials.pdf-viewer', ['src' => route('resources.file', $resource->slug), 'download' => $resource->allow_download ? route('resources.file', [$resource->slug, 'download' => 1]) : null, 'title' => $resource->title])</div>
                 @elseif ($isImg)
                     <img src="{{ route('resources.file', $resource->slug) }}" alt="{{ $resource->title }}" style="border-radius:18px" class="mb-3">
                 @endif

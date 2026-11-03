@@ -182,3 +182,25 @@ html[data-theme="light"] :is(.tn-search, form.tl-search, .drawer-search, .stu-se
 .stu-acct-pop > a:hover, .stu-acct-pop form button:hover { background: var(--ph-soft); color: var(--ph-ink); }
 .stu-acct-pop .icon { width: 17px; height: 17px; flex: 0 0 17px; }
 .stu-acct-pop form { margin: 4px 0 0; padding-top: 4px; border-top: 1px solid var(--ph-line); }
+
+/* PDF viewer (pdf-viewer.js): pages as canvases, so PDFs read on phones too. */
+.pdfv { position: relative; border: 1px solid var(--ph-line2); border-radius: 10px; background: var(--ph-surface); overflow: hidden; }
+.pdfv-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border-bottom: 1px solid var(--ph-line); background: var(--ph-surface); }
+.pdfv-info { margin-right: auto; font-size: .84rem; color: var(--ph-muted); }
+.pdfv-btn { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid var(--ph-line2); border-radius: 8px; background: transparent; color: var(--ph-ink); font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.pdfv-btn:hover { background: var(--ph-soft); }
+.pdfv-dl { font-size: .86rem; font-weight: 600; }
+.pdfv-pct { min-width: 46px; text-align: center; font-size: .82rem; color: var(--ph-muted); font-variant-numeric: tabular-nums; }
+.pdfv-pages { max-height: min(80vh, 1100px); overflow: auto; padding: 8px; background: #E9E6EF; -webkit-overflow-scrolling: touch; }
+.pdfv-page { margin: 0 auto 8px; display: flex; justify-content: center; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.pdfv.is-zoomed .pdfv-page { justify-content: flex-start; width: max-content; min-width: 100%; }
+.pdfv-page canvas { display: block; max-width: none; }
+.pdfv-fallback { display: inline-block; margin: 20px auto; padding: 10px 16px; border-radius: 8px; background: var(--ph-grad); color: #fff; font-weight: 600; }
+@media (max-width: 640px) { .pdfv-pages { max-height: 75vh; padding: 4px; } }
+/* Wrappers that were sized for an iframe let the viewer size itself. */
+.pdf-frame.pdf-frame-v { height: auto; overflow: visible; border: 0; background: none; border-radius: 0; }
+.pdf-frame-v .watermark { pointer-events: none; z-index: 3; }
+.qb-pdfwrap.qb-pdfwrap-v { aspect-ratio: auto; border: 0; background: none; overflow: visible; }
+.tb-modal-pdf .pdfv-pages { max-height: calc(100vh - 170px); }
+.tb-modal:has(.tb-modal-pdf) [data-zoom] { display: none; }
+.jb-circular-v { margin-bottom: 12px; }

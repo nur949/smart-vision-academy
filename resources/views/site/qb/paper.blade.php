@@ -120,7 +120,7 @@
                 <div class="qb-side-card qb-pdf-card" x-data="qbPdf">
                     <h3>{{ __('Original paper') }}</h3>
                     <button type="button" class="tbtn tbtn-ghostdark qb-pdf-toggle" @click="toggle" :aria-expanded="expanded" aria-controls="qb-pdf-panel">{!! icon('file-text') !!} <span x-show="closed">{{ __('View original paper') }}</span><span x-show="open" style="display: none">{{ __('Hide original paper') }}</span></button>
-                    <div class="qb-pdfwrap" id="qb-pdf-panel" :class="panelClass"><iframe src="{{ route('qb.paper.source', $paper->slug) }}#toolbar={{ $paper->canDownload() ? 1 : 0 }}&navpanes=0" title="{{ __('Source paper') }}" loading="lazy"></iframe></div>
+                    <div class="qb-pdfwrap qb-pdfwrap-v" id="qb-pdf-panel" :class="panelClass">@include('site.partials.pdf-viewer', ['src' => route('qb.paper.source', $paper->slug), 'download' => $paper->canDownload() ? route('qb.paper.source', [$paper->slug, 'download' => 1]) : null, 'title' => __('Source paper')])</div>
                 </div>
             @endif
             @if ($related->isNotEmpty())
