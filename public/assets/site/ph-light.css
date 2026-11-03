@@ -910,6 +910,8 @@ html[data-theme="light"] .qx-gk-ic { background: rgba(0, 0, 0, 0.2); }
 html[data-theme="light"] .qx-pro { border: 1px solid rgba(255, 201, 74, 0.35); background: rgba(255, 201, 74, 0.08); }
 html[data-theme="light"] .qx-pro-ic { background: rgba(255, 201, 74, 0.18); }
 html[data-theme="light"] .qb-pro-link { color: #131118; }
+html[data-theme="light"] button.qb-opt.right { background: rgba(46, 211, 138, 0.14); }
+html[data-theme="light"] button.qb-opt.wrong { background: rgba(255, 77, 109, 0.12); }
 
 /* mod-stories.css */
 html[data-theme="light"] .st-av { background: rgba(225, 28, 242, 0.16); color: #640073; }

@@ -8,8 +8,11 @@
     // Answers are fetched on demand so they never sit in the page source.
     $answerUrl = route('qb.answer', ['question' => $q] + (isset($paper) ? ['paper' => $paper->slug] : []));
     $marks = $q->pivot->marks ?? $q->marks;
+    // Tapping an option checks it on the spot, unless answers for this paper are held back.
+    $canPick = $q->isMcq() && ! ($answersHidden ?? false);
+    $pickUrl = route('qb.fast.answer', ['question' => $q] + (isset($paper) ? ['paper' => $paper->slug] : []));
 @endphp
-<article class="qb-q {{ $isRead ? 'is-read' : '' }}" id="q{{ $q->id }}" data-qid="{{ $q->id }}">
+<article class="qb-q {{ $isRead ? 'is-read' : '' }}" id="q{{ $q->id }}" data-qid="{{ $q->id }}" @if ($canPick) data-pick-url="{{ $pickUrl }}" @endif>
     <div class="qb-q-head">
         <span class="qb-q-no">{{ $num ? num(str_pad((string) $num, 2, '0', STR_PAD_LEFT)) : '' }}</span>
         <div class="qb-q-text">
@@ -24,9 +27,14 @@
     @if ($q->isMcq() && $q->options)
         <ol class="qb-opts">
             @foreach ($q->options as $i => $opt)
-                <li class="qb-opt" data-opt="{{ $i }}"><b>{{ $letters[$i] ?? ($i + 1) }}.</b> <span>{{ $opt }}</span></li>
+                @if ($canPick)
+                    <li class="qb-opt-li"><button type="button" class="qb-opt" data-opt="{{ $i }}" data-pick><b>{{ $letters[$i] ?? ($i + 1) }}.</b> <span>{{ $opt }}</span></button></li>
+                @else
+                    <li class="qb-opt" data-opt="{{ $i }}"><b>{{ $letters[$i] ?? ($i + 1) }}.</b> <span>{{ $opt }}</span></li>
+                @endif
             @endforeach
         </ol>
+        @if ($canPick)<div class="qb-pick-fb" hidden aria-live="polite"></div>@endif
     @endif
 
     <div class="qb-q-foot">

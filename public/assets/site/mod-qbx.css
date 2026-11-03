@@ -465,3 +465,26 @@ html[data-theme="light"] .qx-checks input, html[data-theme="light"] .qx-select {
 .qx-pro .btn { min-height: 40px; }
 .qb-pro-link { display: inline-flex; align-items: center; min-height: 36px; margin-top: 8px; padding: 0 14px; border-radius: 6px; background: var(--ph-grad); color: #fff; font-size: .8rem; font-weight: 700; }
 .qb-fast-fb .qb-pro-link { margin-left: 8px; }
+
+/* Question cards: tap an option to check it */
+.qb-opt-li { list-style: none; }
+button.qb-opt { display: flex; align-items: flex-start; gap: 6px; width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--ph-line2); border-radius: 6px; background: var(--ph-soft); color: var(--ph-text); font: inherit; font-size: .92rem; line-height: 1.5; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+button.qb-opt:hover:not(:disabled) { border-color: var(--ph-magenta); }
+button.qb-opt:focus-visible { outline: 2px solid var(--ph-magenta); outline-offset: 2px; }
+button.qb-opt:disabled { cursor: default; }
+button.qb-opt.is-checking { opacity: .6; }
+button.qb-opt.right { border-color: var(--ph-green); background: rgba(46, 211, 138, .14); color: var(--ph-ink); font-weight: 600; }
+button.qb-opt.wrong { border-color: var(--ph-red); background: rgba(255, 77, 109, .12); color: var(--ph-ink); }
+button.qb-opt.right b { color: var(--ph-green); }
+button.qb-opt.wrong b { color: var(--ph-red); }
+.qb-pick-fb { margin: 10px 0 0 38px; padding: 10px 12px; border-left: 3px solid var(--ph-line2); border-radius: 4px; background: var(--ph-soft); font-size: .86rem; color: var(--ph-text); }
+.qb-pick-fb strong { display: block; color: var(--ph-ink); }
+.qb-pick-fb.is-right { border-left-color: var(--ph-green); }
+.qb-pick-fb.is-right strong { color: var(--ph-green); }
+.qb-pick-fb.is-wrong { border-left-color: var(--ph-red); }
+.qb-pick-fb.is-wrong strong { color: var(--ph-red); }
+.qb-pick-fb.is-locked { border-left-color: var(--ph-yellow); }
+.qb-pick-expl, .qb-pick-msg { margin: 4px 0 0; line-height: 1.6; }
+.qb-q.picked-right { border-left: 3px solid var(--ph-green); }
+.qb-q.picked-wrong { border-left: 3px solid var(--ph-red); }
+@media (max-width: 640px) { .qb-pick-fb { margin-left: 0; } }

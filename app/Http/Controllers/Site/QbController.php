@@ -713,12 +713,14 @@ class QbController extends Controller
     {
         $data = $request->validate(['selected' => 'required|integer|min:0|max:5']);
         $user = $request->user();
-        if (! $question->is_active || ! $question->isMcq() || ! Question::answerableIds([$question->id], $user)) {
+        // Only a paper that really contains this question can lend it its release and free-taste rules.
+        $paper = $request->filled('paper') ? Paper::listed()->where('slug', (string) $request->get('paper'))
+            ->whereHas('questions', fn ($q) => $q->where('questions.id', $question->id))->first() : null;
+        if (! $question->is_active || ! $question->isMcq() || ! Question::answerableIds([$question->id], $user, $paper)) {
             return response()->json(['message' => __('The answer to this question is not available yet.')], 403);
         }
-        $freePaper = $request->filled('paper') && Paper::listed()->where('slug', (string) $request->get('paper'))->where('is_free', true)
-            ->whereHas('questions', fn ($q) => $q->where('questions.id', $question->id))->exists();
-        if (! $freePaper && ! QbAccess::isPro($user) && (! $user || ! QbAccess::consume($user, [$question->id]))) {
+        $free = $paper && ($paper->is_free || in_array($question->id, QbAccess::freeInPaper($paper), true));
+        if (! $free && ! QbAccess::isPro($user) && (! $user || ! QbAccess::consume($user, [$question->id]))) {
             return response()->json(QbAccess::lockPayload($user), 402);
         }
         $correct = (int) $data['selected'] === (int) $question->correct_option;

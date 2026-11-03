@@ -110,7 +110,56 @@
       .then(function () { setLoading(card, false); setOpen(card, !box.hasAttribute('hidden')); });
   }
 
+  // Tap an option: check it right there, mark right and wrong, show the explanation.
+  function pick(btn) {
+    var card = btn.closest('.qb-q');
+    if (!card || card.dataset.picked === '1' || card.getAttribute('aria-busy') === 'true') return;
+    var fb = card.querySelector('.qb-pick-fb'), chosen = parseInt(btn.dataset.opt, 10);
+    card.setAttribute('aria-busy', 'true');
+    btn.classList.add('is-checking');
+    post(card.dataset.pickUrl, { selected: chosen }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (res) {
+      var d = res.d;
+      fb.textContent = '';
+      if (!res.ok) {
+        fb.appendChild(note('qb-pick-msg', d.message || window.svaT('Could not check this answer. Please try again.')));
+        if (d.upgrade_url) fb.appendChild(upgradeLink(d.upgrade_url, d.upgrade_label));
+        fb.className = 'qb-pick-fb is-locked';
+        fb.hidden = false;
+        return;
+      }
+      card.dataset.picked = '1';
+      card.classList.add('is-picked', d.correct ? 'picked-right' : 'picked-wrong', 'is-read');
+      card.querySelectorAll('[data-pick]').forEach(function (b) {
+        var n = parseInt(b.dataset.opt, 10);
+        if (n === d.answer) b.classList.add('right');
+        else if (n === chosen) b.classList.add('wrong');
+        b.disabled = true;
+        b.setAttribute('aria-pressed', n === chosen ? 'true' : 'false');
+      });
+      var verdict = document.createElement('strong');
+      verdict.textContent = d.verdict;
+      fb.appendChild(verdict);
+      if (d.explanation) fb.appendChild(note('qb-pick-expl', d.explanation));
+      fb.className = 'qb-pick-fb ' + (d.correct ? 'is-right' : 'is-wrong');
+      fb.hidden = false;
+      var rb = card.querySelector('.qb-read-btn');
+      if (rb) { rb.classList.add('on'); var s = rb.querySelector('span'); if (s) s.textContent = window.svaT('Read'); }
+    }).catch(function () {
+      fb.textContent = '';
+      fb.appendChild(note('qb-pick-msg', window.svaT('Could not check this answer. Please try again.')));
+      fb.className = 'qb-pick-fb is-locked';
+      fb.hidden = false;
+    }).finally(function () {
+      card.removeAttribute('aria-busy');
+      btn.classList.remove('is-checking');
+    });
+  }
+
   document.addEventListener('click', function (e) {
+    var opt = e.target.closest('[data-pick]');
+    if (opt) { pick(opt); return; }
     var show = e.target.closest('[data-show-answer]');
     if (show) {
       var card = show.closest('.qb-q');
