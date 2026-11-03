@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('teach')->name('teach.')->middleware([EnsureTeacher::class, 'auth'])->group(function () {
     Route::get('/', [Teach\PanelController::class, 'dashboard'])->name('dashboard');
     Route::get('payouts', [Teach\PanelController::class, 'payouts'])->name('payouts');
+    Route::get('profile', [Teach\ProfileController::class, 'edit'])->name('profile');
+    Route::put('profile', [Teach\ProfileController::class, 'update'])->name('profile.update')->middleware('throttle:10,1');
 
     Route::get('courses', [Teach\CourseController::class, 'index'])->name('courses.index');
     Route::get('courses/{course}', [Teach\CourseController::class, 'show'])->name('courses.show');

@@ -54,7 +54,7 @@
                     @foreach ($team[$key] as $f)
                         <div class="faculty">
                             <div class="faculty-photo">@if ($f->photo)<img src="{{ media($f->photo) }}" alt="{{ $f->name }}" loading="lazy">@else{{ initials($f->name) }}@endif</div>
-                            <h3>{{ $f->name }}</h3><div class="role">{{ $f->designation }}</div>
+                            <h3>@if (Route::has('teachers.show') && $f->url())<a href="{{ $f->url() }}">{{ $f->name }}</a>@else{{ $f->name }}@endif</h3><div class="role">{{ $f->designation }}</div>
                             @if ($f->qualification)<div class="qual">{{ $f->qualification }}</div>@endif
                             @if ($f->bio)<p class="small muted mt-1 mb-0">{{ $f->bio }}</p>@endif
                         </div>

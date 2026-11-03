@@ -19,6 +19,9 @@
     ]));
     $outcomes = $course->outcomes ?: ($course->benefits ?: []);
     $teachers = collect([$course->instructor])->merge($course->openBatches->pluck('instructor'))->filter()->unique('id');
+    $teacherProfiles = $teachers->isNotEmpty() && Route::has('teachers.show')
+        ? \App\Models\TeamMember::publicProfiles()->whereIn('user_id', $teachers->pluck('id'))->pluck('slug', 'user_id')
+        : collect();
     $ldJson = ['@context' => 'https://schema.org', '@type' => 'Course', 'name' => $course->label(), 'description' => \Illuminate\Support\Str::limit(strip_tags($course->excerpt ?: $course->description), 300), 'provider' => ['@type' => 'Organization', 'name' => setting('site_name', 'Smart Vision Academy'), 'sameAs' => url('/')], 'offers' => ['@type' => 'Offer', 'price' => (string) $course->price(), 'priceCurrency' => 'BDT', 'availability' => 'https://schema.org/InStock', 'url' => $course->url()]];
     if ($rating) {
         $ldJson['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $rating, 'reviewCount' => $reviews->count()];
@@ -91,9 +94,12 @@
                     <h2>{{ __('Course instructors') }}</h2>
                     <div class="tc-teachers">
                         @foreach ($teachers as $t)
+                            @php $profile = isset($teacherProfiles[$t->id]) ? route('teachers.show', $teacherProfiles[$t->id]) : null; @endphp
                             <div class="tc-teacher">
                                 <span class="av">@if ($t->avatar)<img src="{{ media($t->avatar) }}" alt="{{ $t->name }}" loading="lazy" width="64" height="64">@else{{ initials($t->name) }}@endif</span>
-                                <div><strong>{{ $t->name }}</strong>@if ($t->designation)<span>{{ $t->designation }}</span>@endif @if ($t->bio)<small>{{ \Illuminate\Support\Str::limit($t->bio, 120) }}</small>@endif</div>
+                                <div>@if ($profile)<a href="{{ $profile }}"><strong>{{ $t->name }}</strong></a>@else<strong>{{ $t->name }}</strong>@endif @if ($t->designation)<span>{{ $t->designation }}</span>@endif @if ($t->bio)<small>{{ \Illuminate\Support\Str::limit($t->bio, 120) }}</small>@endif
+                                    @if ($profile)<a href="{{ $profile }}" class="tc-profile">{{ __('View profile') }} {!! icon('arrow-right') !!}</a>@endif
+                                </div>
                             </div>
                         @endforeach
                     </div>

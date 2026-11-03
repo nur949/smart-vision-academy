@@ -364,13 +364,14 @@
 @if (section_on('home_faculty_show') && $faculty->isNotEmpty())
     <section class="tsec tsec-tint-mint">
         <div class="container">
-            <div class="hm-head" data-reveal><h2>{{ __('Our teachers') }}<span class="hd-cur" aria-hidden="true">_</span></h2><a href="{{ route('about') }}">{{ __('About us') }}</a></div>
+            <div class="hm-head" data-reveal><h2>{{ __('Our teachers') }}<span class="hd-cur" aria-hidden="true">_</span></h2><a href="{{ Route::has('teachers.index') ? route('teachers.index') : route('about') }}">{{ Route::has('teachers.index') ? __('All teachers') : __('About us') }}</a></div>
             <div class="hm-teachers" data-reveal-stagger>
                 @foreach ($faculty as $f)
-                    <div>
+                    @php $profileUrl = Route::has('teachers.show') ? $f->url() : null; @endphp
+                    <{{ $profileUrl ? 'a' : 'div' }} @if ($profileUrl) href="{{ $profileUrl }}" class="hm-teacher-link" @endif>
                         @if ($f->photo)<img src="{{ media($f->photo) }}" alt="{{ $f->name }}" loading="lazy" width="72" height="72">@else<span class="av">{{ initials($f->name) }}</span>@endif
                         <span><strong>{{ $f->name }}</strong><em>{{ $f->designation }}</em>@if ($f->qualification)<small>{{ $f->qualification }}</small>@endif</span>
-                    </div>
+                    </{{ $profileUrl ? 'a' : 'div' }}>
                 @endforeach
             </div>
         </div>

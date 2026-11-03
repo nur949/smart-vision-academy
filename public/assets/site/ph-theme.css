@@ -267,7 +267,7 @@ table td { border-color: var(--ph-line); color: var(--ph-text); }
 .hm-teachers em, .faculty .role { color: #F08CFF; }
 .hm-teachers small, .faculty .qual { color: var(--ph-muted); }
 .hm-teachers img, .hm-teachers .av { box-shadow: 0 0 0 3px var(--ph-bg2), 0 0 0 5px var(--ph-magenta), 0 0 24px -4px var(--ph-magenta); }
-.hm-teachers > div:nth-child(2n) img, .hm-teachers > div:nth-child(2n) .av { box-shadow: 0 0 0 3px var(--ph-bg2), 0 0 0 5px var(--ph-blue), 0 0 24px -4px var(--ph-blue); }
+.hm-teachers > *:nth-child(2n) img, .hm-teachers > *:nth-child(2n) .av { box-shadow: 0 0 0 3px var(--ph-bg2), 0 0 0 5px var(--ph-blue), 0 0 24px -4px var(--ph-blue); }
 
 /* ---------- Footer ---------- */
 .tf.site-footer { background: radial-gradient(700px 260px at 50% 0%, rgba(138, 43, 245, .2), transparent 70%), #07010F; color: var(--ph-text); }

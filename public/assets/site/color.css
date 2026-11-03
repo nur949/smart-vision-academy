@@ -63,9 +63,9 @@
 
 /* Teachers: coloured photo ring */
 .hm-teachers img, .hm-teachers .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-red); border-radius: 12px; }
-.hm-teachers > div:nth-child(4n+2) img, .hm-teachers > div:nth-child(4n+2) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-navy); }
-.hm-teachers > div:nth-child(4n+3) img, .hm-teachers > div:nth-child(4n+3) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-green); }
-.hm-teachers > div:nth-child(4n+4) img, .hm-teachers > div:nth-child(4n+4) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-yellow); }
+.hm-teachers > *:nth-child(4n+2) img, .hm-teachers > *:nth-child(4n+2) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-navy); }
+.hm-teachers > *:nth-child(4n+3) img, .hm-teachers > *:nth-child(4n+3) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-green); }
+.hm-teachers > *:nth-child(4n+4) img, .hm-teachers > *:nth-child(4n+4) .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c-yellow); }
 
 /* Sample question card */
 .hm-q { border-top: 3px solid var(--c-purple); }

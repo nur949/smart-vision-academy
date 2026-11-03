@@ -31,6 +31,12 @@
     document.querySelectorAll('[data-autosubmit]').forEach(function (el) {
         el.addEventListener('change', function () { el.form.submit(); });
     });
+    document.querySelectorAll('input[type=file][data-preview]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            var img = document.getElementById(input.dataset.preview);
+            if (img && input.files[0]) { img.src = URL.createObjectURL(input.files[0]); img.classList.remove('d-none'); }
+        });
+    });
 
     // Wide tables scroll inside their card on small screens.
     document.querySelectorAll('.adm-body table.table').forEach(function (t) {

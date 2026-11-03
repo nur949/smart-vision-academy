@@ -42,6 +42,7 @@
         [__('Student questions'), 'teach.doubts', 'message', 'teach.doubts*'],
         [__('Announcements'), 'teach.announcements', 'bell', 'teach.announcements*'],
         [__('My payouts'), 'teach.payouts', 'wallet', 'teach.payouts'],
+        [__('My public profile'), 'teach.profile', 'user', 'teach.profile*'],
     ];
 @endphp
 <div class="adm">

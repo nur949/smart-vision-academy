@@ -162,7 +162,7 @@ html[data-theme="light"] :is(.input, .select, .textarea, .form-control, input[ty
 html[data-theme="light"] :is(.input, .textarea, input, textarea)::placeholder { color: #8A829E; }
 html[data-theme="light"] :is(.input, .select, .textarea, input, select, textarea):focus { border-color: #B00FC4; outline-color: #B00FC4; }
 /* Search boxes draw their own pill; the field inside stays see-through. */
-html[data-theme="light"] :is(.tn-search, form.tl-search, .drawer-search, .stu-search) input { background: transparent !important; border-color: transparent !important; }
+html[data-theme="light"] :is(.tn-search, form.tl-search, .drawer-search, .stu-search, .tch-search) input { background: transparent !important; border-color: transparent !important; }
 
 /* Cards never move or change size on hover anywhere; hover shows only the border and shadow. */
 :is(.cc, .course-card, .cat-card, .test-card, .res-card, .card, .cd-card, .blog-card, .hs-card > a, .hq-tile, .ep-tile, .tl-tile, .gk-item, .gk-home-item, .qb-tile, .th-why-item, .th-cat, .th-teacher, .feature, .pt-logo, .ct-post, .jb-card, .jb-res, .ep-card, .ep-pack, .book-card):hover { transform: none !important; translate: none !important; scale: none !important; }
@@ -215,3 +215,10 @@ html[data-theme="light"] body .qb-eng-btn.is-on { background: #B00FC4; border-co
 html[data-theme="light"] body .stu-brand .tf-logo-dark { display: none; }
 html[data-theme="light"] body .stu-brand .tf-logo-light { display: block; }
 .stu-brand img.tf-logo-light { display: none; }
+
+/* Teacher profile links from the home page and course pages into a profile. */
+.hm-teachers a.hm-teacher-link { color: inherit; }
+.hm-teachers a.hm-teacher-link:hover strong, .tc-teacher a:hover strong { color: var(--ph-magenta); }
+.tc-teacher a { color: inherit; }
+.tc-teacher .tc-profile { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: .84rem; font-weight: 600; color: var(--ph-ink); }
+.tc-teacher .tc-profile .icon { width: 14px; height: 14px; }
