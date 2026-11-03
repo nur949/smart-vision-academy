@@ -1,19 +1,26 @@
-@extends('layouts.site')
-@section('title', __('Subjects'))
-@section('content')
-<section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('Subjects') }}</span></nav><h1>{{ __('By subject') }}</h1><p>{{ __('A repeated question is listed once and shows every exam it appeared in.') }}</p></div></section>
-<section class="tl-body qb-body"><div class="container">
+@extends('layouts.student')
+@section('title', __('Subject-wise question bank'))
+@section('description', __('Questions grouped by subject and topic, with every exam a repeated question appeared in.'))
+@section('robots', 'index, follow')
+
+@section('dash')
+@include('site.qb.partials.tabs', ['active' => 'subjects'])
+<div class="qx-head"><div><h1>{{ __('All subject-wise question banks') }}</h1><p>{{ __('Questions and practice arranged by subject') }}</p></div></div>
 @forelse ($grouped as $group)
-    <div class="qb-group qb-subj-group">
-        <h2>{{ $group['title'] }}</h2>
-        <div class="qb-cat-grid">
-            @foreach ($group['items'] as $r)
-                <a href="{{ route('qb.subject', $r['subject']->id) }}" class="qb-cat"><strong>{{ $r['subject']->label() }}</strong><small>{{ num($r['mcq']) }} {{ __('MCQ') }}@if ($r['written']) · {{ num($r['written']) }} {{ __('written') }}@endif</small></a>
-            @endforeach
-        </div>
+    <h2 class="qx-section">{{ $group['title'] }}</h2>
+    <div class="qx-grid qx-wide">
+        @foreach ($group['items'] as $r)
+            <div class="qx-ocard">
+                <a href="{{ route('qb.subject', $r['subject']->id) }}" class="qx-ohead"><strong>{{ $r['subject']->label() }}</strong></a>
+                <span class="qx-stats">
+                    <span>MCQ <b>{{ num($r['mcq']) }}</b></span>
+                    @if ($r['written'])<span>{{ __('CQ') }} <b>{{ num($r['written']) }}</b></span>@endif
+                    @if ($r['mcq'])<a href="{{ route('qb.fast.run', ['subject' => $r['subject']->id]) }}" class="qx-go">{!! icon('play-circle') !!} {{ __('Practice') }}</a>@endif
+                </span>
+            </div>
+        @endforeach
     </div>
 @empty
-    <div class="ll-soon tp-empty">{!! icon('book-open') !!}<h3>{{ __('No subjects yet') }}</h3></div>
+    <div class="qx-empty">{!! icon('book-open') !!}<p>{{ __('No subjects yet') }}</p></div>
 @endforelse
-</div></section>
 @endsection

@@ -34,37 +34,127 @@ class QbController extends Controller
     /** Category slugs shown as their own large cards on the hub: the client keeps Nurse and Midwife separate and prominent. */
     private const SPOTLIGHT = ['jobs-govt-nurse', 'jobs-govt-midwife'];
 
-    public function hub()
+    /** Question bank tab: every paper as an exam card, with type, institution, post, year and progress filters. */
+    public function hub(Request $request)
     {
         $tree = $this->categoryTree();
-        $groups = [];
-        foreach (array_keys(QbCategory::GROUPS) as $group) {
-            $cats = $tree->filter(fn ($c) => $c->group === $group && ! $c->parent_id && $c->papers_total > 0)->values();
-            if ($cats->isNotEmpty()) {
-                $groups[$group] = $cats;
-            }
+        $spotlight = collect(self::SPOTLIGHT)->map(fn ($slug) => $tree->firstWhere('slug', $slug))->filter(fn ($c) => $c && $c->papers_total > 0)->values();
+
+        $query = $this->cardQuery();
+        $this->applyCardFilters($query, $request);
+        $papers = $query->paginate(24)->withQueryString();
+
+        $instCounts = $this->institutionPaperCounts();
+        $institutions = QbInstitution::active()->whereIn('id', $instCounts->keys())->orderBy('sort_order')->get()
+            ->each(fn ($i) => $i->papers_count = (int) $instCounts[$i->id]);
+        $posts = QbPost::active()->withCount(['papers' => fn ($q) => $q->listed()])->having('papers_count', '>', 0)->orderBy('sort_order')->get();
+        $years = Paper::listed()->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year');
+        $done = $this->donePaperIds($request->user());
+
+        return view('site.qb.hub', compact('papers', 'spotlight', 'institutions', 'posts', 'years', 'done'));
+    }
+
+    /** One institution or one post: its papers as exam cards with type, progress and year filters. */
+    public function browse(Request $request, string $slug, string $kind)
+    {
+        $owner = $kind === 'post'
+            ? QbPost::active()->where('slug', $slug)->firstOrFail()
+            : QbInstitution::active()->where('slug', $slug)->firstOrFail();
+        $query = $this->cardQuery();
+        if ($kind === 'post') {
+            $query->whereHas('posts', fn ($q) => $q->where('qb_posts.id', $owner->id));
+        } else {
+            $query->where(fn ($w) => $w->where('qb_institution_id', $owner->id)->orWhere('examining_institution_id', $owner->id));
         }
-        $spotlight = collect(self::SPOTLIGHT)->map(fn ($slug) => $tree->firstWhere('slug', $slug))->filter(fn ($c) => $c && $c->papers_total > 0)
-            ->map(function ($cat) {
-                $papers = Paper::listed()->whereHas('categories', fn ($q) => $q->whereIn('qb_categories.id', $cat->familyIds()))
-                    ->with(['institution:id,short_name,name,name_bn', 'posts:id,name,name_bn,slug'])->get(['id', 'qb_institution_id', 'year']);
+        $years = (clone $query)->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year');
+        $this->applyCardFilters($query, $request);
+        $papers = $query->paginate(30)->withQueryString();
+        $done = $this->donePaperIds($request->user());
+        $back = $kind === 'post' ? route('qb.posts') : route('qb.institutions');
 
-                return [
-                    'category' => $cat,
-                    'institutions' => $papers->pluck('institution')->filter()->unique('id')->map(fn ($i) => $i->short_name ?: $i->label())->values(),
-                    'posts' => $papers->pluck('posts')->flatten()->unique('id')->values(),
-                    'from' => $papers->min('year'), 'to' => $papers->max('year'),
-                ];
-            })->values();
-        $stats = [
-            'papers' => Paper::listed()->count(),
-            'questions' => Question::where('is_active', true)->count(),
-            'institutions' => $this->institutionPaperCounts()->count(),
-            'tests' => Exam::listed()->where('category', 'model_test')->whereHas('questions')->count(),
-        ];
-        $featured = Paper::listed()->where('is_featured', true)->with(['institution', 'examiner', 'categories'])->withCount('questions')->latest('exam_date')->limit(6)->get();
+        return view('site.qb.browse', compact('owner', 'kind', 'papers', 'years', 'done', 'back'));
+    }
 
-        return view('site.qb.hub', compact('groups', 'spotlight', 'stats', 'featured'));
+    /** Prepared model tests as cards: questions, time, marks, participants and status. */
+    public function models(Request $request)
+    {
+        $marks = DB::table('exam_question')->join('questions', 'questions.id', '=', 'exam_question.question_id')
+            ->whereColumn('exam_question.exam_id', 'exams.id')->selectRaw('COALESCE(SUM(COALESCE(exam_question.marks, questions.marks)), 0)');
+        $tests = Exam::listed()->where('category', 'model_test')->whereHas('questions')
+            ->withCount(['questions', 'attempts' => fn ($q) => $q->where('status', '!=', 'in_progress')])
+            ->addSelect(['marks_total' => $marks])
+            ->when(trim((string) $request->get('q')), fn ($q, $s) => $q->where('title', 'like', '%'.addcslashes($s, '%_\\').'%'))
+            ->orderByDesc('is_featured')->latest()->paginate(24)->withQueryString();
+
+        return view('site.qb.models', compact('tests'));
+    }
+
+    private function cardQuery()
+    {
+        return Paper::listed()->with('institution:id,name,name_bn,short_name')->withCount([
+            'questions as mcq_count' => fn ($q) => $q->where('questions.type', 'mcq'),
+            'questions as cq_count' => fn ($q) => $q->where('questions.type', 'written'),
+        ]);
+    }
+
+    private function applyCardFilters($query, Request $request): void
+    {
+        if (($type = $request->get('type')) && isset(Paper::TYPES[$type])) {
+            $query->where('paper_type', $type);
+        }
+        $insts = array_filter((array) $request->get('inst', []), 'is_string');
+        if ($insts) {
+            $ids = QbInstitution::whereIn('slug', $insts)->pluck('id');
+            $query->where(fn ($w) => $w->whereIn('qb_institution_id', $ids)->orWhereIn('examining_institution_id', $ids));
+        }
+        $postSlugs = array_filter((array) $request->get('post', []), 'is_string');
+        if ($postSlugs) {
+            $query->whereHas('posts', fn ($q) => $q->whereIn('qb_posts.slug', $postSlugs));
+        }
+        $years = array_filter(array_map('intval', (array) $request->get('year', [])));
+        if ($years) {
+            $query->whereIn('year', $years);
+        }
+        $progress = $request->get('progress');
+        if (in_array($progress, ['done', 'todo'], true) && $request->user()) {
+            $done = $this->donePaperIds($request->user());
+            $progress === 'done' ? $query->whereIn('id', $done ?: [0]) : $query->whereNotIn('id', $done);
+        }
+        if ($q = trim((string) $request->get('q'))) {
+            $like = '%'.addcslashes($q, '%_\\').'%';
+            $query->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('title_en', 'like', $like));
+        }
+        $request->get('sort') === 'oldest'
+            ? $query->orderByRaw('exam_date IS NULL')->orderBy('exam_date')
+            : $query->orderByRaw('exam_date IS NULL')->orderByDesc('exam_date')->orderByDesc('year');
+    }
+
+    /** Papers this learner has practised or sat as an exam. */
+    private function donePaperIds($user): array
+    {
+        if (! $user) {
+            return [];
+        }
+        $practised = DB::table('paper_question')->join('qb_practice_answers', 'qb_practice_answers.question_id', '=', 'paper_question.question_id')
+            ->where('qb_practice_answers.user_id', $user->id)->distinct()->pluck('paper_question.paper_id');
+        $sat = DB::table('papers')->join('exam_attempts', 'exam_attempts.exam_id', '=', 'papers.exam_id')
+            ->where('exam_attempts.user_id', $user->id)->distinct()->pluck('papers.id');
+
+        return $practised->merge($sat)->unique()->values()->all();
+    }
+
+    /** Paper, MCQ and written question counts per institution or post, for the browse cards. */
+    private function questionCountsBy(string $kind): Collection
+    {
+        $base = $kind === 'post'
+            ? DB::table('paper_qb_post as o')->join('papers', 'papers.id', '=', 'o.paper_id')->select('o.qb_post_id as owner')
+            : DB::table('papers')->whereNotNull('papers.qb_institution_id')->select('papers.qb_institution_id as owner');
+        $base->where('papers.is_active', true);
+        $papers = (clone $base)->addSelect(DB::raw('COUNT(DISTINCT papers.id) as n'))->groupBy('owner')->pluck('n', 'owner');
+        $questions = (clone $base)->join('paper_question as pq', 'pq.paper_id', '=', 'papers.id')->join('questions as q', 'q.id', '=', 'pq.question_id')
+            ->addSelect(DB::raw("SUM(q.type = 'mcq') as mcq"), DB::raw("SUM(q.type = 'written') as cq"))->groupBy('owner')->get()->keyBy('owner');
+
+        return $papers->map(fn ($n, $owner) => ['papers' => (int) $n, 'mcq' => (int) ($questions[$owner]->mcq ?? 0), 'cq' => (int) ($questions[$owner]->cq ?? 0)]);
     }
 
     public function papers(Request $request)
@@ -285,17 +375,27 @@ class QbController extends Controller
 
     public function institutions()
     {
-        $counts = $this->institutionPaperCounts();
-        $institutions = QbInstitution::active()->whereIn('id', $counts->keys())->orderBy('sort_order')->get()
-            ->each(fn ($i) => $i->papers_count = (int) $counts[$i->id])->groupBy('kind');
+        $paperCounts = $this->institutionPaperCounts();
+        $counts = $this->questionCountsBy('institution');
+        $institutions = QbInstitution::active()->whereIn('id', $paperCounts->keys())->orderBy('sort_order')->get()
+            ->each(function ($i) use ($paperCounts, $counts) {
+                $i->papers_count = (int) $paperCounts[$i->id];
+                $i->mcq_count = $counts[$i->id]['mcq'] ?? 0;
+                $i->cq_count = $counts[$i->id]['cq'] ?? 0;
+            });
 
         return view('site.qb.institutions', compact('institutions'));
     }
 
     public function posts()
     {
-        $posts = QbPost::active()->withCount(['papers' => fn ($q) => $q->listed()])
-            ->having('papers_count', '>', 0)->orderBy('sort_order')->get()->groupBy('group');
+        $counts = $this->questionCountsBy('post');
+        $posts = QbPost::active()->whereIn('id', $counts->keys())->orderBy('sort_order')->get()
+            ->each(function ($p) use ($counts) {
+                $p->papers_count = $counts[$p->id]['papers'];
+                $p->mcq_count = $counts[$p->id]['mcq'];
+                $p->cq_count = $counts[$p->id]['cq'];
+            });
 
         return view('site.qb.posts', compact('posts'));
     }

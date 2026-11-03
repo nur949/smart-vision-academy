@@ -1,14 +1,26 @@
-@extends('layouts.site')
-@section('title', __('Institutions'))
-@section('content')
-<section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('Institutions') }}</span></nav><h1>{{ __('By institution') }}</h1></div></section>
-<section class="tl-body qb-body"><div class="container">
-@forelse ($institutions as $kind => $list)
-<div class="qb-group"><h2>{{ __(\App\Models\QbInstitution::KINDS[$kind] ?? $kind) }}</h2><div class="qb-cat-grid">
-@foreach ($list as $i)<a href="{{ route('qb.papers', ['institution' => $i->slug]) }}" class="qb-cat">@if ($i->logo)<img src="{{ media($i->logo) }}" alt="" class="qb-inst-logo" width="40" height="40" loading="lazy">@endif<strong>{{ $i->label() }}</strong><small>{{ trans_choice(':n paper|:n papers', (int) $i->papers_count, ['n' => num($i->papers_count)]) }}</small></a>@endforeach
-</div></div>
-@empty
-<div class="ll-soon tp-empty">{!! icon('building') !!}<h3>{{ __('No institutions yet') }}</h3><p>{{ __('Papers are being added. Browse all papers meanwhile.') }}</p><a href="{{ route('qb.papers') }}" class="tbtn tbtn-red">{{ __('All papers') }}</a></div>
-@endforelse
-</div></section>
+@extends('layouts.student')
+@section('title', __('Institution-wise question bank'))
+@section('description', __('Nursing exam questions grouped by the commission, directorate, university or council that set them.'))
+@section('robots', 'index, follow')
+
+@section('dash')
+@include('site.qb.partials.tabs', ['active' => 'institutions'])
+<div class="qx-head"><div><h1>{{ __('All institution-wise question banks') }}</h1><p>{{ __('Questions and practice arranged by institution') }}</p></div></div>
+@if ($institutions->isNotEmpty())
+    <div class="qx-grid qx-wide">
+        @foreach ($institutions as $i)
+            <a href="{{ route('qb.institution', $i->slug) }}" class="qx-ocard">
+                <span class="qx-ohead"><span class="qx-logo">@if ($i->logo)<img src="{{ media($i->logo) }}" alt="" width="36" height="36" loading="lazy">@else{{ mb_substr($i->short_name ?: $i->name, 0, 3) }}@endif</span><strong>{{ $i->label() }}</strong></span>
+                <span class="qx-stats">
+                    <span>{{ __('Exams') }}: <b>{{ num($i->papers_count) }}</b></span>
+                    @if ($i->mcq_count)<span>MCQ: <b>{{ num($i->mcq_count) }}</b></span>@endif
+                    @if ($i->cq_count)<span>{{ __('CQ') }}: <b>{{ num($i->cq_count) }}</b></span>@endif
+                    <span class="qx-go">{!! icon('play-circle') !!} {{ __('Practice') }}</span>
+                </span>
+            </a>
+        @endforeach
+    </div>
+@else
+    <div class="qx-empty">{!! icon('building') !!}<p>{{ __('No institutions yet') }}</p></div>
+@endif
 @endsection

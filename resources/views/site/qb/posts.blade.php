@@ -1,14 +1,27 @@
-@extends('layouts.site')
-@section('title', __('Posts'))
-@section('content')
-<section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('Posts') }}</span></nav><h1>{{ __('By post') }}</h1><p>{{ __('Nurse and Midwife recruitment papers, selectable on their own.') }}</p></div></section>
-<section class="tl-body qb-body"><div class="container">
-@forelse ($posts as $group => $list)
-<div class="qb-group"><h2>{{ __(\App\Models\QbPost::GROUPS[$group] ?? $group) }}</h2><div class="qb-cat-grid">
-@foreach ($list as $p)<a href="{{ route('qb.papers', ['post' => $p->slug]) }}" class="qb-cat"><strong>{{ $p->label() }}</strong><small>{{ trans_choice(':n paper|:n papers', (int) $p->papers_count, ['n' => num($p->papers_count)]) }}</small></a>@endforeach
-</div></div>
+@extends('layouts.student')
+@section('title', __('Post-wise question bank'))
+@section('description', __('Nursing job exam questions grouped by post: Senior Staff Nurse, Midwife and other recruitment posts.'))
+@section('robots', 'index, follow')
+
+@section('dash')
+@include('site.qb.partials.tabs', ['active' => 'posts'])
+<div class="qx-head"><div><h1>{{ __('All post-wise question banks') }}</h1><p>{{ __('Questions and practice arranged by post') }}</p></div></div>
+@forelse ($posts->groupBy('group')->sortBy(fn ($l, $g) => array_search($g, array_keys(\App\Models\QbPost::GROUPS))) as $group => $list)
+    <h2 class="qx-section">{{ __(\App\Models\QbPost::GROUPS[$group] ?? $group) }}</h2>
+    <div class="qx-grid qx-wide">
+        @foreach ($list as $p)
+            <a href="{{ route('qb.post', $p->slug) }}" class="qx-ocard">
+                <span class="qx-ohead"><strong>{{ $p->label() }}</strong></span>
+                <span class="qx-stats">
+                    <span>{{ __('Exams') }}: <b>{{ num($p->papers_count) }}</b></span>
+                    @if ($p->mcq_count)<span>MCQ: <b>{{ num($p->mcq_count) }}</b></span>@endif
+                    @if ($p->cq_count)<span>{{ __('CQ') }}: <b>{{ num($p->cq_count) }}</b></span>@endif
+                    <span class="qx-go">{!! icon('play-circle') !!} {{ __('Practice') }}</span>
+                </span>
+            </a>
+        @endforeach
+    </div>
 @empty
-<div class="ll-soon tp-empty">{!! icon('briefcase') !!}<h3>{{ __('No posts yet') }}</h3><p>{{ __('Papers are being added. Browse all papers meanwhile.') }}</p><a href="{{ route('qb.papers') }}" class="tbtn tbtn-red">{{ __('All papers') }}</a></div>
+    <div class="qx-empty">{!! icon('briefcase') !!}<p>{{ __('No posts yet') }}</p></div>
 @endforelse
-</div></section>
 @endsection

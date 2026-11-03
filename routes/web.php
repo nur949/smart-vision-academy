@@ -259,6 +259,9 @@ Route::prefix('question-bank')->name('qb.')->group(function () {
     Route::get('papers', [Site\QbController::class, 'papers'])->name('papers');
     Route::get('institutions', [Site\QbController::class, 'institutions'])->name('institutions');
     Route::get('posts', [Site\QbController::class, 'posts'])->name('posts');
+    Route::get('institutions/{slug}', [Site\QbController::class, 'browse'])->defaults('kind', 'institution')->name('institution');
+    Route::get('posts/{slug}', [Site\QbController::class, 'browse'])->defaults('kind', 'post')->name('post');
+    Route::get('model-tests', [Site\QbController::class, 'models'])->name('models');
     Route::get('subjects', [Site\QbController::class, 'subjects'])->name('subjects');
     Route::get('subjects/{id}', [Site\QbController::class, 'subject'])->whereNumber('id')->name('subject');
     Route::get('practice/fast', [Site\QbController::class, 'fast'])->name('fast');

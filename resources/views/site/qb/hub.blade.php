@@ -1,91 +1,114 @@
-@extends('layouts.site')
+@extends('layouts.student')
 @section('title', __('Question Bank and Practice'))
 @section('description', __('Past question papers, fast practice and mock tests for nursing admission, jobs, academic and licensing exams.'))
+@section('robots', 'index, follow')
 
-@section('content')
-<section class="pub-banner qb-banner">
-    <div class="container">
-        <h1>{{ __('Question Bank and Practice') }}</h1>
-        <p>{{ __('Real exam papers, typed solutions, fast practice and mock tests for every nursing exam.') }}</p>
-        <div class="qb-hub-stats">
-            <div><b>{{ num($stats['papers']) }}</b><small>{{ __('papers') }}</small></div>
-            <div><b>{{ num($stats['questions']) }}</b><small>{{ __('questions') }}</small></div>
-            <div><b>{{ num($stats['institutions']) }}</b><small>{{ __('institutions') }}</small></div>
-            <div><b>{{ num($stats['tests']) }}</b><small>{{ __('model tests') }}</small></div>
+@section('dash')
+@include('site.qb.partials.tabs', ['active' => 'hub'])
+@php
+    $checked = fn (string $key, $value) => in_array((string) $value, array_map('strval', (array) request($key, [])), true);
+    $hasFilter = collect(['type', 'inst', 'post', 'year', 'progress', 'q'])->contains(fn ($k) => request()->filled($k));
+@endphp
+
+<div id="list-region" x-data="ajaxRegion" :class="busyClass">
+    <div class="qx-head">
+        <div>
+            <h1>{{ __('Previous years exam question bank') }}</h1>
+            <p>{{ __('Original questions and solutions from past nursing exams') }}</p>
         </div>
+        <span class="qx-count">{{ __(':n papers', ['n' => num($papers->total())]) }}</span>
     </div>
-</section>
 
-<section class="tl-body qb-body">
-    <div class="container">
-        @if ($spotlight->isNotEmpty())
-            <div class="qb-spot">
-                @foreach ($spotlight as $spot)
-                    @php $cat = $spot['category']; @endphp
-                    <article class="qb-spot-card {{ $cat->slug === 'jobs-govt-midwife' ? 'is-midwife' : '' }}">
-                        <h2><a href="{{ route('qb.papers', ['category' => $cat->slug]) }}">{{ $cat->label() }}</a></h2>
-                        <p>{{ trans_choice(':n paper|:n papers', (int) $cat->papers_total, ['n' => num($cat->papers_total)]) }}@if ($spot['institutions']->isNotEmpty()) · {{ $spot['institutions']->implode(', ') }}@endif @if ($spot['from']) · {{ $spot['from'] === $spot['to'] ? num($spot['from']) : __(':from to :to', ['from' => num($spot['from']), 'to' => num($spot['to'])]) }}@endif</p>
-                        <div class="qb-spot-links">
-                            <a href="{{ route('qb.papers', ['category' => $cat->slug]) }}" class="tbtn tbtn-sm tbtn-red">{!! icon('clipboard') !!} {{ __('All papers') }}</a>
-                            @foreach ($spot['posts'] as $p)<a href="{{ route('qb.papers', ['post' => $p->slug]) }}" class="tbtn tbtn-sm tbtn-ghostdark">{!! icon('briefcase') !!} {{ $p->label() }}</a>@endforeach
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        @endif
+    @if ($spotlight->isNotEmpty() && ! $hasFilter)
+        <div class="qx-spot">
+            @foreach ($spotlight as $cat)
+                <a href="{{ route('qb.papers', ['category' => $cat->slug]) }}">
+                    <span><strong>{{ $cat->label() }}</strong><small>{{ trans_choice(':n paper|:n papers', (int) $cat->papers_total, ['n' => num($cat->papers_total)]) }}</small></span>
+                    {!! icon('arrow-right') !!}
+                </a>
+            @endforeach
+        </div>
+    @endif
 
-        <div class="qb-hub-tiles">
-            <a href="{{ route('qb.papers') }}" class="qb-tile t-a">{!! icon('clipboard') !!}<strong>{{ __('All papers') }}</strong><small>{{ __('Browse and solve past papers') }}</small></a>
-            <a href="{{ route('qb.institutions') }}" class="qb-tile t-b">{!! icon('building') !!}<strong>{{ __('By institution') }}</strong><small>{{ __('BPSC, DGNM, councils, colleges') }}</small></a>
-            <a href="{{ route('qb.posts') }}" class="qb-tile t-c">{!! icon('briefcase') !!}<strong>{{ __('By post') }}</strong><small>{{ __('Nurse, Midwife and more') }}</small></a>
-            <a href="{{ route('qb.subjects') }}" class="qb-tile t-d">{!! icon('book-open') !!}<strong>{{ __('By subject') }}</strong><small>{{ __('Topic-wise questions') }}</small></a>
-            <a href="{{ route('qb.fast') }}" class="qb-tile t-e">{!! icon('timer') !!}<strong>{{ __('Fast practice') }}</strong><small>{{ __('Answer with instant feedback, no timer') }}</small></a>
-            <a href="{{ route('practice.index') }}" class="qb-tile t-c">{!! icon('clipboard-check') !!}<strong>{{ __('Custom mock test') }}</strong><small>{{ __('Pick topics, time and negative marking') }}</small></a>
-            <a href="{{ route('exams.index') }}" class="qb-tile t-f">{!! icon('trophy') !!}<strong>{{ __('Model tests') }}</strong><small>{{ __('Prepared and scheduled exams') }}</small></a>
+    <div class="qx-layout">
+        <div>
+            @if ($papers->isEmpty())
+                <div class="qx-empty">{!! icon('search') !!}<p>{{ __('No paper matches these filters.') }}</p><a href="{{ route('qb.hub') }}" class="btn btn-outline">{{ __('Clear filters') }}</a></div>
+            @else
+                <div class="qx-grid">
+                    @foreach ($papers as $paper)@include('site.qb.partials.exam-card')@endforeach
+                </div>
+                <div class="qx-pager">{{ $papers->links() }}</div>
+            @endif
         </div>
 
-        @auth
-            <div class="qb-hub-tiles">
-                <a href="{{ route('qb.progress') }}" class="qb-tile t-b">{!! icon('bar-chart') !!}<strong>{{ __('My progress') }}</strong><small>{{ __('Reading and accuracy') }}</small></a>
-                <a href="{{ route('qb.bookmarks') }}" class="qb-tile t-d">{!! icon('star') !!}<strong>{{ __('Bookmarks') }}</strong><small>{{ __('Saved questions') }}</small></a>
-                <a href="{{ route('qb.mistakes') }}" class="qb-tile t-a">{!! icon('refresh') !!}<strong>{{ __('Wrong questions') }}</strong><small>{{ __('Revise what you missed') }}</small></a>
-            </div>
-        @endauth
+        <aside class="qx-filter" x-data="dropdown" :class="openClass">
+            <button type="button" class="qx-ftoggle" @click="toggle" :aria-expanded="expanded">{{ __('Filter') }} {!! icon('sliders') !!}</button>
+            <form method="GET" action="{{ route('qb.hub') }}" x-data="qxAutoSubmit" @change="submit">
+                @if (request('q'))<input type="hidden" name="q" value="{{ request('q') }}">@endif
+                <div class="qx-fhead"><strong>{!! icon('sliders') !!} {{ __('Filter') }}</strong>@if ($hasFilter)<a href="{{ route('qb.hub') }}">{{ __('Reset') }}</a>@endif</div>
 
-        @if (empty($groups) && $featured->isEmpty())
-            <div class="ll-soon tp-empty">{!! icon('clipboard') !!}<h3>{{ __('Past papers are being added') }}</h3><p>{{ __('Try fast practice or a model test meanwhile.') }}</p><a href="{{ route('qb.fast') }}" class="tbtn tbtn-red">{{ __('Fast practice') }}</a></div>
-        @endif
+                <div class="qx-fgroup">
+                    <span>{{ __('Question type') }}</span>
+                    <div class="qx-chips">
+                        @foreach (['' => __('All'), 'mcq' => 'MCQ', 'written' => __('CQ'), 'mixed' => 'MCQ + '.__('CQ')] as $val => $label)
+                            <label><input type="radio" name="type" value="{{ $val }}" @checked((string) request('type') === (string) $val)><span>{{ $label }}</span></label>
+                        @endforeach
+                    </div>
+                </div>
 
-        @foreach ($groups as $group => $cats)
-            <div class="qb-group">
-                <h2>{{ \App\Models\QbCategory::groupLabel($group) }}</h2>
-                <div class="qb-cat-grid">
-                    @foreach ($cats as $cat)
-                        @php $kids = $cat->children->filter(fn ($c) => $c->papers_total > 0); @endphp
-                        <div class="qb-cat-wrap">
-                            <a href="{{ route('qb.papers', ['category' => $cat->slug]) }}"><strong>{{ $cat->label() }}</strong><small>{{ trans_choice(':n paper|:n papers', (int) $cat->papers_total, ['n' => num($cat->papers_total)]) }}</small></a>
-                            @if ($kids->isNotEmpty())
-                                <div class="qb-cat-kids">@foreach ($kids as $kid)<a href="{{ route('qb.papers', ['category' => $kid->slug]) }}">{{ $kid->label() }}</a>@endforeach</div>
-                            @endif
+                @if ($institutions->isNotEmpty())
+                    <div class="qx-fgroup" x-data="qxListFilter">
+                        <span>{{ __('Institution') }}</span>
+                        <input type="search" class="qx-fsearch" x-model="q" @input="apply" @change.stop placeholder="{{ __('Search institution') }}" aria-label="{{ __('Search institution') }}">
+                        <div class="qx-checks">
+                            @foreach ($institutions as $i)
+                                <label data-item><input type="checkbox" name="inst[]" value="{{ $i->slug }}" @checked($checked('inst', $i->slug))><span>{{ $i->label() }}</span><em>{{ num($i->papers_count) }}</em></label>
+                            @endforeach
                         </div>
-                    @endforeach
-                </div>
-            </div>
-        @endforeach
+                    </div>
+                @endif
 
-        @if ($featured->isNotEmpty())
-            <div class="qb-group">
-                <h2>{{ __('Featured papers') }}</h2>
-                <div class="qb-cat-grid">
-                    @foreach ($featured as $paper)
-                        <a href="{{ $paper->url() }}" class="qb-cat">
-                            <strong>{{ $paper->label() }}</strong>
-                            <small>{{ $paper->institutionLine(true) }}@if ($paper->year) · {{ num($paper->year) }}@endif · {{ trans_choice(':n question|:n questions', (int) $paper->questions_count, ['n' => num($paper->questions_count)]) }}</small>
-                        </a>
-                    @endforeach
+                @if ($posts->isNotEmpty())
+                    <div class="qx-fgroup" x-data="qxListFilter">
+                        <span>{{ __('Post') }}</span>
+                        <input type="search" class="qx-fsearch" x-model="q" @input="apply" @change.stop placeholder="{{ __('Search post') }}" aria-label="{{ __('Search post') }}">
+                        <div class="qx-checks">
+                            @foreach ($posts as $p)
+                                <label data-item><input type="checkbox" name="post[]" value="{{ $p->slug }}" @checked($checked('post', $p->slug))><span>{{ $p->label() }}</span><em>{{ num($p->papers_count) }}</em></label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                @if ($years->isNotEmpty())
+                    <div class="qx-fgroup">
+                        <span>{{ __('Year') }}</span>
+                        <div class="qx-checks">
+                            @foreach ($years as $y)
+                                <label><input type="checkbox" name="year[]" value="{{ $y }}" @checked($checked('year', $y))><span>{{ num($y) }}</span></label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <div class="qx-fgroup">
+                    <span>{{ __('Progress and order') }}</span>
+                    @auth
+                        <select name="progress" class="qx-select" aria-label="{{ __('Progress') }}">
+                            <option value="">{{ __('All progress') }}</option>
+                            <option value="todo" @selected(request('progress') === 'todo')>{{ __('Not done yet') }}</option>
+                            <option value="done" @selected(request('progress') === 'done')>{{ __('Done') }}</option>
+                        </select>
+                    @endauth
+                    <select name="sort" class="qx-select" aria-label="{{ __('Sort') }}">
+                        <option value="">{{ __('Newest first') }}</option>
+                        <option value="oldest" @selected(request('sort') === 'oldest')>{{ __('Oldest first') }}</option>
+                    </select>
                 </div>
-            </div>
-        @endif
+                <noscript><button class="btn btn-primary btn-block">{{ __('Apply') }}</button></noscript>
+            </form>
+        </aside>
     </div>
-</section>
+</div>
 @endsection

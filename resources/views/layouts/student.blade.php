@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="robots" content="noindex, nofollow">
+    <meta name="robots" content="@yield('robots', 'noindex, nofollow')">
+    @hasSection('description')<meta name="description" content="@yield('description')">@endif
     <meta name="theme-color" content="#0A0118">
     <title>@yield('title', __('My Learning')) | {{ setting('site_name', 'Smart Vision Academy') }}</title>
     @if (icon_url())
@@ -30,38 +31,12 @@
     @stack('head')
     <link rel="stylesheet" href="{{ asset('assets/site/ph-light.css') }}?v={{ filemtime(public_path('assets/site/ph-light.css')) }}">
 </head>
-<body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}" data-signed-in x-data="panelShell" :class="bodyClass" @keydown.escape.window="closeSide">
+<body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}" @auth data-signed-in @endauth x-data="panelShell" :class="bodyClass" @keydown.escape.window="closeSide">
 @php
+    // The Question Bank uses this shell too, so a visitor who is not signed in must be able to see it.
     $me = auth()->user();
-    $unread = $me->unreadNotifications()->count();
-    $nav = [
-        ['student.dashboard', ['student.dashboard'], 'home', __('Dashboard')],
-        ['student.courses', ['student.courses*', 'student.lessons.*', 'student.enrollments.*'], 'graduation', __('My courses')],
-        ['student.classes', ['student.classes'], 'live', __('Classes')],
-        ['student.materials', ['student.materials'], 'file-text', __('Materials')],
-        ['student.exams', ['student.exams'], 'trophy', __('Exams and results')],
-        ['student.orders', ['student.orders'], 'cart', __('Book orders')],
-        ['student.trainings', ['student.trainings*'], 'award', __('My trainings')],
-        ['student.notifications', ['student.notifications'], 'bell', __('Notifications')],
-        ['student.profile', ['student.profile'], 'user', __('Profile and password')],
-    ];
-    // Feature modules; each link appears only when its module is installed.
-    $moreNav = [
-        __('My progress') => [
-            ['student.achievements', ['student.achievements*'], 'award', __('My achievements')],
-            ['student.streak', ['student.streak*'], 'zap', __('Study streak')],
-            ['student.notes', ['student.notes*'], 'pen', __('My notes')],
-            ['student.exampro.packs', ['student.exampro.*'], 'layers', __('My test packs')],
-            ['student.grow.index', ['student.grow.*'], 'gift', __('Rewards and installments')],
-        ],
-        __('Study tools') => [
-            ['student.flashcards', ['student.flashcards*'], 'layers', __('My flashcards')],
-            ['student.planner', ['student.planner*'], 'calendar', __('Study planner')],
-            ['student.careplans.index', ['student.careplans.*'], 'clipboard', __('My care plans')],
-            ['student.diary.index', ['student.diary.*'], 'book-open', __('Rotation diary')],
-            ['student.buddy', ['student.buddy*'], 'users', __('Study buddy')],
-        ],
-    ];
+    $unread = $me ? $me->unreadNotifications()->count() : 0;
+    $inQb = request()->routeIs('qb.*', 'practice.*');
 @endphp
 <div class="stu">
     <aside class="stu-side" aria-label="{{ __('My account') }}">
@@ -71,55 +46,28 @@
             </a>
             <button type="button" class="stu-icon-btn stu-close" @click="closeSide" aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
         </div>
+        @if ($me)
         <div class="stu-me">
             <span class="av">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
             <div><strong>{{ $me->name }}</strong><small>{{ $me->phone ?: $me->email }}</small></div>
         </div>
-        <nav class="stu-nav">
-            <div class="stu-sec">{{ __('Learning') }}</div>
-            @foreach ($nav as [$route, $match, $ic, $label])
-                <a href="{{ route($route) }}" class="stu-link {{ request()->routeIs(...$match) ? 'active' : '' }}">{!! icon($ic) !!}<span>{{ $label }}</span>@if ($route === 'student.notifications' && $unread)<b class="stu-badge">{{ $unread }}</b>@endif</a>
-            @endforeach
-            @foreach ($moreNav as $section => $links)
-                @php $links = array_filter($links, fn ($l) => Route::has($l[0])); @endphp
-                @if ($links)
-                    <div class="stu-sec">{{ $section }}</div>
-                    @foreach ($links as [$route, $match, $ic, $label])
-                        <a href="{{ route($route) }}" class="stu-link {{ request()->routeIs(...$match) ? 'active' : '' }}">{!! icon($ic) !!}<span>{{ $label }}</span></a>
-                    @endforeach
-                @endif
-            @endforeach
-            @if (Route::has('qb.progress'))
-                <div class="stu-sec">{{ __('Question Bank') }}</div>
-                <a href="{{ route('qb.progress') }}" class="stu-link {{ request()->routeIs('qb.progress') ? 'active' : '' }}">{!! icon('bar-chart') !!}<span>{{ __('My progress') }}</span></a>
-                <a href="{{ route('qb.bookmarks') }}" class="stu-link {{ request()->routeIs('qb.bookmarks') ? 'active' : '' }}">{!! icon('star') !!}<span>{{ __('Bookmarks') }}</span></a>
-                <a href="{{ route('qb.mistakes') }}" class="stu-link {{ request()->routeIs('qb.mistakes') ? 'active' : '' }}">{!! icon('refresh') !!}<span>{{ __('Wrong questions') }}</span></a>
-            @endif
-            <div class="stu-sec">{{ __('Explore') }}</div>
-            @if (Route::has('practice.index'))<a href="{{ route('practice.index') }}" class="stu-link {{ request()->routeIs('practice.*') ? 'active' : '' }}">{!! icon('clipboard-check') !!}<span>{{ __('MCQ practice') }}</span><b class="stu-free">{{ __('Free') }}</b></a>@endif
-            <a href="{{ route('courses.index') }}" class="stu-link">{!! icon('search') !!}<span>{{ __('All courses') }}</span></a>
-            <a href="{{ route('exams.index') }}" class="stu-link">{!! icon('timer') !!}<span>{{ __('Free model tests') }}</span></a>
-            <a href="{{ route('books.index') }}" class="stu-link">{!! icon('book') !!}<span>{{ __('Shop') }}</span></a>
-            <a href="{{ route('resources.index') }}" class="stu-link">{!! icon('file-text') !!}<span>{{ __('Free resources') }}</span></a>
-            @if (Route::has('tools.index'))<a href="{{ route('tools.index') }}" class="stu-link">{!! icon('ruler') !!}<span>{{ __('Study Tools') }}</span></a>@endif
-            @if (Route::has('community.index'))<a href="{{ route('community.index') }}" class="stu-link">{!! icon('message') !!}<span>{{ __('Community') }}</span></a>@endif
-            @if (Route::has('stories.share'))<a href="{{ route('stories.share') }}" class="stu-link">{!! icon('star') !!}<span>{{ __('Share your result') }}</span></a>@endif
-        </nav>
-        @include('site.partials.nav-scroll', ['panel' => 'student'])
+        @endif
+        @include('site.partials.panel-nav', ['unread' => $unread])
     </aside>
     <div class="stu-backdrop" @click="closeSide"></div>
 
     <div class="stu-main">
         <header class="stu-top">
             <button type="button" class="stu-icon-btn stu-burger" @click="openSide" :aria-expanded="sideOpen" aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
-            <form action="{{ route('courses.index') }}" class="stu-search" role="search">
+            <form action="{{ $inQb ? route('qb.hub') : route('courses.index') }}" class="stu-search" role="search">
                 {!! icon('search') !!}
-                <input type="search" name="q" placeholder="{{ __('Search courses') }}" aria-label="{{ __('Search courses') }}">
+                <input type="search" name="q" value="{{ $inQb ? request('q') : '' }}" placeholder="{{ $inQb ? __('Search question bank') : __('Search courses') }}" aria-label="{{ $inQb ? __('Search question bank') : __('Search courses') }}">
             </form>
             <div class="stu-top-right">
                 <a href="{{ route('locale', is_bn() ? 'en' : 'bn') }}" class="stu-lang" title="{{ is_bn() ? 'English' : 'বাংলা' }}">{{ is_bn() ? 'EN' : 'বাং' }}</a>
                 <a href="{{ route('home') }}" class="stu-icon-btn stu-hide-sm" title="{{ __('Website') }}">{!! icon('globe') !!}</a>
                 <a href="{{ route('cart') }}" class="stu-icon-btn" title="{{ __('Cart') }}" aria-label="{{ __('Cart') }}">{!! icon('cart') !!}@if (cart_count())<b class="dot">{{ cart_count() }}</b>@endif</a>
+                @auth
                 <a href="{{ route('student.notifications') }}" class="stu-icon-btn" title="{{ __('Notifications') }}" aria-label="{{ __('Notifications') }}">{!! icon('bell') !!}@if ($unread)<b class="dot">{{ $unread }}</b>@endif</a>
                 <div class="stu-acct" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
                     <button type="button" class="stu-acct-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('My account') }}">
@@ -139,6 +87,22 @@
                         <form method="POST" action="{{ route('logout') }}">@csrf<button>{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
                     </div>
                 </div>
+                @else
+                <div class="stu-acct" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
+                    <button type="button" class="stu-acct-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Log in or sign up') }}">
+                        <span class="stu-avatar stu-avatar-guest">{!! icon('user') !!}</span>
+                        {!! icon('chevron-down', 'icon nb-me-caret') !!}
+                    </button>
+                    <div class="stu-acct-pop" x-show="open" x-transition.origin.top.right x-cloak>
+                        <div class="stu-acct-head"><strong>{{ __('Welcome') }}</strong><small>{{ __('Log in to see your courses, exams and results.') }}</small></div>
+                        <div class="nb-guest-acts">
+                            <a href="{{ route('login') }}" class="btn btn-primary btn-block">{!! icon('log-in') !!} {{ __('Log in') }}</a>
+                            <a href="{{ route('register') }}" class="btn btn-outline btn-block">{{ __('Sign up free') }}</a>
+                        </div>
+                        <div class="nb-prefs">@include('site.partials.reading-prefs')</div>
+                    </div>
+                </div>
+                @endauth
             </div>
         </header>
 
@@ -160,10 +124,17 @@
 </div>
 
 <nav class="stu-tabbar" aria-label="{{ __('Quick menu') }}">
+    @auth
     <a href="{{ route('student.dashboard') }}" class="{{ request()->routeIs('student.dashboard') ? 'active' : '' }}">{!! icon('home') !!}<span>{{ __('Home') }}</span></a>
+    <a href="{{ route('qb.hub') }}" class="{{ request()->routeIs('qb.*') && ! request()->routeIs('qb.fast*') ? 'active' : '' }}">{!! icon('zap') !!}<span>{{ __('Question Bank') }}</span></a>
+    <a href="{{ route('qb.fast') }}" class="{{ request()->routeIs('qb.fast*', 'practice.*') ? 'active' : '' }}">{!! icon('play-circle') !!}<span>{{ __('Practice') }}</span></a>
     <a href="{{ route('student.courses') }}" class="{{ request()->routeIs('student.courses*', 'student.lessons.*') ? 'active' : '' }}">{!! icon('graduation') !!}<span>{{ __('Courses') }}</span></a>
-    <a href="{{ route('student.exams') }}" class="{{ request()->routeIs('student.exams') ? 'active' : '' }}">{!! icon('trophy') !!}<span>{{ __('Results') }}</span></a>
-    <a href="{{ route('student.orders') }}" class="{{ request()->routeIs('student.orders') ? 'active' : '' }}">{!! icon('cart') !!}<span>{{ __('Orders') }}</span></a>
+    @else
+    <a href="{{ route('home') }}">{!! icon('home') !!}<span>{{ __('Home') }}</span></a>
+    <a href="{{ route('qb.hub') }}" class="{{ request()->routeIs('qb.*') && ! request()->routeIs('qb.fast*') ? 'active' : '' }}">{!! icon('zap') !!}<span>{{ __('Question Bank') }}</span></a>
+    <a href="{{ route('qb.fast') }}" class="{{ request()->routeIs('qb.fast*', 'practice.*') ? 'active' : '' }}">{!! icon('play-circle') !!}<span>{{ __('Practice') }}</span></a>
+    <a href="{{ route('login') }}">{!! icon('log-in') !!}<span>{{ __('Log in') }}</span></a>
+    @endauth
     <button type="button" @click="openSide">{!! icon('menu') !!}<span>{{ __('More') }}</span></button>
 </nav>
 
