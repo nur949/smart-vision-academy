@@ -172,8 +172,6 @@ html[data-theme="light"] .tn-search-pop { box-shadow: 0 24px 48px -20px rgba(60,
 /* ph-courses.css */
 html[data-theme="light"] .pg-courses .req, html[data-theme="light"] .pg-courses label .req { color: #850019; }
 html[data-theme="light"] .pg-courses input[type="file"]::file-selector-button { color: #131118; }
-html[data-theme="light"] .cc-badge.free { background: #F0F4F2; }
-html[data-theme="light"] .cc-badge.closed { background: rgba(250, 250, 251, 0.86); }
 html[data-theme="light"] .test-card:hover { border-color: rgba(225, 28, 242, 0.55); box-shadow: 0 20px 44px -22px rgba(225, 28, 242, 0.303); }
 html[data-theme="light"] .test-thumb .inc > span { background: rgba(250, 250, 251, 0.55); border: 1px solid rgba(0, 0, 0, 0.18); color: rgba(19, 17, 24, 0.78); }
 html[data-theme="light"] .test-thumb .inc b { color: #131118; }

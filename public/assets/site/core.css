@@ -242,3 +242,7 @@ html[data-theme="light"] body .stu-brand .tf-logo-light { display: block; }
 .nb-user-head small { word-break: normal; }
 .nb-guest-acts { display: grid; gap: 8px; padding: 6px 16px 14px; }
 .nb-guest-acts .btn { min-height: 44px; justify-content: center; }
+
+/* Light mode: the generated chip background also wiped the active chip's brand fill, leaving white count text on white. */
+html[data-theme="light"] body :is(.chip.active, .tl-chips a.active, .tl-chips a.is-active, .tl-subchips a.active, .ml-chips a.active) { background: var(--ph-grad); border-color: transparent; color: #fff; }
+html[data-theme="light"] body :is(.tl-chips, .tl-subchips, .ml-chips) a.active b { background: rgba(255, 255, 255, .25); color: #fff; }
