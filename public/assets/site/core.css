@@ -254,3 +254,4 @@ html[data-theme="light"] body :is(.tl-chips, .tl-subchips, .ml-chips) a.active b
 .stu-guest-cta p { margin: 0 0 4px; font-size: .84rem; color: var(--ph-muted); line-height: 1.5; }
 .stu-guest-cta .btn { min-height: 42px; justify-content: center; }
 .stu-acct-pop .nb-guest-acts { padding: 8px 12px 12px; }
+html[data-theme="light"] .stu-body { color-scheme: light; }

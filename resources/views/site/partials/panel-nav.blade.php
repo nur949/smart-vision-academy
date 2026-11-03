@@ -11,7 +11,7 @@
             ['engage.leaderboard', ['engage.leaderboard*'], 'bar-chart', __('Leaderboard'), false],
             ['exams.index', ['exams.*'], 'timer', __('Exams'), false],
             ['books.index', ['books.*'], 'book', __('Books'), false],
-            ['gk.index', ['gk.*'], 'grid', __('GK & Affairs'), false],
+            ['qb.gk', ['qb.gk', 'gk.*'], 'grid', __('GK & Affairs'), false],
             ['student.profile', ['student.profile'], 'user', __('Profile'), true],
         ],
         __('Learning progress') => [

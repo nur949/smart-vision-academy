@@ -1,4 +1,4 @@
-@extends('layouts.site')
+@extends('layouts.student')
 @section('title', __('My progress'))
 @php
     $duration = function (int $seconds) {
@@ -9,9 +9,10 @@
             : __(':n min', ['n' => num($minutes)]);
     };
 @endphp
-@section('content')
-<section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('My progress') }}</span></nav><h1>{{ __('My progress') }}</h1></div></section>
-<section class="tl-body qb-body qb-progress"><div class="container">
+@section('dash')
+@include('site.qb.partials.assets')
+<div class="qx-head qx-head-plain"><div><nav class="tl-crumbs light"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('My progress') }}</span></nav><h1>{{ __('My progress') }}</h1></div></div>
+<div class="qx-body qb-progress">
 <div class="lc-stats">
 <div><small>{{ __('Reading completion') }}</small><strong>{{ num($stats['reading']) }}%</strong><em>{{ num($stats['read']) }} / {{ num($stats['total']) }}</em></div>
 <div><small>{{ __('Answer accuracy') }}</small><strong>{{ $stats['accuracy'] !== null ? num($stats['accuracy']).'%' : '-' }}</strong><em>{{ num($stats['answered']) }} {{ __('answered') }}</em></div>
@@ -49,5 +50,5 @@
 <div class="ld-acc"><div><span>{{ __($r['name']) }}</span><b>{{ num($r['read_pct']) }}% {{ __('read') }}@if ($r['accuracy'] !== null) · {{ num($r['accuracy']) }}% {{ __('accuracy') }}@endif</b></div><span class="ld-acc-bar"><span class="good" style="width:{{ $r['read_pct'] }}%"></span></span></div>
 @empty<p class="lc-empty">{{ __('Start reading and practising to see progress.') }}</p>@endforelse
 </section>
-</div></section>
+</div>
 @endsection

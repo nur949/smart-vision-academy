@@ -353,7 +353,14 @@ class QbController extends Controller
         $open = $mine ? (clone $mine)->where('status', 'in_progress')->where('deadline_at', '>', now())->first() : null;
         $attemptsLeft = max(0, $rules['max_attempts'] - $used);
 
-        return view('site.qb.exam-intro', compact('paper', 'count', 'rules', 'totalMarks', 'attemptsLeft', 'open'));
+        // Merit list for this paper's exam: marks first, then fewer wrong answers, then less time.
+        $leaders = $paper->exam_id
+            ? ExamAttempt::with('user:id,name,avatar')->where('exam_id', $paper->exam_id)->whereIn('status', ['submitted', 'marked'])
+                ->orderByDesc('final_marks')->orderBy('wrong')->orderBy('duration_seconds')->limit(10)->get(['id', 'user_id', 'guest_name', 'final_marks', 'wrong', 'duration_seconds'])
+            : collect();
+        $sections = $paper->questions->groupBy(fn ($q) => $q->pivot->section ?: __('General'))->map->count();
+
+        return view('site.qb.exam-intro', compact('paper', 'count', 'rules', 'totalMarks', 'attemptsLeft', 'open', 'leaders', 'sections'));
     }
 
     /** Run the paper as a timed MCQ exam with its original time and ranking. */
@@ -455,7 +462,38 @@ class QbController extends Controller
         $reads = $user ? DB::table('qb_reads')->where('user_id', $user->id)->whereIn('question_id', $qIds)->pluck('question_id')->all() : [];
         $topics = (clone $base)->where('type', $type)->whereNotNull('topic')->select('topic', DB::raw('COUNT(*) as n'))->groupBy('topic')->orderBy('topic')->pluck('n', 'topic');
 
-        return view('site.qb.subject', compact('subject', 'questions', 'bookmarks', 'reads', 'topics', 'type', 'typeCounts', 'topic', 'recent', 'from', 'to', 'dated'));
+        // Every subject that has questions, for the strip of subject tabs across the top.
+        $strip = Subject::whereIn('id', Question::where('is_active', true)->whereNotNull('subject_id')->distinct()->pluck('subject_id'))
+            ->where(fn ($q) => $q->whereNull('programme_id')->orWhere('programme_id', $subject->programme_id))->orderBy('name')->get(['id', 'name', 'name_bn', 'programme_id']);
+
+        return view('site.qb.subject', compact('subject', 'questions', 'bookmarks', 'reads', 'topics', 'type', 'typeCounts', 'topic', 'recent', 'from', 'to', 'dated', 'strip'));
+    }
+
+    /** GK and current affairs: the general knowledge subjects' questions, newest facts first, with search and date filters. */
+    public function gk(Request $request)
+    {
+        $subjectIds = Subject::where('name', 'like', '%General Knowledge%')->orWhere('name_bn', 'like', '%সাধারণ জ্ঞান%')->pluck('id');
+        $base = Question::whereIn('subject_id', $subjectIds ?: [0])->where('is_active', true);
+        $type = in_array($request->get('type'), ['mcq', 'written'], true) ? $request->get('type') : null;
+        $recent = in_array((int) $request->get('recent'), [1, 6, 12], true) ? (int) $request->get('recent') : null;
+        $topic = trim((string) $request->get('topic')) ?: null;
+        $q = trim((string) $request->get('q'));
+
+        $questions = (clone $base)
+            ->when($type, fn ($w) => $w->where('type', $type))
+            ->when($topic, fn ($w) => $w->where('topic', $topic))
+            ->when($recent, fn ($w) => $w->whereDate('fact_date', '>=', now()->subMonths($recent)->toDateString()))
+            ->when($q !== '', fn ($w) => $w->where('question', 'like', '%'.addcslashes($q, '%_\\').'%'))
+            ->with(['papers' => fn ($p) => $p->where('papers.is_active', true)])
+            ->orderByRaw('fact_date IS NULL')->orderByDesc('fact_date')->orderByDesc('id')->paginate(25)->withQueryString();
+        $topics = (clone $base)->whereNotNull('topic')->distinct()->orderBy('topic')->pluck('topic');
+        $user = $request->user();
+        $qIds = $questions->pluck('id');
+        $bookmarks = $user ? DB::table('qb_bookmarks')->where('user_id', $user->id)->whereIn('question_id', $qIds)->pluck('question_id')->all() : [];
+        $reads = $user ? DB::table('qb_reads')->where('user_id', $user->id)->whereIn('question_id', $qIds)->pluck('question_id')->all() : [];
+        $practiceSubject = (clone $base)->where('type', 'mcq')->value('subject_id');
+
+        return view('site.qb.gk', compact('questions', 'topics', 'type', 'recent', 'topic', 'q', 'bookmarks', 'reads', 'practiceSubject'));
     }
 
     /** Fast Practice picker: subjects and topics, no timer. */
@@ -463,7 +501,7 @@ class QbController extends Controller
     {
         $rows = DB::table('questions')->where('is_active', true)->where('type', 'mcq')->whereNotNull('subject_id')
             ->select('subject_id', 'topic', DB::raw('COUNT(*) as n'))->groupBy('subject_id', 'topic')->get();
-        $subjects = Subject::whereIn('id', $rows->pluck('subject_id')->unique())->orderBy('name')->get()->keyBy('id');
+        $subjects = Subject::with('programme:id,name,short_name')->whereIn('id', $rows->pluck('subject_id')->unique())->orderBy('name')->get()->keyBy('id');
         $tree = [];
         foreach ($rows as $r) {
             if (! $subjects->get($r->subject_id)) {
@@ -475,7 +513,20 @@ class QbController extends Controller
         }
         usort($tree, fn ($a, $b) => strcmp($a['subject']->label(), $b['subject']->label()));
 
-        return view('site.qb.fast', compact('tree'));
+        // How many of each subject's and topic's MCQs this learner has already answered in practice.
+        $done = [];
+        if ($user = $request->user()) {
+            $rows = DB::table('qb_practice_answers as a')->join('questions as q', 'q.id', '=', 'a.question_id')
+                ->where('a.user_id', $user->id)->where('q.type', 'mcq')->where('q.is_active', true)->whereNotNull('q.subject_id')
+                ->select('q.subject_id', 'q.topic', DB::raw('COUNT(DISTINCT q.id) as n'))->groupBy('q.subject_id', 'q.topic')->get();
+            foreach ($rows as $r) {
+                $done[$r->subject_id]['total'] = ($done[$r->subject_id]['total'] ?? 0) + $r->n;
+                $done[$r->subject_id]['topics'][$r->topic ?: __('General')] = $r->n;
+            }
+        }
+        $current = collect($tree)->first(fn ($r) => $r['subject']->id === (int) $request->get('subject'));
+
+        return view('site.qb.fast', compact('tree', 'done', 'current'));
     }
 
     /** Fast Practice run: questions for a subject/topic (or one paper in order), immediate feedback, resume from unanswered. */

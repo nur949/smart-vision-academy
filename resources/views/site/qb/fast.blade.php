@@ -1,15 +1,46 @@
-@extends('layouts.site')
+@extends('layouts.student')
 @section('title', __('Fast practice'))
-@section('content')
-<section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('Fast practice') }}</span></nav><h1>{{ __('Fast practice') }}</h1><p>{{ __('Pick a subject or topic and answer with instant feedback. No timer.') }}</p></div></section>
-<section class="tl-body qb-body"><div class="container">
-<div class="qb-cat-grid">
-@forelse ($tree as $r)
-<details class="qb-fast-sub"><summary><strong>{{ $r['subject']->label() }}</strong><span>{{ num($r['total']) }} {{ __('MCQ') }}</span></summary>
-<a href="{{ route('qb.fast.run', ['subject' => $r['subject']->id]) }}" class="qb-fast-topic">{{ __('All :s', ['s' => $r['subject']->label()]) }} <b>{{ num($r['total']) }}</b></a>
-@foreach ($r['topics'] as $topic => $n)<a href="{{ route('qb.fast.run', ['subject' => $r['subject']->id, 'topic' => $topic === __('General') ? '' : $topic]) }}" class="qb-fast-topic">{{ $topic }} <b>{{ num($n) }}</b></a>@endforeach
-</details>
-@empty<div class="ll-soon tp-empty">{!! icon('timer') !!}<h3>{{ __('No practice questions yet') }}</h3></div>@endforelse
-</div>
-</div></section>
+@section('description', __('Pick a subject or topic and answer with instant feedback. No timer.'))
+@section('robots', 'index, follow')
+
+@section('dash')
+@include('site.qb.partials.practice-tabs', ['active' => 'fast'])
+
+@if ($current)
+    @php $sid = $current['subject']->id; @endphp
+    <div class="qx-fast-head">
+        <a href="{{ route('qb.fast') }}" class="qx-back" aria-label="{{ __('All subjects') }}">{!! icon('arrow-left') !!}</a>
+        <h1>{{ $current['subject']->label() }}</h1>
+        <a href="{{ route('qb.fast.run', ['subject' => $sid]) }}" class="qx-fast-all">{!! icon('play') !!} {{ __('Practise all') }}</a>
+    </div>
+    <div class="qx-tiles">
+        @foreach ($current['topics'] as $topic => $n)
+            @php $d = $done[$sid]['topics'][$topic] ?? 0; @endphp
+            <a href="{{ route('qb.fast.run', ['subject' => $sid, 'topic' => $topic === __('General') ? '' : $topic]) }}" class="qx-tile">
+                <span class="qx-tile-ic">{!! icon('book-open') !!}</span>
+                <span class="qx-tile-t"><strong>{{ $topic }}</strong><small>{{ num($d) }}/{{ num($n) }} MCQ</small></span>
+                @if ($d > 0 && $d < $n)<span class="qx-tile-go">{!! icon('play') !!}</span>@else{!! icon('chevron-right', 'icon qx-tile-chev') !!}@endif
+                <span class="qx-tile-bar"><span style="width: {{ $n ? min(100, round($d / $n * 100)) : 0 }}%"></span></span>
+            </a>
+        @endforeach
+    </div>
+@else
+    <div class="qx-fast-head"><h1>{{ __('Choose a subject') }}</h1></div>
+    @if (! $tree)
+        <div class="qx-empty">{!! icon('timer') !!}<p>{{ __('No practice questions yet') }}</p></div>
+    @else
+        <div class="qx-tiles">
+            @foreach ($tree as $r)
+                @php $sid = $r['subject']->id; $d = $done[$sid]['total'] ?? 0; @endphp
+                <a href="{{ route('qb.fast', ['subject' => $sid]) }}" class="qx-tile">
+                    <span class="qx-tile-ic">{!! icon('book-open') !!}</span>
+                    <span class="qx-tile-t"><strong>{{ $r['subject']->label() }}</strong><small>@if ($r['subject']->programme){{ $r['subject']->programme->short_name ?: $r['subject']->programme->name }} · @endif{{ num($d) }}/{{ num($r['total']) }} MCQ · {{ trans_choice(':n topic|:n topics', count($r['topics']), ['n' => num(count($r['topics']))]) }}</small></span>
+                    {!! icon('chevron-right', 'icon qx-tile-chev') !!}
+                    <span class="qx-tile-bar"><span style="width: {{ $r['total'] ? min(100, round($d / $r['total'] * 100)) : 0 }}%"></span></span>
+                </a>
+            @endforeach
+        </div>
+    @endif
+@endif
+<p class="qx-fast-note">{{ __('No timer. Each answer shows right away and your progress is saved, so you can stop and continue later.') }}</p>
 @endsection

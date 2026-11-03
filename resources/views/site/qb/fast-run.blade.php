@@ -1,10 +1,11 @@
-@extends('layouts.site')
+@extends('layouts.student')
 @php $runTitle = isset($paper) ? $paper->label() : (! empty($mistakes) ? __('Wrong-question revision') : $subject->label()); @endphp
 @section('title', __('Fast practice: :s', ['s' => $runTitle]))
-@push('robots')<meta name="robots" content="noindex">@endpush
-@section('content')
-<section class="pub-banner qb-banner"><div class="container"><nav class="tl-crumbs light">@isset($paper)<a href="{{ $paper->url() }}">{{ __('Paper') }}</a>@elseif (! empty($mistakes))<a href="{{ route('qb.mistakes') }}">{{ __('Wrong questions') }}</a>@else<a href="{{ route('qb.fast') }}">{{ __('Fast practice') }}</a>@endisset{!! icon('chevron-right') !!}<span>{{ $runTitle }}</span></nav><h1>{{ $runTitle }}@if ($topic) · {{ $topic }}@endif</h1><p>{{ __('Answered :d of :t', ['d' => num($done), 't' => num($total)]) }} · {{ __('Tap an option for instant feedback.') }}</p></div></section>
-<section class="tl-body qb-body"><div class="container" style="max-width:820px">
+@section('robots', 'noindex')
+@section('dash')
+@include('site.qb.partials.assets')
+<div class="qx-head qx-head-plain"><div><nav class="tl-crumbs light">@isset($paper)<a href="{{ $paper->url() }}">{{ __('Paper') }}</a>@elseif (! empty($mistakes))<a href="{{ route('qb.mistakes') }}">{{ __('Wrong questions') }}</a>@else<a href="{{ route('qb.fast') }}">{{ __('Fast practice') }}</a>@endisset{!! icon('chevron-right') !!}<span>{{ $runTitle }}</span></nav><h1>{{ $runTitle }}@if ($topic) · {{ $topic }}@endif</h1><p>{{ __('Answered :d of :t', ['d' => num($done), 't' => num($total)]) }} · {{ __('Tap an option for instant feedback.') }}</p></div></div>
+<div class="qx-body">
 @forelse ($questions as $i => $q)
 @php $qNo = isset($paper) ? ($q->pivot->number ?? $i + 1) : $i + 1; @endphp
 <article class="qb-q qb-fast-q" data-fast="{{ route('qb.fast.answer', $q) }}" id="q{{ $q->id }}">
@@ -16,7 +17,7 @@
 <div class="ll-soon tp-empty">{!! icon('check-circle') !!}<h3>{{ __('All done here') }}</h3><p><a href="{{ route('qb.fast') }}">{{ __('Practise another subject') }}</a></p></div>
 @endforelse
 @if ($questions->isNotEmpty())<div class="qb-fast-end"><a href="{{ route('qb.fast') }}" class="tbtn tbtn-ghostdark">{{ __('Choose another subject') }}</a> <a href="{{ route('practice.index') }}" class="tbtn tbtn-red">{{ __('Take a timed mock test') }}</a></div>@endif
-</div></section>
+</div>
 @include('site.qb.partials.ping')
 @endsection
 @push('scripts')<script nonce="{{ $cspNonce ?? '' }}" src="{{ asset('assets/site/qb.js') }}?v={{ @filemtime(public_path('assets/site/qb.js')) }}"></script>@endpush

@@ -1,5 +1,5 @@
-@extends('layouts.site')
-@section('body_class', 'pg-courses')
+@extends('layouts.student')
+@section('robots', 'index, follow')
 @section('title', __('Free MCQ practice'))
 @section('description', __('Build your own MCQ practice set for nursing admission, licensing, midwifery and government jobs. Pick subjects, count, time and negative marking.'))
 
@@ -9,17 +9,11 @@
     if (! $tracks->has($selTrack)) { $selTrack = $firstTrack; }
 @endphp
 
-@section('content')
-<section class="tl-head">
-    <div class="container">
-        <nav class="tl-crumbs" aria-label="{{ __('Breadcrumb') }}"><a href="{{ route('qb.hub') }}">{{ __('Question Bank') }}</a>{!! icon('chevron-right') !!}<span>{{ __('Practice') }}</span></nav>
-        <h1>{{ __('Free MCQ practice') }}</h1>
-        <p>{{ __('Choose your track, subjects and topics. Set the number of questions, time and negative marking, then practise with instant answers or take it like a real exam.') }}</p>
-    </div>
-</section>
-
-<section class="tl-body">
-    <div class="container">
+@section('dash')
+@include('site.qb.partials.practice-tabs', ['active' => 'mock'])
+<div class="qx-mock">
+    <div class="qx-fast-head"><h1>{{ __('Select topics') }}</h1></div>
+    <p class="qx-fast-note qx-mock-intro">{{ __('Choose your track, subjects and topics. Set the number of questions, time and negative marking, then practise with instant answers or take it like a real exam.') }}</p>
         @if ($tracks->isEmpty())
             <div class="ll-soon tp-empty">{!! icon('clipboard-check') !!}<h3>{{ __('Questions are being added') }}</h3><p>{{ __('The question bank opens soon. Try a free model test meanwhile.') }}</p><a href="{{ route('exams.index') }}" class="tbtn tbtn-red">{{ __('Free model tests') }}</a></div>
         @else
@@ -130,6 +124,8 @@
                         <p class="tp-note">{{ __('Free account. Your scores and weak topics are saved.') }}</p>
                     @endauth
                 </div>
+            </aside>
+        </form>
                 @if ($recent->isNotEmpty())
                     <div class="tp-recent">
                         <h3>{{ __('Recent practice') }}</h3>
@@ -144,11 +140,8 @@
                         @endforeach
                     </div>
                 @endif
-            </aside>
-        </form>
         @endif
-    </div>
-</section>
+</div>
 @endsection
 
 @push('scripts')
