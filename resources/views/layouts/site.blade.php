@@ -215,15 +215,6 @@
         </nav>
 
         <div class="tn-actions">
-            @guest
-                {{-- Visitors get the reading settings in their own menu; signed-in users find them in the account menu. --}}
-                <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
-                    <button type="button" class="icon-btn rp-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Reading preferences') }}" title="{{ __('Reading preferences') }}">{!! icon('sliders') !!}</button>
-                    <div class="nb-pop rp-pop" x-show="open" x-transition.origin.top.right x-cloak>
-                        @include('site.partials.reading-prefs')
-                    </div>
-                </div>
-            @endguest
             <a href="{{ route('locale', $otherLocale) }}" class="tn-lang" title="{{ $otherLocale === 'en' ? __('Switch to English') : 'বাংলায় দেখুন' }}">{{ $otherLocale === 'en' ? 'EN' : 'বাং' }}</a>
 
             <div class="nb-pop-wrap" x-data="miniCart" data-cart-initial="{{ cart_count() }}" @keydown.escape.window="close" @click.outside="close">
@@ -292,8 +283,24 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}" class="tn-signin">{{ __('Log in') }}</a>
-                <a href="{{ route('register') }}" class="tn-login">{{ __('Sign up') }}</a>
+                {{-- Visitors get one account menu too: sign in, sign up and the reading settings. --}}
+                <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
+                    <button type="button" class="nb-me nb-guest" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Log in or sign up') }}" title="{{ __('Log in or sign up') }}">
+                        <span class="av">{!! icon('user') !!}</span>
+                        {!! icon('chevron-down', 'icon nb-me-caret') !!}
+                    </button>
+                    <div class="nb-pop nb-user" x-show="open" x-transition.origin.top.right x-cloak>
+                        <div class="nb-user-head">
+                            <span class="av nb-guest-av">{!! icon('user') !!}</span>
+                            <div><strong>{{ __('Welcome') }}</strong><small>{{ __('Log in to see your courses, exams and results.') }}</small></div>
+                        </div>
+                        <div class="nb-guest-acts">
+                            <a href="{{ route('login') }}" class="btn btn-primary btn-block">{!! icon('log-in') !!} {{ __('Log in') }}</a>
+                            <a href="{{ route('register') }}" class="btn btn-outline btn-block">{{ __('Sign up free') }}</a>
+                        </div>
+                        <div class="nb-prefs">@include('site.partials.reading-prefs')</div>
+                    </div>
+                </div>
             @endauth
             <button type="button" class="icon-btn menu-btn" data-drawer-open aria-label="{{ __('Open menu') }}">{!! icon('menu') !!}</button>
         </div>
