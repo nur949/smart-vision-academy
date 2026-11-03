@@ -52,6 +52,18 @@ class JobsSeeder extends Seeder
             ]);
         }
 
+        // Packages for when the admin turns on paid posting; prices are starting points to edit in admin.
+        foreach ([
+            ['Single job post', 'একটি জব পোস্ট', 'One job, live for its full deadline.', 500, 1, 0, 30],
+            ['Starter pack', 'স্টার্টার প্যাক', 'Five jobs and one featured post for a recruitment season.', 2000, 5, 1, 90],
+            ['Hospital pack', 'হসপিটাল প্যাক', 'Ten jobs and three featured posts for hospitals that hire all year.', 3500, 10, 3, 180],
+        ] as $i => [$name, $nameBn, $desc, $price, $posts, $featured, $days]) {
+            \App\Models\EmployerPackage::firstOrCreate(['name' => $name], [
+                'name_bn' => $nameBn, 'description' => $desc, 'price' => $price, 'post_credits' => $posts,
+                'featured_credits' => $featured, 'validity_days' => $days, 'sort_order' => $i, 'is_active' => true,
+            ]);
+        }
+
         // Two drafts that show the admin the fields of a verified listing. Not visible to visitors.
         JobPost::firstOrCreate(['slug' => 'example-government-staff-nurse-listing'], [
             'title' => 'Example draft: Senior Staff Nurse (replace with a verified circular)',

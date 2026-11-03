@@ -154,7 +154,7 @@ class AuthController extends Controller
             session()->flash('status', __('You were signed out on your oldest device. One account can stay logged in on :n devices.', ['n' => (int) setting('max_devices', 2)]));
         }
 
-        return redirect()->intended(route('student.dashboard'));
+        return redirect()->intended($user->homeUrl());
     }
 
     public function login(Request $request)
@@ -203,7 +203,7 @@ class AuthController extends Controller
             session()->flash('status', 'You were signed out on your oldest device. One account can stay logged in on '.(int) setting('max_devices', 2).' devices.');
         }
 
-        return redirect()->intended(route('student.dashboard'));
+        return redirect()->intended($user->homeUrl());
     }
 
     public function showRegister()

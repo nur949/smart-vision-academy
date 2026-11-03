@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withCommands()
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn (Request $r) => $r->is(config('app.admin_path').'*', 'teach*') ? route('admin.login') : route('login'));
-        $middleware->redirectUsersTo(fn (Request $r) => $r->user()?->isStaff() ? route('admin.dashboard') : route('student.dashboard'));
+        $middleware->redirectUsersTo(fn (Request $r) => $r->user()?->isStaff() ? route('admin.dashboard') : ($r->user()?->homeUrl() ?? route('student.dashboard')));
         $middleware->alias([
             'staff' => \App\Http\Middleware\EnsureStaff::class,
             'perm' => \App\Http\Middleware\EnsurePermission::class,

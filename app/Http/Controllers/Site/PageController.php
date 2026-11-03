@@ -223,6 +223,10 @@ class PageController extends Controller
         foreach (\App\Models\JobPost::published()->get(['slug', 'updated_at']) as $j) {
             $urls->push([route('jobs.show', $j->slug), $j->updated_at, '0.6']);
         }
+        $urls->push([route('employers.index'), null, '0.5']);
+        foreach (\App\Models\Employer::where('status', 'approved')->get(['slug', 'updated_at']) as $e) {
+            $urls->push([route('employers.show', $e->slug), $e->updated_at, '0.5']);
+        }
         foreach ([
             [\App\Support\ContentSitemap::class, 'urls'],
             [\App\Http\Controllers\Site\ToolStudyController::class, 'sitemapUrls'],

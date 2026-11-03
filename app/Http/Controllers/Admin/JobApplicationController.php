@@ -17,19 +17,20 @@ class JobApplicationController extends Controller
     {
         $jobId = $request->integer('job') ?: null;
         $status = $request->get('status');
-        $applications = JobApplication::where('status', '!=', 'draft')
+        // Applications to employers' own jobs belong to those employers; this screen is for the Academy's vacancies.
+        $applications = JobApplication::where('status', '!=', 'draft')->whereHas('job', fn ($q) => $q->whereNull('employer_id'))
             ->when($jobId, fn ($q) => $q->where('job_post_id', $jobId))
             ->when(isset(JobApplication::STATUSES[$status]), fn ($q) => $q->where('status', $status))
             ->when(trim((string) $request->get('q')), fn ($q, $v) => $q->where(fn ($w) => $w->where('reference', 'like', "%$v%")->orWhere('full_name', 'like', "%$v%")->orWhere('phone', 'like', "%$v%")))
             ->with('job:id,title')->latest('submitted_at')->paginate(30)->withQueryString();
-        $jobs = JobPost::where('is_own', true)->orderByDesc('id')->get(['id', 'title']);
+        $jobs = JobPost::where('is_own', true)->whereNull('employer_id')->orderByDesc('id')->get(['id', 'title']);
 
         return view('admin.jobs.applications', compact('applications', 'jobs', 'jobId', 'status'));
     }
 
     public function show(JobApplication $application)
     {
-        abort_if($application->status === 'draft', 404);
+        abort_if($application->status === 'draft' || $application->job?->employer_id, 404);
         $application->load('job', 'user:id,name,phone,email');
 
         return view('admin.jobs.application', compact('application'));
@@ -37,7 +38,7 @@ class JobApplicationController extends Controller
 
     public function update(Request $request, JobApplication $application)
     {
-        abort_if($application->status === 'draft', 404);
+        abort_if($application->status === 'draft' || $application->job?->employer_id, 404);
         $data = $request->validate([
             'status' => ['required', Rule::in(array_diff(array_keys(JobApplication::STATUSES), ['draft']))],
             'review_note' => 'nullable|string|max:3000',
@@ -58,6 +59,7 @@ class JobApplicationController extends Controller
 
     public function cv(JobApplication $application)
     {
+        abort_if($application->job?->employer_id, 404);
         abort_unless($application->cv_path && Storage::disk('local')->exists($application->cv_path), 404);
         \App\Models\ActivityLog::record('job_application.cv', $application, 'Downloaded the CV for '.$application->reference);
 

@@ -32,10 +32,10 @@
         <div class="jb-card-tags">
             <span class="jb-cat jb-cat-{{ $job->category }}">{{ $job->categoryLabel() }}</span>
             <span class="jb-state {{ $open ? 'is-open' : 'is-closed' }}">{{ $open ? __('Open') : __('Closed') }}</span>
-            @if ($job->is_own)<span class="jb-own">{{ __('Smart Vision vacancy') }}</span>@endif
+            @if ($job->is_own)<span class="jb-own">{{ $job->employer_id ? __('Apply on this site') : __('Smart Vision vacancy') }}</span>@endif
         </div>
         <h1>{{ $job->label() }}</h1>
-        <p class="jb-hero-org">{{ $job->organisation }}</p>
+        <p class="jb-hero-org">@if ($job->employer && $job->employer->isApproved())<a href="{{ $job->employer->url() }}">{{ $job->organisation }}</a> <span class="ep-verified" title="{{ __('Verified by Smart Vision Academy') }}">{!! icon('shield-check') !!}</span>@else{{ $job->organisation }}@endif</p>
         <ul class="jb-meta jb-hero-meta">
             @if ($job->location || $job->country)<li>{!! icon('map-pin') !!} {{ collect([$job->location, $job->country])->filter()->unique()->implode(', ') }}</li>@endif
             <li>{!! icon('briefcase') !!} {{ $job->typeLabel() }}</li>

@@ -30,3 +30,28 @@ Route::prefix(config('app.admin_path'))->name('admin.')->middleware(['auth', 'st
     Route::put('job-applications/{application}', [JobApplicationController::class, 'update'])->name('job-applications.update');
     Route::get('job-applications/{application}/cv', [JobApplicationController::class, 'cv'])->name('job-applications.cv');
 });
+
+// Employer portal: registration and verified company pages are public, the rest needs an employer account.
+Route::get('employers', [\App\Http\Controllers\Site\EmployerController::class, 'index'])->name('employers.index');
+Route::get('employers/{slug}', [\App\Http\Controllers\Site\EmployerController::class, 'show'])->name('employers.show');
+Route::prefix('employer')->name('employer.')->group(function () {
+    Route::get('register', [\App\Http\Controllers\Site\EmployerController::class, 'registerForm'])->name('register');
+    Route::post('register', [\App\Http\Controllers\Site\EmployerController::class, 'register'])->name('register.store')->middleware('throttle:5,1');
+
+    Route::middleware(['auth', \App\Http\Middleware\EnsureEmployer::class])->group(function () {
+        Route::get('/', [\App\Http\Controllers\Site\EmployerController::class, 'dashboard'])->name('dashboard');
+        Route::get('profile', [\App\Http\Controllers\Site\EmployerController::class, 'profile'])->name('profile');
+        Route::put('profile', [\App\Http\Controllers\Site\EmployerController::class, 'updateProfile'])->name('profile.update')->middleware('throttle:20,1');
+        Route::get('jobs', [\App\Http\Controllers\Site\EmployerController::class, 'jobs'])->name('jobs');
+        Route::get('jobs/new', [\App\Http\Controllers\Site\EmployerController::class, 'createJob'])->name('jobs.create');
+        Route::post('jobs', [\App\Http\Controllers\Site\EmployerController::class, 'storeJob'])->name('jobs.store')->middleware('throttle:20,1');
+        Route::get('jobs/{job}/edit', [\App\Http\Controllers\Site\EmployerController::class, 'editJob'])->name('jobs.edit');
+        Route::put('jobs/{job}', [\App\Http\Controllers\Site\EmployerController::class, 'updateJob'])->name('jobs.update')->middleware('throttle:30,1');
+        Route::post('jobs/{job}/close', [\App\Http\Controllers\Site\EmployerController::class, 'closeJob'])->name('jobs.close');
+        Route::get('jobs/{job}/applicants', [\App\Http\Controllers\Site\EmployerController::class, 'applicants'])->name('jobs.applicants');
+        Route::put('applicants/{application}', [\App\Http\Controllers\Site\EmployerController::class, 'updateApplicant'])->name('applicants.update')->middleware('throttle:60,1');
+        Route::get('applicants/{application}/cv', [\App\Http\Controllers\Site\EmployerController::class, 'applicantCv'])->name('applicants.cv');
+        Route::get('packages', [\App\Http\Controllers\Site\EmployerController::class, 'packages'])->name('packages');
+        Route::post('packages', [\App\Http\Controllers\Site\EmployerController::class, 'buy'])->name('packages.buy')->middleware('throttle:6,1');
+    });
+});

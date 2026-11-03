@@ -67,6 +67,7 @@
                     <div class="empty">{!! icon('briefcase') !!}<h3>{{ __('No jobs match these filters') }}</h3><p>{{ __('Try fewer filters, or include closed listings to see recent vacancies.') }} <a href="{{ route('jobs.index') }}">{{ __('Reset filters') }}</a></p></div>
                 @endforelse
                 {{ $jobs->links() }}
+                <div class="jb-hire"><span>{!! icon('briefcase') !!} {{ \App\Models\Employer::paidPosting() ? __('Hiring nurses or midwives? Post your job here.') : __('Hiring nurses or midwives? Post your job here for free.') }}</span><span><a href="{{ route('employers.index') }}" class="btn btn-outline btn-sm">{{ __('Employers') }}</a> <a href="{{ route('employer.register') }}" class="btn btn-primary btn-sm">{{ __('Post a job') }}</a></span></div>
                 <p class="jb-note">{!! icon('shield-check') !!} {{ __('We check each listing against the employer source before publishing. Always confirm the details on the original circular before you apply.') }}</p>
             </div>
         </div>

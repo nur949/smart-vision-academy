@@ -11,7 +11,7 @@
             @if ($application->isSubmitted())
                 {!! icon('check-circle') !!}
                 <h1>{{ __('Application received') }}</h1>
-                <p>{{ __('Your application for :job is with the Academy recruitment team.', ['job' => $job->label()]) }}</p>
+                <p>{{ $job->employer_id ? __('Your application for :job has been sent to :org.', ['job' => $job->label(), 'org' => $job->organisation]) : __('Your application for :job is with the Academy recruitment team.', ['job' => $job->label()]) }}</p>
                 <p class="jb-ref">{{ __('Reference') }} <b>{{ $application->reference }}</b></p>
                 <dl class="jb-facts">
                     <div><dt>{{ __('Submitted') }}</dt><dd>{{ local_date($application->submitted_at, 'd M Y, h:i A') }}</dd></div>

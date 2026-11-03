@@ -4,7 +4,7 @@
 @push('robots')<meta name="robots" content="noindex">@endpush
 
 @section('content')
-@include('site.partials.page-hero', ['crumbs' => ['Jobs & Recruitment' => route('jobs.index'), $job->label() => $job->url(), 'Apply' => null], 'title' => 'Apply to *Smart Vision Academy*', 'text' => $job->label()])
+@include('site.partials.page-hero', ['crumbs' => ['Jobs & Recruitment' => route('jobs.index'), $job->label() => $job->url(), 'Apply' => null], 'title' => __('Apply to :org', ['org' => $job->organisation]), 'text' => $job->label()])
 @include('site.jobs._nav')
 
 <section class="page-body">
@@ -36,7 +36,7 @@
                 <h2>{{ __('Upload CV') }}</h2>
                 @if ($application->cv_path)<p class="jb-muted">{!! icon('check-circle') !!} {{ __('Uploaded: :name', ['name' => $application->cv_name]) }} · <a href="{{ route('jobs.application.cv', $application) }}">{{ __('Download') }}</a>. {{ __('Upload again only to replace it.') }}</p>@endif
                 <label class="field"><span>{{ __('CV as PDF or Word, up to 5 MB') }}</span><input type="file" name="cv" class="input" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">@error('cv')<small class="err">{{ $message }}</small>@enderror</label>
-                <p class="jb-muted small">{{ __('Only the Academy recruitment team can open your CV. It is deleted after the recruitment ends, as set out in our privacy policy.') }} <a href="{{ route('jobs.resources') }}">{{ __('Need a template?') }}</a></p>
+                <p class="jb-muted small">{{ $job->employer_id ? __('Only :org can open your CV, for this vacancy. It is deleted after the recruitment ends.', ['org' => $job->organisation]) : __('Only the Academy recruitment team can open your CV. It is deleted after the recruitment ends, as set out in our privacy policy.') }} <a href="{{ route('jobs.resources') }}">{{ __('Need a template?') }}</a></p>
             </div>
 
             <div class="jb-block">

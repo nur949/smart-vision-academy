@@ -37,7 +37,7 @@ class JobController extends Controller
         $deadline = $f['deadline'] ?? 'open';
         $like = fn (string $v) => '%'.addcslashes($v, '%_\\').'%';
 
-        $jobs = JobPost::published()
+        $jobs = JobPost::published()->with('employer:id,slug,logo,status')
             ->when($deadline === 'open', fn ($q) => $q->open())
             ->when($deadline === 'week', fn ($q) => $q->open()->whereNotNull('deadline_date')->where('deadline_date', '<=', now('Asia/Dhaka')->addDays(7)->toDateString()))
             ->when($f['category'] ?? null, fn ($q, $v) => $q->where('category', $v))

@@ -46,6 +46,22 @@ class User extends Authenticatable
         return $this->role === 'student';
     }
 
+    public function isEmployer(): bool
+    {
+        return $this->role === 'employer';
+    }
+
+    public function employerProfile()
+    {
+        return $this->hasOne(Employer::class);
+    }
+
+    /** Where this account lands after signing in. */
+    public function homeUrl(): string
+    {
+        return $this->isEmployer() ? route('employer.dashboard') : route('student.dashboard');
+    }
+
     public function roleLabel(): string
     {
         return config("roles.roles.{$this->role}.label", ucfirst((string) $this->role));

@@ -4,10 +4,14 @@
         <div class="jb-card-tags">
             <span class="jb-cat jb-cat-{{ $job->category }}">{{ $job->categoryLabel() }}</span>
             <span class="jb-state {{ $open ? 'is-open' : 'is-closed' }}">{{ $open ? __('Open') : __('Closed') }}</span>
-            @if ($job->is_own)<span class="jb-own">{{ __('Smart Vision vacancy') }}</span>@endif
+            @if ($job->is_own)<span class="jb-own">{{ $job->employer_id ? __('Apply on this site') : __('Smart Vision vacancy') }}</span>@endif
         </div>
         <h3><a href="{{ $job->url() }}">{{ $job->label() }}</a></h3>
-        <p class="jb-org">{!! icon('building') !!} {{ $job->organisation }}</p>
+        @if ($job->employer && $job->employer->isApproved())
+            <p class="jb-org"><a href="{{ $job->employer->url() }}" class="jb-employer">@if ($job->employer->logo)<img src="{{ media($job->employer->logo) }}" alt="" width="20" height="20" loading="lazy">@else{!! icon('building') !!}@endif {{ $job->organisation }}</a> <span class="ep-verified" title="{{ __('Verified by Smart Vision Academy') }}">{!! icon('shield-check') !!}</span></p>
+        @else
+            <p class="jb-org">{!! icon('building') !!} {{ $job->organisation }}</p>
+        @endif
         <ul class="jb-meta">
             @if ($job->location || $job->country)<li>{!! icon('map-pin') !!} {{ collect([$job->location, $job->country !== 'Bangladesh' ? $job->country : null])->filter()->implode(', ') ?: $job->country }}</li>@endif
             <li>{!! icon('graduation') !!} {{ \Illuminate\Support\Str::limit($job->qualification, 90) }}</li>

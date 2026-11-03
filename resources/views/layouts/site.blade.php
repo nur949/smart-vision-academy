@@ -102,6 +102,8 @@
         $navLink('jobs.saved', 'heart', 'Saved Jobs'),
         $navLink('jobs.tracker', 'clipboard-check', 'My Applications'),
         $navLink('jobs.resources', 'file-text', 'CV & Application Resources'),
+        $navLink('employers.index', 'building', 'Employers'),
+        $navLink('employer.register', 'plus', 'Post a job (employers)'),
         $navLink('examcal.index', 'calendar', 'Exam calendar'),
         $navLink('govnotice.index', 'flag', 'Govt notices'),
         $navLink('salary.index', 'wallet', 'Nurse salary scale'),
@@ -169,19 +171,6 @@
         </div>
 
         <nav class="tn-nav" aria-label="{{ __('Main menu') }}">
-            @auth
-                @unless ($me->isStaff())
-                    <div class="nav-item has-drop">
-                        <a href="{{ route('student.dashboard') }}" class="nav-link {{ request()->routeIs('student.*') ? 'active' : '' }}">{{ __('Dashboard') }} {!! icon('chevron-down', 'icon caret') !!}</a>
-                        <div class="drop">
-                            <a href="{{ route('student.dashboard') }}">{!! icon('home') !!} {{ __('My dashboard') }}</a>
-                            <a href="{{ route('student.courses') }}">{!! icon('graduation') !!} {{ __('My courses') }}</a>
-                            <a href="{{ route('student.exams') }}">{!! icon('trophy') !!} {{ __('Exams and results') }}</a>
-                            <a href="{{ route('student.orders') }}">{!! icon('cart') !!} {{ __('My orders') }}</a>
-                        </div>
-                    </div>
-                @endunless
-            @endauth
             <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">{{ __('Home') }}</a>
             <div class="nav-item has-drop">
                 <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}">{{ __('Coaching') }} {!! icon('chevron-down', 'icon caret') !!}</a>
@@ -205,7 +194,7 @@
                 <a href="{{ route('jobs.index') }}" class="nav-link {{ request()->routeIs('jobs.*', 'examcal.*', 'govnotice.*', 'salary.*', 'abroad.*') ? 'active' : '' }}">{{ __('nav.jobs') }} {!! icon('chevron-down', 'icon caret') !!}</a>
                 <div class="drop">
                     @foreach ($navJobs as [$r, $ic, $label])
-                        @if ($loop->index === 4)<span class="drop-sep"></span>@endif
+                        @if ($loop->index === 6)<span class="drop-sep"></span>@endif
                         <a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>
                     @endforeach
                 </div>
@@ -269,6 +258,8 @@
                 <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
                     <button type="button" class="nb-me" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('My account') }}">
                         <span class="av">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
+                        <span class="nm">{{ $meFirst }}</span>
+                        {!! icon('chevron-down', 'icon nb-me-caret') !!}
                     </button>
                     <div class="nb-pop nb-user" x-show="open" x-transition.origin.top.right x-cloak>
                         <div class="nb-user-head">
@@ -278,11 +269,18 @@
                         @if ($me->isStaff())
                             <a href="{{ route('admin.dashboard') }}" class="nb-item">{!! icon('grid') !!} {{ __('Admin panel') }}</a>
                             <a href="{{ route('admin.profile') }}" class="nb-item">{!! icon('user') !!} {{ __('Profile and security') }}</a>
+                        @elseif ($me->isEmployer())
+                            <a href="{{ route('employer.dashboard') }}" class="nb-item">{!! icon('grid') !!} {{ __('Employer dashboard') }}</a>
+                            <a href="{{ route('employer.jobs') }}" class="nb-item">{!! icon('briefcase') !!} {{ __('My jobs') }}</a>
+                            <a href="{{ route('employer.jobs.create') }}" class="nb-item">{!! icon('plus') !!} {{ __('Post a job') }}</a>
+                            <a href="{{ route('employer.profile') }}" class="nb-item">{!! icon('building') !!} {{ __('Company profile') }}</a>
+                            <a href="{{ route('student.notifications') }}" class="nb-item">{!! icon('bell') !!} {{ __('Notifications') }} @if ($meUnread)<b>{{ num($meUnread) }}</b>@endif</a>
                         @else
                             <a href="{{ route('student.dashboard') }}" class="nb-item">{!! icon('home') !!} {{ __('My dashboard') }}</a>
                             <a href="{{ route('student.courses') }}" class="nb-item">{!! icon('graduation') !!} {{ __('My courses') }}</a>
                             <a href="{{ route('student.exams') }}" class="nb-item">{!! icon('trophy') !!} {{ __('Exams and results') }}</a>
                             <a href="{{ route('student.orders') }}" class="nb-item">{!! icon('cart') !!} {{ __('My orders') }}</a>
+                            @if (Route::has('jobs.tracker'))<a href="{{ route('jobs.tracker') }}" class="nb-item">{!! icon('briefcase') !!} {{ __('My Applications') }}</a>@endif
                             <a href="{{ route('student.notifications') }}" class="nb-item">{!! icon('bell') !!} {{ __('Notifications') }} @if ($meUnread)<b>{{ num($meUnread) }}</b>@endif</a>
                             <a href="{{ route('student.profile') }}" class="nb-item">{!! icon('user') !!} {{ __('Profile') }}</a>
                         @endif
@@ -308,7 +306,7 @@
         <form action="{{ route('search') }}" method="GET" class="drawer-search">{!! icon('search') !!}<input type="search" name="q" placeholder="{{ __('Search courses...') }}" aria-label="{{ __('Search courses...') }}"></form>
         <nav class="drawer-nav">
             @auth
-                @unless ($me->isStaff())<a href="{{ route('student.dashboard') }}">{!! icon('home') !!} {{ __('Dashboard') }}</a>@endunless
+                @unless ($me->isStaff())<a href="{{ $me->homeUrl() }}">{!! icon('home') !!} {{ __('Dashboard') }}</a>@endunless
             @endauth
             <details>
                 <summary>{!! icon('graduation') !!} {{ __('All courses') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
@@ -341,7 +339,7 @@
         <div class="drawer-prefs">@include('site.partials.reading-prefs')</div>
         <div class="drawer-foot">
             @auth
-                <a href="{{ $me->isStaff() ? route('admin.dashboard') : route('student.dashboard') }}" class="btn btn-primary btn-block">{!! icon('graduation') !!} {{ __('Dashboard') }}</a>
+                <a href="{{ $me->isStaff() ? route('admin.dashboard') : $me->homeUrl() }}" class="btn btn-primary btn-block">{!! icon('graduation') !!} {{ __('Dashboard') }}</a>
             @else
                 <a href="{{ route('register') }}" class="btn btn-primary btn-block">{{ __('Sign up free') }}</a>
                 <a href="{{ route('login') }}" class="btn btn-outline btn-block">{{ __('Log in') }}</a>

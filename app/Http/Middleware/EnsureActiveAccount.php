@@ -20,6 +20,10 @@ class EnsureActiveAccount
             }
             return redirect()->route('login')->withErrors(['login' => __('Your account is suspended. Please contact support.')]);
         }
+        // Employer accounts have their own portal instead of the student area.
+        if ($user?->isEmployer() && $request->routeIs('student.*') && ! $request->routeIs('student.notifications')) {
+            return redirect()->route('employer.dashboard');
+        }
         return $next($request);
     }
 }

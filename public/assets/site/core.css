@@ -115,3 +115,11 @@ html[data-font="lg"] { font-size: 112.5%; }
   .tn .menu-btn { display: inline-grid; }
   .tn-actions { margin-left: auto; }
 }
+
+/* Signed-in account button: avatar, first name and a caret; the account menu opens under it. */
+.tn .nb-me { background: var(--ph-soft); border-color: var(--ph-line2); color: var(--ph-ink); padding: 3px 10px 3px 3px; }
+.tn .nb-me:hover, .tn .nb-me[aria-expanded="true"] { background: var(--ph-soft); border-color: #C514D9; }
+.tn .nb-me .av { background: var(--ph-grad); color: #fff; }
+.nb-me-caret { width: 14px; height: 14px; transition: rotate .15s; }
+.nb-me[aria-expanded="true"] .nb-me-caret { rotate: 180deg; }
+@media (max-width: 1500px) { .tn .nb-me .nm { display: none; } }

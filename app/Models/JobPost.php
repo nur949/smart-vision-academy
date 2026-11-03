@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\StudentNotice;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -35,13 +36,41 @@ class JobPost extends Model
         'own' => 'Apply here (Smart Vision Academy vacancy)',
     ];
 
-    public const STATUSES = ['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'];
+    public const STATUSES = ['draft' => 'Draft', 'pending' => 'Waiting for approval', 'published' => 'Published', 'rejected' => 'Not approved', 'archived' => 'Archived'];
 
     protected $casts = [
         'tags' => 'array', 'related_course_codes' => 'array',
         'deadline_date' => 'date', 'deadline_extended_from' => 'date', 'published_on' => 'date', 'last_checked_on' => 'date',
         'experience_years' => 'decimal:1', 'is_own' => 'boolean', 'is_featured' => 'boolean', 'attachment_authorised' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        // Employer listings: tell the employer when the Academy approves or rejects a post,
+        // and give back the post credit of a rejected listing.
+        static::updated(function (self $job) {
+            if (! $job->employer_id || ! $job->wasChanged('status')) {
+                return;
+            }
+            $employer = $job->employer;
+            if ($job->status === 'published' && $job->getOriginal('status') === 'pending') {
+                $job->forceFill(['published_on' => $job->published_on ?? now('Asia/Dhaka')->toDateString(), 'last_checked_on' => now('Asia/Dhaka')->toDateString()])->saveQuietly();
+                $employer?->user?->notify(new StudentNotice(__('Job approved'), __(':title is now live on the jobs page.', ['title' => $job->title]), $job->url(), 'success'));
+            }
+            if ($job->status === 'rejected') {
+                if ($job->credit_used && $employer) {
+                    $employer->increment('post_credits');
+                    $job->forceFill(['credit_used' => false])->saveQuietly();
+                }
+                $employer?->user?->notify(new StudentNotice(__('Job not approved'), __(':title was not approved.', ['title' => $job->title]).($job->review_note ? ' '.$job->review_note : ''), route('employer.jobs.edit', $job), 'warning'));
+            }
+        });
+    }
+
+    public function employer()
+    {
+        return $this->belongsTo(Employer::class);
+    }
 
     public function saves()
     {

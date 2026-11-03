@@ -17,6 +17,7 @@ return [
         'publications_admin' => ['label' => 'Publications / Order Admin', 'staff' => true],
         'content_manager' => ['label' => 'Content Manager', 'staff' => true],
         'student' => ['label' => 'Student / Customer', 'staff' => false],
+        'employer' => ['label' => 'Employer (job poster)', 'staff' => false],
     ],
 
     // Permission => human label (shown on the role matrix screen).

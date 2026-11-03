@@ -10,7 +10,7 @@
 <section class="page-body">
     <div class="container">
         @if ($ownApplications->isNotEmpty())
-            <h2 class="jb-h2">{{ __('Smart Vision Academy vacancies') }}</h2>
+            <h2 class="jb-h2">{{ __('Applications made on this site') }}</h2>
             <div class="jb-own-list">
                 @foreach ($ownApplications as $a)
                     <div class="jb-track">
@@ -19,7 +19,7 @@
                             <span class="jb-status jb-status-{{ $a->status }}">{{ $a->statusLabel() }}</span>
                         </div>
                         @if ($a->status === 'draft' && $a->job)<a href="{{ route('jobs.apply', $a->job->slug) }}" class="btn btn-outline btn-sm">{{ __('Finish and submit') }}</a>@endif
-                        <p class="jb-muted small">{{ __('This status is set by the Academy recruitment team.') }}</p>
+                        <p class="jb-muted small">{{ $a->job?->employer_id ? __('This status is set by the employer.') : __('This status is set by the Academy recruitment team.') }}</p>
                     </div>
                 @endforeach
             </div>

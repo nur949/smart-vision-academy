@@ -51,3 +51,16 @@ document.addEventListener('alpine:init', function () {
   document.addEventListener('region-updated', setup);
   phone.addEventListener('change', setup);
 })();
+
+/* Employer job form: show the link or the instructions box that fits the chosen application method. */
+document.addEventListener('alpine:init', function () {
+  Alpine.data('employerJob', function () {
+    return {
+      method: 'own',
+      init: function () { this.method = this.$root.dataset.method || 'own'; },
+      get needsUrl() { return this.method === 'online'; },
+      get needsText() { return ['email', 'postal', 'in_person'].indexOf(this.method) !== -1; },
+      pick: function (e) { this.method = e.target.value; },
+    };
+  });
+});
