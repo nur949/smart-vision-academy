@@ -163,3 +163,22 @@ html[data-theme="light"] :is(.input, .textarea, input, textarea)::placeholder { 
 html[data-theme="light"] :is(.input, .select, .textarea, input, select, textarea):focus { border-color: #B00FC4; outline-color: #B00FC4; }
 /* Search boxes draw their own pill; the field inside stays see-through. */
 html[data-theme="light"] :is(.tn-search, form.tl-search, .drawer-search, .stu-search) input { background: transparent !important; border-color: transparent !important; }
+
+/* Cards never move or change size on hover anywhere; hover shows only the border and shadow. */
+:is(.cc, .course-card, .cat-card, .test-card, .res-card, .card, .cd-card, .blog-card, .hs-card > a, .hq-tile, .ep-tile, .tl-tile, .gk-item, .gk-home-item, .qb-tile, .th-why-item, .th-cat, .th-teacher, .feature, .pt-logo, .ct-post, .jb-card, .jb-res, .ep-card, .ep-pack, .book-card):hover { transform: none !important; translate: none !important; scale: none !important; }
+:is(.cc, .course-card, .cat-card, .res-card, .book-card, .hc, .blog-lead, .ct-yt-play, .st-poster, .bk-media, .hs-card > a):hover :is(img, .book-cover, .hs-ic) { transform: none !important; scale: none !important; }
+:is(.cat-card, .hs-card > a):hover::before, .cat-card:hover::after { transform: none !important; }
+
+/* Student area account menu (same items as the site header menu) */
+.stu-acct { position: relative; }
+.stu-acct-btn { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 6px 0 3px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ph-ink); cursor: pointer; }
+.stu-acct-btn:hover, .stu-acct-btn[aria-expanded="true"] { background: var(--ph-soft); border-color: var(--ph-line2); }
+.stu-acct-btn[aria-expanded="true"] .nb-me-caret { rotate: 180deg; }
+.stu-acct-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 80; width: 270px; max-width: calc(100vw - 24px); max-height: calc(100vh - 90px); overflow-y: auto; padding: 6px; border: 1px solid var(--ph-line2); border-radius: 10px; background: var(--ph-surface); box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .6); }
+.stu-acct-head { padding: 10px 10px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--ph-line); }
+.stu-acct-head strong { display: block; color: var(--ph-ink); font-size: .92rem; }
+.stu-acct-head small { color: var(--ph-muted); font-size: .8rem; overflow-wrap: anywhere; }
+.stu-acct-pop > a, .stu-acct-pop form button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ph-text); font: inherit; font-size: .9rem; font-weight: 600; text-align: left; cursor: pointer; }
+.stu-acct-pop > a:hover, .stu-acct-pop form button:hover { background: var(--ph-soft); color: var(--ph-ink); }
+.stu-acct-pop .icon { width: 17px; height: 17px; flex: 0 0 17px; }
+.stu-acct-pop form { margin: 4px 0 0; padding-top: 4px; border-top: 1px solid var(--ph-line); }

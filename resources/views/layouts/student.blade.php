@@ -121,7 +121,24 @@
                 <a href="{{ route('home') }}" class="stu-icon-btn stu-hide-sm" title="{{ __('Website') }}">{!! icon('globe') !!}</a>
                 <a href="{{ route('cart') }}" class="stu-icon-btn" title="{{ __('Cart') }}" aria-label="{{ __('Cart') }}">{!! icon('cart') !!}@if (cart_count())<b class="dot">{{ cart_count() }}</b>@endif</a>
                 <a href="{{ route('student.notifications') }}" class="stu-icon-btn" title="{{ __('Notifications') }}" aria-label="{{ __('Notifications') }}">{!! icon('bell') !!}@if ($unread)<b class="dot">{{ $unread }}</b>@endif</a>
-                <a href="{{ route('student.profile') }}" class="stu-avatar" title="{{ __('Profile') }}">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</a>
+                <div class="stu-acct" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
+                    <button type="button" class="stu-acct-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('My account') }}">
+                        <span class="stu-avatar">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
+                        {!! icon('chevron-down', 'icon nb-me-caret') !!}
+                    </button>
+                    <div class="stu-acct-pop" x-show="open" x-transition.origin.top.right x-cloak>
+                        <div class="stu-acct-head"><strong>{{ $me->name }}</strong><small>{{ $me->phone ?: $me->email }}</small></div>
+                        <a href="{{ route('student.dashboard') }}">{!! icon('home') !!} {{ __('My dashboard') }}</a>
+                        <a href="{{ route('student.courses') }}">{!! icon('graduation') !!} {{ __('My courses') }}</a>
+                        <a href="{{ route('student.exams') }}">{!! icon('trophy') !!} {{ __('Exams and results') }}</a>
+                        <a href="{{ route('student.orders') }}">{!! icon('cart') !!} {{ __('My orders') }}</a>
+                        @if (Route::has('jobs.tracker'))<a href="{{ route('jobs.tracker') }}">{!! icon('briefcase') !!} {{ __('My Applications') }}</a>@endif
+                        <a href="{{ route('student.notifications') }}">{!! icon('bell') !!} {{ __('Notifications') }}</a>
+                        <a href="{{ route('student.profile') }}">{!! icon('user') !!} {{ __('Profile and password') }}</a>
+                        <div class="nb-prefs">@include('site.partials.reading-prefs')</div>
+                        <form method="POST" action="{{ route('logout') }}">@csrf<button>{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
+                    </div>
+                </div>
             </div>
         </header>
 
