@@ -24,7 +24,7 @@ class Paper extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'exam_date' => 'date', 'answers_released' => 'boolean', 'allow_download' => 'boolean',
+        'exam_date' => 'date', 'answers_released' => 'boolean', 'allow_download' => 'boolean', 'is_free' => 'boolean',
         'is_featured' => 'boolean', 'is_active' => 'boolean', 'original_marks' => 'decimal:2',
         'exam_negative_mark' => 'decimal:2', 'exam_pass_mark' => 'decimal:2',
     ];

@@ -8,7 +8,7 @@
 <div class="qx-body">
 @forelse ($questions as $i => $q)
 @php $qNo = isset($paper) ? ($q->pivot->number ?? $i + 1) : $i + 1; @endphp
-<article class="qb-q qb-fast-q" data-fast="{{ route('qb.fast.answer', $q) }}" id="q{{ $q->id }}">
+<article class="qb-q qb-fast-q" data-fast="{{ route('qb.fast.answer', ['question' => $q] + (isset($paper) ? ['paper' => $paper->slug] : [])) }}" id="q{{ $q->id }}">
   <div class="qb-q-head"><span class="qb-q-no">{{ num($qNo) }}</span><div class="qb-q-text"><p>{{ $q->question }}</p>@if ($q->image)<img src="{{ media($q->image) }}" class="qb-q-img" alt="">@endif</div></div>
   <ol class="qb-opts qb-fast-opts">@foreach ($q->options as $oi => $opt)<li><button type="button" class="qb-fast-opt" data-opt="{{ $oi }}"><b>{{ (is_bn() ? \App\Models\Question::LETTERS_BN : \App\Models\Question::LETTERS)[$oi] ?? ($oi+1) }}.</b> {{ $opt }}</button></li>@endforeach</ol>
   <div class="qb-fast-fb" hidden aria-live="polite"></div>

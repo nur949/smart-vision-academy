@@ -27,7 +27,13 @@
                 <div><span>{!! icon('alert') !!}</span><dt>{{ __('Neg.') }}</dt><dd>{{ $rules['negative_mark'] > 0 ? num($rules['negative_mark']) : num(0) }}</dd></div>
             </dl>
 
-            @if ($open)
+            @if ($proLocked && ! $open)
+                <div class="qx-intro-act">
+                    <a href="{{ $paper->url() }}" class="btn btn-outline">{{ __('View questions') }} {!! icon('eye') !!}</a>
+                    <a href="{{ auth()->check() ? route('exampro.subscribe') : route('login') }}" class="btn btn-primary">{!! icon('star') !!} {{ auth()->check() ? __('Get Pro to start') : __('Log in') }}</a>
+                </div>
+                <p class="qx-intro-note">{{ __('Timed past-paper exams with merit lists are part of Smart Vision Pro.') }}</p>
+            @elseif ($open)
                 <div class="qx-intro-act">
                     <a href="{{ $paper->url() }}" class="btn btn-outline">{{ __('View questions') }} {!! icon('eye') !!}</a>
                     <a href="{{ route('exams.take', $open->token) }}" class="btn btn-primary">{{ __('Continue test') }} {!! icon('arrow-right') !!}</a>

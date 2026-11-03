@@ -8,6 +8,7 @@ use App\Models\PracticeSession;
 use App\Models\Question;
 use App\Models\Subject;
 use App\Services\ExamRunner;
+use App\Services\QbAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -94,6 +95,16 @@ class PracticeController extends Controller
         $ids = $q->limit($data['count'])->pluck('id');
 
         $user = $request->user();
+        // Without Pro a mock test draws on the same daily allowance as answers and fast practice.
+        if (! QbAccess::isPro($user)) {
+            $left = QbAccess::remaining($user);
+            if ($left < $ids->count()) {
+                return back()->withInput()->with('error', $left > 0
+                    ? __('You have :n free questions left today. Lower the number of questions, or get Smart Vision Pro for unlimited mock tests.', ['n' => num($left)])
+                    : __('You have used today\'s free questions. Smart Vision Pro opens unlimited mock tests.'));
+            }
+            QbAccess::consume($user, $ids->all());
+        }
         $exam = DB::transaction(function () use ($data, $ids, $user, $picks) {
             $exam = Exam::create([
                 'title' => __('MCQ practice: :track', ['track' => __(Question::TRACKS[$data['track']])]),

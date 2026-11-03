@@ -1,4 +1,5 @@
 @include('site.qb.partials.assets')
+@include('site.qb.partials.pro-strip')
 <div class="qx-tabs">
     <nav aria-label="{{ __('Question Bank') }}">
         @foreach ([

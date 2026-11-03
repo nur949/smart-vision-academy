@@ -18,6 +18,7 @@ use App\Models\Question;
 use App\Models\QuestionReport;
 use App\Models\Subject;
 use App\Services\ExamRunner;
+use App\Services\QbAccess;
 use App\Support\Uploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -360,7 +361,9 @@ class QbController extends Controller
             : collect();
         $sections = $paper->questions->groupBy(fn ($q) => $q->pivot->section ?: __('General'))->map->count();
 
-        return view('site.qb.exam-intro', compact('paper', 'count', 'rules', 'totalMarks', 'attemptsLeft', 'open', 'leaders', 'sections'));
+        $proLocked = ! QbAccess::paperOpen($user, $paper);
+
+        return view('site.qb.exam-intro', compact('paper', 'count', 'rules', 'totalMarks', 'attemptsLeft', 'open', 'leaders', 'sections', 'proLocked'));
     }
 
     /** Run the paper as a timed MCQ exam with its original time and ranking. */
@@ -373,6 +376,9 @@ class QbController extends Controller
         }
         if ($error === 'course') {
             return redirect($paper->url())->with('error', __('This paper is for enrolled course students.'));
+        }
+        if (! QbAccess::paperOpen($user, $paper)) {
+            return redirect()->route('qb.paper.intro', $paper->slug)->with('error', __('Timed past-paper exams are part of Smart Vision Pro.'));
         }
         $exam = $paper->examForRun();
         if (! $exam) {
@@ -655,10 +661,25 @@ class QbController extends Controller
         if ($question && ! $allowed) {
             return response()->json(['message' => __('The answer to this question is not available yet.')], 403);
         }
+        // Without Pro: a paper's first answers are free, the rest come from today's allowance.
+        $locked = [];
+        if (! QbAccess::isPro($user) && ! ($paper && $paper->is_free)) {
+            // Grant in the order the page shows them, so the free answers are the first ones on screen.
+            $allowed = array_values(array_intersect($ids, $allowed));
+            $taste = $paper ? array_values(array_intersect($allowed, QbAccess::freeInPaper($paper))) : [];
+            $rest = array_values(array_diff($allowed, $taste));
+            $granted = $user && $rest ? QbAccess::consume($user, $rest) : [];
+            $locked = array_values(array_diff($rest, $granted));
+            $allowed = array_merge($taste, $granted);
+            if ($question && $locked) {
+                return response()->json(QbAccess::lockPayload($user), 402);
+            }
+        }
         $letters = is_bn() ? Question::LETTERS_BN : Question::LETTERS;
         $answers = Question::whereIn('id', $allowed)->get()->map(fn (Question $q) => $this->answerPayload($q, $letters))->values();
 
-        return response()->json(['answers' => $answers])->header('Cache-Control', 'private, no-store');
+        return response()->json(['answers' => $answers] + ($locked ? ['locked_ids' => $locked] + QbAccess::lockPayload($user) : []))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     /** Strings arrive translated so the browser can render them with textContent only. */
@@ -694,6 +715,11 @@ class QbController extends Controller
         $user = $request->user();
         if (! $question->is_active || ! $question->isMcq() || ! Question::answerableIds([$question->id], $user)) {
             return response()->json(['message' => __('The answer to this question is not available yet.')], 403);
+        }
+        $freePaper = $request->filled('paper') && Paper::listed()->where('slug', (string) $request->get('paper'))->where('is_free', true)
+            ->whereHas('questions', fn ($q) => $q->where('questions.id', $question->id))->exists();
+        if (! $freePaper && ! QbAccess::isPro($user) && (! $user || ! QbAccess::consume($user, [$question->id]))) {
+            return response()->json(QbAccess::lockPayload($user), 402);
         }
         $correct = (int) $data['selected'] === (int) $question->correct_option;
         if ($user) {
@@ -833,6 +859,9 @@ class QbController extends Controller
         abort_unless($abs, 404);
         if ($request->boolean('download')) {
             abort_unless($paper->canDownload(), 403);
+            if (! QbAccess::paperOpen($request->user(), $paper)) {
+                return redirect()->route('exampro.subscribe')->with('error', __('Downloading original papers is part of Smart Vision Pro.'));
+            }
             $paper->increment('download_count');
 
             return response()->download($abs, Str::slug($paper->title_en ?: $paper->slug).'.pdf');

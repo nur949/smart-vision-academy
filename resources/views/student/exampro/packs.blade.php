@@ -7,7 +7,7 @@
 
 @php $current = $subscriptions->first(fn ($s) => $s->isCurrent()); @endphp
 <div class="panel">
-    <div class="panel-head"><h2>{{ __('Monthly subscription') }}</h2>@unless ($current)<a href="{{ route('exampro.subscribe') }}" class="btn btn-primary btn-sm">{{ __('Subscribe') }}</a>@endunless</div>
+    <div class="panel-head"><h2>{{ __('Smart Vision Pro') }}</h2>@unless ($current)<a href="{{ route('exampro.subscribe') }}" class="btn btn-primary btn-sm">{{ __('Subscribe') }}</a>@endunless</div>
     @if ($current)
         <p>{{ __('Active until :date. Every paid test is open for you.', ['date' => local_date($current->ends_at, 'd M Y, h:i A')]) }} <a href="{{ route('exampro.subscribe') }}">{{ __('Renew') }}</a></p>
     @elseif ($subscriptions->isNotEmpty())

@@ -38,7 +38,7 @@
     return fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }, credentials: 'same-origin' })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
-          if (!r.ok) throw new Error(d.message || '');
+          if (!r.ok) { var err = new Error(d.message || ''); err.upgrade = d.upgrade_url; err.upgradeLabel = d.upgrade_label; throw err; }
           return d;
         });
       });
@@ -70,10 +70,17 @@
     if (a.origin_note) body.appendChild(note('qb-note', a.origin_note));
     box.dataset.loaded = '1';
   }
-  function failAnswer(card, msg) {
+  function failAnswer(card, msg, url, label) {
     var body = card.querySelector('.qb-answer [data-a-body]');
     body.textContent = '';
     body.appendChild(note('qb-ans-error', msg || window.svaT('Could not load the answer. Please try again.')));
+    if (url) body.appendChild(upgradeLink(url, label));
+  }
+  // Locked answers point to Pro (or to log in); the link is built with textContent only.
+  function upgradeLink(url, label) {
+    var a = document.createElement('a');
+    a.href = url; a.className = 'qb-pro-link'; a.textContent = label || 'Pro';
+    return a;
   }
   function setLoading(card, on) {
     var box = card.querySelector('.qb-answer'), btn = card.querySelector('[data-show-answer]');
@@ -99,7 +106,7 @@
     return getJson(box.dataset.answerUrl).then(function (d) {
       var a = (d.answers || [])[0];
       if (a) fillAnswer(card, a); else failAnswer(card, '');
-    }).catch(function (err) { failAnswer(card, err.message); })
+    }).catch(function (err) { failAnswer(card, err.message, err.upgrade, err.upgradeLabel); })
       .then(function () { setLoading(card, false); setOpen(card, !box.hasAttribute('hidden')); });
   }
 
@@ -181,7 +188,9 @@
             (d.answers || []).forEach(function (a) { byId[a.id] = a; });
             chunk.forEach(function (c) {
               var a = byId[c.dataset.qid];
-              if (a) fillAnswer(c, a); else failAnswer(c, window.svaT('The answer to this question is not available yet.'));
+              if (a) fillAnswer(c, a);
+              else if (d.locked_ids && d.locked_ids.indexOf(parseInt(c.dataset.qid, 10)) !== -1) failAnswer(c, d.message, d.upgrade_url, d.upgrade_label);
+              else failAnswer(c, window.svaT('The answer to this question is not available yet.'));
             });
           }).catch(function (err) {
             chunk.forEach(function (c) { failAnswer(c, err.message); });
@@ -221,8 +230,9 @@
           fb.textContent = "";
           if (!res.ok) {
             // A locked answer stays locked; other failures can be retried.
-            if (res.status !== 403) done = false;
+            if (res.status !== 403 && res.status !== 402) done = false;
             fb.appendChild(note("no", d.message || window.svaT("Could not check this answer. Please try again.")));
+            if (d.upgrade_url) fb.appendChild(upgradeLink(d.upgrade_url, d.upgrade_label));
             fb.hidden = false;
             return;
           }

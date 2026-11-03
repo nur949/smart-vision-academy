@@ -456,3 +456,12 @@ html[data-theme="light"] .qx-checks input, html[data-theme="light"] .qx-select {
 .qx-gk-filter { display: grid; gap: 8px; margin-bottom: 14px; padding: 10px; border: 1px solid var(--ph-line2); border-radius: 8px; background: var(--ph-surface); }
 .qx-gk-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 639px) { .qx-gk-selects { grid-template-columns: minmax(0, 1fr); } }
+
+/* Smart Vision Pro: free-plan strip and links on locked answers */
+.qx-pro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; padding: 12px 14px; border: 1px solid rgba(255, 201, 74, .35); border-radius: 8px; background: rgba(255, 201, 74, .08); }
+.qx-pro p { flex: 1 1 260px; margin: 0; font-size: .82rem; color: var(--ph-text); line-height: 1.5; }
+.qx-pro-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: rgba(255, 201, 74, .18); color: var(--ph-yellow); }
+.qx-pro-ic .icon { width: 16px; height: 16px; }
+.qx-pro .btn { min-height: 40px; }
+.qb-pro-link { display: inline-flex; align-items: center; min-height: 36px; margin-top: 8px; padding: 0 14px; border-radius: 6px; background: var(--ph-grad); color: #fff; font-size: .8rem; font-weight: 700; }
+.qb-fast-fb .qb-pro-link { margin-left: 8px; }

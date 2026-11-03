@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /** A paid test pack or a month of subscription, bought online or by manual MFS transfer. */
 class ExamPurchase extends Model
 {
-    public const KINDS = ['pack' => 'Test pack', 'subscription' => 'Monthly subscription'];
+    public const KINDS = ['pack' => 'Test pack', 'subscription' => 'Smart Vision Pro'];
 
     public const STATUSES = ['pending' => 'Pending', 'paid' => 'Paid', 'failed' => 'Failed', 'cancelled' => 'Cancelled'];
 
@@ -48,7 +48,7 @@ class ExamPurchase extends Model
 
     public function itemLabel(): string
     {
-        return $this->kind === 'pack' ? ($this->pack?->displayTitle() ?? __('Test pack')) : __('Monthly subscription');
+        return $this->kind === 'pack' ? ($this->pack?->displayTitle() ?? __('Test pack')) : __('Smart Vision Pro, :n days', ['n' => num((int) $this->days)]);
     }
 
     /** Pack purchases that still give access. */

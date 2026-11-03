@@ -1078,6 +1078,7 @@ $config = [
                 'exam_max_attempts' => ['type' => 'number', 'label' => 'Attempts allowed', 'rules' => 'nullable|min:1|max:100', 'col' => 3, 'group' => 'Exam rules', 'help' => 'Empty allows 3.'],
                 'exam_pass_mark' => ['type' => 'decimal', 'label' => 'Pass mark', 'col' => 3, 'group' => 'Exam rules', 'help' => 'Optional.'],
                 'answers_released' => ['type' => 'toggle', 'label' => 'Answers released', 'default' => true, 'group' => 'Publishing'],
+                'is_free' => ['type' => 'toggle', 'label' => 'Free for everyone (no Pro needed)', 'default' => false, 'group' => 'Publishing', 'help' => 'On: every answer, practice, exam and download of this paper is open without Smart Vision Pro.'],
                 'allow_download' => ['type' => 'toggle', 'label' => 'Allow source download', 'default' => false, 'group' => 'Publishing'],
                 'is_featured' => $featured,
                 'sort_order' => $order,

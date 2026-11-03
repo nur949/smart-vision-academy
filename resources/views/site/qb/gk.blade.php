@@ -5,6 +5,7 @@
 
 @section('dash')
 @include('site.qb.partials.assets')
+@include('site.qb.partials.pro-strip')
 <div class="qx-gk">
     <div class="qx-gk-head">
         <div><h1>{{ __('GK & Affairs') }}</h1><p>{{ __('Bangladesh and international affairs') }}</p></div>

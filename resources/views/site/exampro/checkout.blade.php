@@ -1,11 +1,11 @@
 @extends('layouts.site')
 @section('body_class', 'pg-info')
-@php $heading = $pack ? $pack->displayTitle() : __('Monthly subscription'); @endphp
+@php $heading = $pack ? $pack->displayTitle() : __('Smart Vision Pro'); @endphp
 @section('title', $heading)
-@section('description', $pack ? \Illuminate\Support\Str::limit((string) $pack->description, 160) : __('Unlimited access to every paid model test for one low monthly price.'))
+@section('description', $pack ? \Illuminate\Support\Str::limit((string) $pack->description, 160) : __('Smart Vision Pro: every paid model test and the full Question Bank, from one low monthly price.'))
 @push('head')<link rel="stylesheet" href="{{ asset('assets/site/mod-exampro.css') }}?v={{ filemtime(public_path('assets/site/mod-exampro.css')) }}">@endpush
 @section('content')
-@include('site.partials.page-hero', ['crumbs' => ['Exam System' => route('exampro.hub'), ($pack ? 'Test packs' : 'Subscription') => null], 'title' => $heading, 'text' => $pack ? 'Full mock tests in the real exam format, with a detailed report after each one.' : 'Every paid test on the site for one monthly price.'])
+@include('site.partials.page-hero', ['crumbs' => ['Exam System' => route('exampro.hub'), ($pack ? 'Test packs' : 'Subscription') => null], 'title' => $heading, 'text' => $pack ? 'Full mock tests in the real exam format, with a detailed report after each one.' : 'Every paid test and the full Question Bank, in one plan.'])
 <section class="page-body"><div class="container">
 <div class="ep-checkout">
     <div class="ep-checkout-main">
@@ -26,7 +26,23 @@
                 </ol>
             @endif
         @else
+            <h2 class="ep-sub">{{ __('Choose your plan') }}</h2>
+            <div class="ep-plans" role="radiogroup" aria-label="{{ __('Choose your plan') }}">
+                @foreach ($plans as $p)
+                    @php $perMonth = $p['price'] / $p['months']; $save = $p['months'] > 1 ? (int) round((1 - $perMonth / max(0.01, $plans[1]['price'])) * 100) : 0; @endphp
+                    <a href="{{ route('exampro.subscribe', ['plan' => $p['months']]) }}" class="ep-plan {{ $plan['months'] === $p['months'] ? 'active' : '' }}" role="radio" aria-checked="{{ $plan['months'] === $p['months'] ? 'true' : 'false' }}">
+                        <strong>{{ trans_choice(':n month|:n months', $p['months'], ['n' => num($p['months'])]) }}</strong>
+                        <b>{{ money($p['price']) }}</b>
+                        <small>{{ $p['months'] > 1 ? __(':amount per month', ['amount' => money(round($perMonth))]) : __(':n days', ['n' => num($p['days'])]) }}</small>
+                        @if ($save > 0)<em>{{ __('Save :p%', ['p' => num($save)]) }}</em>@endif
+                    </a>
+                @endforeach
+            </div>
+            <h2 class="ep-sub">{{ __('What Pro opens') }}</h2>
             <ul class="ep-points">
+                <li>{!! icon('check-circle') !!} {{ __('Every answer and explanation in the Question Bank, with no daily limit') }}</li>
+                <li>{!! icon('check-circle') !!} {{ __('Unlimited fast practice, mock tests and wrong-question revision') }}</li>
+                <li>{!! icon('check-circle') !!} {{ __('Timed past-paper exams with merit lists, and original PDF downloads') }}</li>
                 <li>{!! icon('check-circle') !!} {{ __('Every test marked Paid, now :n tests, plus new ones as they are added', ['n' => num($paidCount)]) }}</li>
                 <li>{!! icon('check-circle') !!} {{ __('Full mock exams with negative marking and a time limit, like the real exam') }}</li>
                 <li>{!! icon('check-circle') !!} {{ __('A detailed report after each test: weak topics, time per question, percentile') }}</li>
@@ -54,7 +70,7 @@
                 <form method="POST" action="{{ route('exampro.checkout') }}" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" name="kind" value="{{ $pack ? 'pack' : 'subscription' }}">
-                    @if ($pack)<input type="hidden" name="pack" value="{{ $pack->slug }}">@endif
+                    @if ($pack)<input type="hidden" name="pack" value="{{ $pack->slug }}">@else<input type="hidden" name="plan" value="{{ $plan['months'] }}">@endif
                     @if ($amount > 0)@include('site.partials.payment-fields', ['methods' => $methods, 'amount' => $amount])@endif
                     <button class="btn btn-primary btn-block mt-2">{{ $amount > 0 ? __('Pay :amount', ['amount' => money($amount)]) : __('Get it free') }}</button>
                     <p class="muted small mt-1">{{ __('Manual payments open within a few hours after we verify the transaction ID.') }}</p>

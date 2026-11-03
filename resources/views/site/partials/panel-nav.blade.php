@@ -13,6 +13,7 @@
             ['books.index', ['books.*'], 'book', __('Books'), false],
             ['qb.gk', ['qb.gk', 'gk.*'], 'grid', __('GK & Affairs'), false],
             ['student.profile', ['student.profile'], 'user', __('Profile'), true],
+            ['exampro.subscribe', ['exampro.subscribe'], 'star', __('Pricing'), false],
         ],
         __('Learning progress') => [
             ['qb.mistakes', ['qb.mistakes'], 'refresh', __('Mistake Vault'), true],

@@ -37,10 +37,38 @@ class ExamCheckout
         return max(1, (int) setting('exampro_sub_days', 30));
     }
 
+    /** Pro plan lengths in months and days; a plan without a price is not offered (the monthly one always is). */
+    public const PLAN_DAYS = [1 => null, 3 => 90, 6 => 180, 12 => 365];
+
+    /** Starting prices until the office sets its own in Settings, Exam system. */
+    private const PLAN_PRICES = [3 => 249, 6 => 449, 12 => 799];
+
+    public static function plans(): array
+    {
+        $plans = [];
+        foreach (self::PLAN_DAYS as $months => $days) {
+            $price = $months === 1 ? self::subscriptionPrice() : round((float) setting("exampro_plan_{$months}_price", self::PLAN_PRICES[$months]), 2);
+            if ($months === 1 || $price > 0) {
+                $plans[$months] = ['months' => $months, 'days' => $days ?? self::subscriptionDays(), 'price' => $price];
+            }
+        }
+
+        return $plans;
+    }
+
+    public static function plan(int $months): ?array
+    {
+        return self::plans()[$months] ?? null;
+    }
+
     public static function create(User $user, ?ExamPack $pack, array $input, ?UploadedFile $proof = null): ExamPurchase
     {
         $kind = $pack ? 'pack' : 'subscription';
-        $amount = $pack ? $pack->price() : self::subscriptionPrice();
+        $plan = $pack ? null : self::plan((int) ($input['plan'] ?? 1));
+        if (! $pack && ! $plan) {
+            throw ValidationException::withMessages(['plan' => __('Choose a plan.')]);
+        }
+        $amount = $pack ? $pack->price() : $plan['price'];
         $methods = PaymentMethod::for('courses');
         $method = $methods->firstWhere('code', $input['payment_method'] ?? null);
         $free = $amount <= 0;
@@ -66,7 +94,7 @@ class ExamCheckout
         $purchase = ExamPurchase::create([
             'purchase_no' => Numbering::next('exam_purchases', 'purchase_no', 'SVA-EP'),
             'user_id' => $user->id, 'kind' => $kind, 'exam_pack_id' => $pack?->id,
-            'amount' => $amount, 'days' => $pack ? max(1, (int) $pack->validity_days) : self::subscriptionDays(),
+            'amount' => $amount, 'days' => $pack ? max(1, (int) $pack->validity_days) : $plan['days'],
             'status' => 'pending',
             'payment_method' => $free ? 'free' : $data['payment_method'],
             'sender_number' => $online ? null : ($data['sender_number'] ?? null),

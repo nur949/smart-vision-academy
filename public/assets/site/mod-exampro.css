@@ -166,3 +166,14 @@
 .ep-hbar b { color: var(--ink); }
 .ep-hbar small { color: var(--t-muted, var(--muted)); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .ep-tile, .ep-opt, .ep-pack { transition: none; } .ep-tile:hover { transform: none; } }
+
+/* Smart Vision Pro plan picker */
+.ep-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+@media (min-width: 900px) { .ep-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ep-plan { position: relative; display: grid; gap: 2px; padding: 14px; border: 1px solid var(--ph-line2); border-radius: 8px; background: var(--ph-surface); color: var(--ph-text); transition: border-color .15s ease; }
+.ep-plan:hover { border-color: var(--ph-magenta); }
+.ep-plan.active { border-color: var(--ph-magenta); background: rgba(225, 28, 242, .1); box-shadow: inset 0 0 0 1px var(--ph-magenta); }
+.ep-plan strong { font-size: .86rem; color: var(--ph-ink); }
+.ep-plan b { font-size: 1.3rem; color: var(--ph-ink); }
+.ep-plan small { font-size: .74rem; color: var(--ph-muted); }
+.ep-plan em { position: absolute; top: 10px; right: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(46, 211, 138, .16); color: var(--ph-green); font-style: normal; font-size: .68rem; font-weight: 700; }

@@ -107,21 +107,24 @@ class ExamProController extends Controller
     {
         $current = $request->user() ? ExamAccess::subscription($request->user()) : null;
         $paidCount = Exam::where('tier', 'paid')->where('is_active', true)->where('is_practice', false)->count();
+        $plans = ExamCheckout::plans();
+        $plan = $plans[(int) $request->get('plan')] ?? reset($plans);
 
-        return view('site.exampro.checkout', $this->checkoutData($request, null) + ['pack' => null, 'exams' => collect(), 'owned' => null, 'current' => $current, 'paidCount' => $paidCount]);
+        return view('site.exampro.checkout', ['amount' => $plan['price'], 'days' => $plan['days']] + $this->checkoutData($request, null)
+            + ['pack' => null, 'exams' => collect(), 'owned' => null, 'current' => $current, 'paidCount' => $paidCount, 'plans' => $plans, 'plan' => $plan]);
     }
 
     public function checkout(Request $request)
     {
         $data = $request->validate(['kind' => 'required|in:pack,subscription', 'pack' => 'required_if:kind,pack|nullable|string|max:200']);
         $pack = $data['kind'] === 'pack' ? ExamPack::active()->where('slug', $data['pack'])->firstOrFail() : null;
-        $back = $pack ? route('exampro.pack', $pack->slug) : route('exampro.subscribe');
+        $back = $pack ? route('exampro.pack', $pack->slug) : route('exampro.subscribe', ['plan' => (int) $request->input('plan', 1)]);
         if ($request->user()->isStaff()) {
             return redirect()->to($back)->with('error', __('Staff accounts cannot buy tests. Use a student account.'));
         }
 
         try {
-            $purchase = ExamCheckout::create($request->user(), $pack, $request->only('payment_method', 'sender_number', 'transaction_id'), $request->file('payment_proof'));
+            $purchase = ExamCheckout::create($request->user(), $pack, $request->only('payment_method', 'sender_number', 'transaction_id', 'plan'), $request->file('payment_proof'));
         } catch (ValidationException $e) {
             return redirect()->to($back)->withErrors($e->errors())->withInput();
         }

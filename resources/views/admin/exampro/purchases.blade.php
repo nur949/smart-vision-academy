@@ -28,7 +28,7 @@
                 <tr>
                     <td><code>{{ $p->purchase_no }}</code><div class="small text-secondary">{{ dhaka_time($p->created_at) }}</div></td>
                     <td>{{ $p->user?->name }}<div class="small text-secondary">{{ $p->user?->phone }}</div></td>
-                    <td>{{ $p->kind === 'pack' ? ($p->pack?->title ?? 'Test pack') : 'Monthly subscription' }}<div class="small text-secondary">{{ $p->days }} days</div></td>
+                    <td>{{ $p->kind === 'pack' ? ($p->pack?->title ?? 'Test pack') : 'Smart Vision Pro' }}<div class="small text-secondary">{{ $p->days }} days</div></td>
                     <td class="text-end">{{ money($p->amount) }}</td>
                     <td>
                         <span class="text-uppercase small">{{ $p->payment_method }}</span>

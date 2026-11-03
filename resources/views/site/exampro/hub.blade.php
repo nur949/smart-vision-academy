@@ -80,7 +80,7 @@
 <div class="ep-section-head" id="paid"><h2>{{ __('Paid tier') }}</h2><p class="muted">{{ __('Full mock exams in the real format with negative marking, then a detailed report: accuracy, time per question, weak topics and your percentile.') }}</p></div>
 <div class="ep-paid">
     <div class="ep-sub-card">
-        <span class="ep-label">{{ __('Monthly subscription') }}</span>
+        <span class="ep-label">{{ __('Smart Vision Pro') }}</span>
         <div class="ep-price"><b>{{ money($subPrice) }}</b><span>/ {{ __(':n days', ['n' => num($subDays)]) }}</span></div>
         <p>{{ __('Every paid test on the site while it is active. Renew any time; new days add to the end.') }}</p>
         <a href="{{ route('exampro.subscribe') }}" class="btn btn-primary btn-block">{{ __('Subscribe') }}</a>

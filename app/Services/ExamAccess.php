@@ -43,6 +43,7 @@ class ExamAccess
     public static function forget(int $userId): void
     {
         unset(self::$memo[$userId]);
+        QbAccess::forget($userId);
     }
 
     protected static function memo(int $userId, string $key, callable $fn): mixed
