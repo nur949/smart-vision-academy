@@ -36,6 +36,15 @@ class QbController extends Controller
     /** Programme slugs shown as their own groups on the hub, after the four exam groups. */
     private const HUB_PROGRAMMES = ['post-basic', 'mph-msn'];
 
+    /** Admission categories the hub shows under the Post Basic group instead of Admission. */
+    private const POST_BASIC_CATEGORIES = ['adm-post-basic', 'adm-msn', 'adm-mph'];
+
+    /** Under Post Basic, the admission MSN and MPH read as admission so they are not mistaken for the Academic MSN and MPH. */
+    private const MOVED_LABELS = [
+        'adm-msn' => ['name' => 'MSN admission', 'name_bn' => 'এমএসএন ভর্তি'],
+        'adm-mph' => ['name' => 'MPH admission', 'name_bn' => 'এমপিএইচ ভর্তি'],
+    ];
+
     /** Order of the exam groups on the hub, as in the client's category table. */
     private const HUB_GROUPS = ['admission', 'jobs', 'academic', 'licensing'];
 
@@ -65,7 +74,7 @@ class QbController extends Controller
      */
     private function hubOverview(): array
     {
-        return Cache::remember('qb.hub.overview.v5', 600, function () {
+        return Cache::remember('qb.hub.overview.v7', 600, function () {
             $papers = DB::table('papers')->where('is_active', true)->get(['id', 'qb_institution_id', 'programme_id', 'year', 'exam_date'])->keyBy('id');
             $questions = DB::table('paper_question as pq')->join('papers', 'papers.id', '=', 'pq.paper_id')->join('questions as q', 'q.id', '=', 'pq.question_id')
                 ->where('papers.is_active', true)
@@ -94,7 +103,7 @@ class QbController extends Controller
             $tree = $this->categoryTree();
             $groups = [];
             foreach (array_unique(array_merge(self::HUB_GROUPS, array_keys(QbCategory::GROUPS))) as $group) {
-                $top = $tree->filter(fn ($c) => $c->group === $group && ! ($c->parent_id && $tree->has($c->parent_id)));
+                $top = $tree->filter(fn ($c) => $c->group === $group && ! ($c->parent_id && $tree->has($c->parent_id)) && ! in_array($c->slug, self::POST_BASIC_CATEGORIES, true));
                 $groups[$group] = $summary($top->pluck('paper_ids')->flatten()->unique()->all()) + [
                     'cards' => $top->map(fn ($c) => $card($c) + ['children' => $c->children->map($card)->values()->all()])->values()->all(),
                 ];
@@ -104,11 +113,11 @@ class QbController extends Controller
             $programmeIds = Programme::whereIn('slug', self::HUB_PROGRAMMES)->pluck('id', 'slug');
             foreach (self::HUB_PROGRAMMES as $slug) {
                 if ($id = $programmeIds[$slug] ?? null) {
-                    $ids = $papers->where('programme_id', $id)->keys()->all();
-                    // The top-level categories this programme's papers sit in, for the hub's group menu.
-                    $cats = $tree->filter(fn ($c) => ! ($c->parent_id && $tree->has($c->parent_id)))
-                        ->map(fn ($c) => ['slug' => $c->slug, 'name' => $c->name, 'name_bn' => $c->name_bn, 'papers' => count(array_intersect($c->paper_ids, $ids))])
-                        ->filter(fn ($c) => $c['papers'] > 0)->values()->all();
+                    // Every category has one home group, so a programme lists only the categories moved to it:
+                    // Post Basic gets the three admission ones; MSN / MPH shows its own papers and no repeated rows.
+                    $moved = $slug === 'post-basic' ? collect(self::POST_BASIC_CATEGORIES)->map(fn ($s) => $tree->firstWhere('slug', $s))->filter() : collect();
+                    $ids = $moved->isNotEmpty() ? $moved->pluck('paper_ids')->flatten()->unique()->all() : $papers->where('programme_id', $id)->keys()->all();
+                    $cats = $moved->map(fn ($c) => ['slug' => $c->slug, 'papers' => $c->papers_total] + (self::MOVED_LABELS[$c->slug] ?? ['name' => $c->name, 'name_bn' => $c->name_bn]))->values()->all();
                     $programmes[$slug] = ['id' => $id, 'cats' => $cats] + $summary($ids);
                 }
             }

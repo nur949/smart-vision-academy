@@ -21,16 +21,17 @@
                     {!! icon($m['icon']) !!}<span>{{ $m['label'] }}</span><em>{{ num($m['total']) }}</em>{!! icon('chevron-down', 'icon qh-gm-chev') !!}
                 </button>
                 <div class="qh-gm-panel" role="tabpanel" id="qh-gm-p-{{ $m['key'] }}" aria-labelledby="qh-gm-t-{{ $m['key'] }}" @unless ($on) hidden @endunless>
-                    @if ($m['total'])
+                    @if ($m['items'])
                         <ul>
                             @foreach ($m['items'] as $item)
                                 <li><a href="{{ $item['href'] }}" class="{{ $item['n'] ? '' : 'is-empty' }}"><span>{{ $item['label'] }}</span><em>{{ num($item['n']) }}</em></a></li>
                             @endforeach
                         </ul>
-                        <a href="{{ $m['all'] }}" class="qh-gm-all">{{ __('All papers') }} {!! icon('arrow-right') !!}</a>
                     @else
-                        <p class="qh-gm-none">{{ __('No papers yet') }}</p>
+                        {{-- A group with papers but no categories of its own (MSN / MPH) says so instead of "no papers". --}}
+                        <p class="qh-gm-none">{{ $m['total'] ? __('This programme has no separate categories; its papers are in one list.') : __('No papers yet') }}</p>
                     @endif
+                    @if ($m['total'])<a href="{{ $m['all'] }}" class="qh-gm-all">{{ __('All papers') }} {!! icon('arrow-right') !!}</a>@endif
                 </div>
             </div>
         @endforeach

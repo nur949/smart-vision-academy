@@ -93,7 +93,7 @@
             @if ($filled->isNotEmpty())
                 <div class="qh-grid qh-grid-2">
                     @foreach ($filled as $slug => $prog)
-                        @include('site.qb.partials.hub-card', ['s' => $prog, 'title' => $programmeNames[$slug] ?? $slug, 'href' => route('qb.papers', ['programme' => $prog['id']]), 'children' => []])
+                        @include('site.qb.partials.hub-card', ['s' => $prog, 'title' => $programmeNames[$slug] ?? $slug, 'href' => route('qb.papers', ['programme' => $prog['id']]), 'children' => $prog['cats'] ?? []])
                     @endforeach
                 </div>
             @endif
