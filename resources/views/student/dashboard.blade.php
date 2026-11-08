@@ -78,6 +78,21 @@
             <a href="{{ route($route) }}" class="sd-q sd-t-{{ $tone }}"><span>{!! icon($ic) !!}</span>{{ __($label) }}</a>
         @endforeach
     </nav>
+    <div class="sd-side">
+    @if ($xp)
+        @php $lg = $xp['league']; @endphp
+        <a href="{{ route('student.league') }}" class="sd-league xl-tier-{{ $lg['key'] }}">
+            <span class="sd-league-ic" aria-hidden="true">{!! icon('shield') !!}</span>
+            <span class="sd-league-main">
+                <small>{{ __(':league League', ['league' => __($lg['name'])]) }}</small>
+                <b>{{ num($xp['xp']) }} <em>XP</em></b>
+                <span>{{ $xp['rank'] ? __('#:rank of :n this week', ['rank' => num($xp['rank']), 'n' => num($xp['members'])]) : __('Earn XP this week to get a rank') }}</span>
+            </span>
+            @if ($lg['next'])
+                <span class="sd-league-bar" role="img" aria-label="{{ __(':n XP to :league', ['n' => num($lg['to_next']), 'league' => __($lg['next_name'])]) }}"><span style="width: {{ $lg['pct'] }}%"></span></span>
+            @endif
+        </a>
+    @endif
     @if ($in['streak'])
         <a href="{{ Route::has('student.streak') ? route('student.streak') : '#' }}" class="sd-streak {{ $in['streak']['active_today'] ? 'is-on' : '' }}">
             <span class="sd-flame" aria-hidden="true">{!! icon('zap') !!}</span>
@@ -92,6 +107,7 @@
             </span>
         </a>
     @endif
+    </div>
 </div>
 
 {{-- Today's live class --}}

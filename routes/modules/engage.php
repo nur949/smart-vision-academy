@@ -15,6 +15,7 @@ Route::prefix('my')->name('student.')->middleware(['auth', 'student'])->group(fu
     Route::get('achievements', [StudentEngageController::class, 'achievements'])->name('achievements');
     Route::get('achievements/certificates/{certificate}', [StudentEngageController::class, 'certificate'])->name('course-certificate');
     Route::get('streak', [StudentEngageController::class, 'streak'])->name('streak');
+    Route::get('league', [StudentEngageController::class, 'league'])->name('league');
     Route::get('notes', [StudentEngageController::class, 'notes'])->name('notes');
     Route::get('notes/print', [StudentEngageController::class, 'notes'])->name('notes.print');
     Route::post('lessons/{lesson}/notes', [StudentEngageController::class, 'storeNote'])->name('notes.store')->middleware('throttle:30,1');

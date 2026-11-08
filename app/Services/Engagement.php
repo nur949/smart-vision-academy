@@ -16,6 +16,7 @@ class Engagement
     {
         rescue(function () use ($user, $lesson) {
             Streak::touch($user);
+            Xp::award($user, 'lesson', (string) $lesson->id, Xp::POINTS['lesson']);
             Badges::evaluate($user, ['lessons_completed', 'course_progress']);
             CourseCertificates::checkUser($user, $lesson->module?->course_id);
         });
@@ -29,6 +30,7 @@ class Engagement
         rescue(function () use ($attempt) {
             $user = $attempt->user;
             Streak::touch($user);
+            Xp::award($user, 'exam', (string) $attempt->id, Xp::examPoints($attempt->percentage !== null ? (float) $attempt->percentage : null, (bool) $attempt->exam->is_practice));
             if ($attempt->exam->is_practice) {
                 return;
             }
@@ -39,11 +41,21 @@ class Engagement
         });
     }
 
-    public static function questionAnswered(?User $user): void
+    /** A question-bank or daily-set MCQ; XP only when the question is known. */
+    public static function questionAnswered(?User $user, ?int $questionId = null, bool $correct = false, string $xpPrefix = 'q'): void
     {
-        rescue(function () use ($user) {
+        rescue(function () use ($user, $questionId, $correct, $xpPrefix) {
             Streak::touch($user);
+            if ($questionId) {
+                Xp::mcqAnswered($user, $questionId, $correct, $xpPrefix);
+            }
             Badges::evaluate($user, ['qb_answered']);
         });
+    }
+
+    public static function dailyQuestionAnswered(User $user, string $date, bool $correct): void
+    {
+        self::questionAnswered($user);
+        rescue(fn () => Xp::award($user, 'daily', $date, Xp::POINTS['daily_question'] + ($correct ? Xp::POINTS['daily_question_correct'] : 0)));
     }
 }

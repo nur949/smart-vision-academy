@@ -138,3 +138,20 @@ html[data-theme="light"] body .sd-tag { color: #1D4ED8; }
 }
 @media (prefers-reduced-motion: reduce) { .sd-subj .caret { transition: none; } }
 @media (max-width: 639px) { .sd-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; } .sd-q { padding: 8px 2px; } }
+
+/* League card beside the streak; tier colours come from the xl-tier-* classes. */
+.sd-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.sd-league { --xl: #D08A4E; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--xl) 50%, transparent); border-radius: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--xl) 16%, transparent), transparent 75%); color: var(--ph-text); }
+.sd-league:hover { color: var(--ph-text); border-color: var(--xl); }
+.sd-league.xl-tier-silver { --xl: #AEB8C8; }
+.sd-league.xl-tier-gold { --xl: #F5B83D; }
+.sd-league.xl-tier-platinum { --xl: #5CC8E8; }
+.sd-league.xl-tier-diamond { --xl: #C084FC; }
+.sd-league-ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--xl) 22%, transparent); color: var(--xl); }
+.sd-league-main { display: grid; gap: 2px; min-width: 0; }
+.sd-league-main small { color: var(--ph-muted); font-size: .78rem; }
+.sd-league-main b { font-size: 1.4rem; color: var(--ph-ink); line-height: 1.1; }
+.sd-league-main b em { font-style: normal; font-size: .82rem; font-weight: 700; color: var(--xl); }
+.sd-league-main > span { font-size: .8rem; color: var(--ph-text); }
+.sd-league-bar { grid-column: 1 / -1; display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--ph-surface2); overflow: hidden; }
+.sd-league-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--xl); }

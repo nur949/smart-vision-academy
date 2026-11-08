@@ -88,7 +88,8 @@ class DailyMcq
             return $out;
         }
 
-        $result = DB::transaction(function () use ($user, $date, $ids, $questionId, $option) {
+        $fresh = false;
+        $result = DB::transaction(function () use ($user, $date, $ids, $questionId, $option, &$fresh) {
             $row = DailyMcqResult::where('user_id', $user->id)->whereDate('date', $date)->lockForUpdate()->first()
                 ?? DailyMcqResult::create(['user_id' => $user->id, 'date' => $date, 'total' => count($ids), 'answers' => []]);
             $answers = $row->answers ?? [];
@@ -97,11 +98,15 @@ class DailyMcq
                 $correct = Question::whereIn('id', array_map('intval', array_keys($answers)))->pluck('correct_option', 'id');
                 $score = collect($answers)->filter(fn ($picked, $id) => (int) $picked === (int) ($correct[(int) $id] ?? -1))->count();
                 $row->forceFill(['answers' => $answers, 'score' => $score, 'total' => count($ids)])->save();
+                $fresh = true;
             }
 
             return $row;
         });
         $kept = (int) $result->answers[(string) $questionId];
+        if ($fresh) {
+            \App\Services\Engagement::questionAnswered($user, $questionId, $kept === (int) $q->correct_option, 'd');
+        }
 
         return ['picked' => $kept, 'is_correct' => $kept === (int) $q->correct_option, 'score' => $result->score, 'answered' => count($result->answers)] + $out;
     }

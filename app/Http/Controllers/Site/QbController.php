@@ -734,7 +734,7 @@ class QbController extends Controller
             DB::table('qb_reads')->updateOrInsert(['user_id' => $user->id, 'question_id' => $question->id], ['created_at' => now()]);
             // Time comes from the page heartbeat (studyPing); counting it here as well would double it.
             QbStudyLog::track($user->id, 0, 1, $correct ? 1 : 0);
-            \App\Services\Engagement::questionAnswered($user);
+            \App\Services\Engagement::questionAnswered($user, $question->id, $correct);
         }
 
         return response()->json([

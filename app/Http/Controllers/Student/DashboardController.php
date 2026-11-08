@@ -55,8 +55,10 @@ class DashboardController extends Controller
         $analytics = Analytics::forUser($user);
         $range = in_array($request->integer('range'), \App\Services\StudentInsights::RANGES, true) ? $request->integer('range') : 7;
         $insights = \App\Services\StudentInsights::build($user, $range);
+        // The league card is extra: a failure there must not take the dashboard down.
+        $xp = rescue(fn () => \App\Services\Xp::summary($user), null, false);
 
-        return view('student.dashboard', compact('user', 'enrollments', 'active', 'upcomingLive', 'todayLive', 'exams', 'notices', 'attempts', 'stats', 'analytics', 'insights'));
+        return view('student.dashboard', compact('user', 'enrollments', 'active', 'upcomingLive', 'todayLive', 'exams', 'notices', 'attempts', 'stats', 'analytics', 'insights', 'xp'));
     }
 
     public function editEnrollment(Request $request, Enrollment $enrollment)

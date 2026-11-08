@@ -7,14 +7,17 @@ use App\Models\CourseCertificate;
 use App\Models\Lesson;
 use App\Models\LessonNote;
 use App\Models\StudyDay;
+use App\Models\User;
 use App\Services\Badges;
 use App\Services\CourseCertificates;
 use App\Services\Streak;
+use App\Services\Xp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
-/** Achievements, course certificates, study streak and lesson notes. */
+/** Achievements, course certificates, study streak, XP league and lesson notes. */
 class EngageController extends Controller
 {
     public function achievements(Request $request)
@@ -37,6 +40,19 @@ class EngageController extends Controller
         abort_unless($certificate->user_id === $request->user()->id, 404);
 
         return view('student.engage.certificate', ['cert' => $certificate->load('course', 'enrollment.batch')]);
+    }
+
+    /** This week's race in the student's league, the league ladder and how XP is earned. */
+    public function league(Request $request)
+    {
+        $user = $request->user();
+        $me = Xp::summary($user);
+        $race = Xp::race($me['league']['key']);
+        $top = array_slice($race['rows'], 0, 50);
+        $people = User::whereIn('id', array_column($top, 'user_id'))->get(['id', 'name', 'avatar'])->keyBy('id');
+        $recent = DB::table('xp_events')->where('user_id', $user->id)->latest('created_at')->limit(10)->get();
+
+        return view('student.engage.league', compact('me', 'top', 'people', 'recent'));
     }
 
     public function streak(Request $request)

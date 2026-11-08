@@ -805,6 +805,11 @@ html[data-theme="light"] .eg-del:hover { border-color: var(--ph-line2, rgba(56, 
 html[data-theme="light"] .eg-lesson h3 a:hover { color: var(--ph-link, #640073); }
 html[data-theme="light"] .eg-lesson li { border-top: 1px solid var(--ph-line, rgba(56, 0, 115, 0.16)); }
 html[data-theme="light"] .eg-lesson li .t { color: var(--ph-link, #640073); }
+html[data-theme="light"] .xl-tier-silver { --xl: #374151; }
+html[data-theme="light"] .xl-tier-diamond { --xl: #3F037B; }
+html[data-theme="light"] .xl-row.is-top .xl-rank { color: #E9A00C; }
+html[data-theme="light"] .xl-earn b { color: #24A676; }
+html[data-theme="light"] .xl-event b { color: #24A676; }
 
 /* mod-exampro.css */
 html[data-theme="light"] .ep-mine { background: var(--ph-surface, #000000); }
@@ -953,6 +958,8 @@ html[data-theme="light"] .sd-tag { background: rgba(96, 165, 250, 0.14); color: 
 html[data-theme="light"] .sd-subj b.bad { color: #E80D33; }
 html[data-theme="light"] .sd-subj-d .bad { color: #E80D33; }
 html[data-theme="light"] .sd-act-r em { background: rgba(34, 197, 94, 0.14); }
+html[data-theme="light"] .sd-league.xl-tier-silver { --xl: #374151; }
+html[data-theme="light"] .sd-league.xl-tier-diamond { --xl: #3F037B; }
 
 /* mod-teachers.css */
 

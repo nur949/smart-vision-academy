@@ -64,7 +64,7 @@ class EngageController extends Controller
             $chosen = (int) $row->chosen;
             if ($row->wasRecentlyCreated) {
                 DailyQuestion::forgetStats();
-                Engagement::questionAnswered($user);
+                Engagement::dailyQuestionAnswered($user, $date, (bool) $row->correct);
             }
         } else {
             $key = 'engage_dq.'.$date;

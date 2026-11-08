@@ -9,6 +9,7 @@
             ['qb.fast', ['qb.fast*', 'practice.*'], 'play-circle', __('Practice'), false],
             ['qb.hub', ['qb.hub', 'qb.paper', 'qb.paper.*', 'qb.institution*', 'qb.post*', 'qb.subject*', 'qb.models'], 'zap', __('Question Bank'), false],
             ['engage.leaderboard', ['engage.leaderboard*'], 'bar-chart', __('Leaderboard'), false],
+            ['student.league', ['student.league'], 'shield', __('My league'), true],
             ['exams.index', ['exams.*'], 'timer', __('Exams'), false],
             ['books.index', ['books.*'], 'book', __('Books'), false],
             ['qb.gk', ['qb.gk', 'gk.*'], 'grid', __('GK & Affairs'), false],
