@@ -316,3 +316,12 @@ html body .stu-acct-btn { width: 44px; padding: 0; justify-content: center; bord
   .ol-qr { width: 180px; height: 180px; }
   .ol-act { justify-content: center; }
 }
+
+/* Header search: the field has no box of its own in any state; focus shows on the rounded wrapper. */
+html body .tn-search-box input,
+html body .tn-search-box input:hover,
+html body .tn-search-box input:focus,
+html body .tn-search-box input:focus-visible { border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; -webkit-appearance: none; appearance: none; }
+html body .tn-search-box input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px transparent inset !important; transition: background-color 9999s; }
+html body .tn-search-box input::-webkit-search-decoration, html body .tn-search-box input::-webkit-search-cancel-button { -webkit-appearance: none; }
+html body .tn-search-box:focus-within { border-color: var(--ph-magenta); box-shadow: 0 0 0 3px rgba(225, 28, 242, .14); }
