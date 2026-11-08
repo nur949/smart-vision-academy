@@ -147,6 +147,15 @@ class User extends Authenticatable
             ->when($batchId, fn ($q) => $q->where('batch_id', $batchId))->exists();
     }
 
+    /** Share of the profile fields filled in, for the "N% completed" nudge in the account menu. */
+    public function profileCompletion(): int
+    {
+        $fields = ['name', 'email', 'phone', 'avatar', 'gender', 'date_of_birth', 'institution', 'district', 'address'];
+        $filled = count(array_filter($fields, fn ($f) => filled($this->getAttribute($f))));
+
+        return (int) round($filled / count($fields) * 100);
+    }
+
     public function avatarUrl(): ?string
     {
         return media($this->avatar);

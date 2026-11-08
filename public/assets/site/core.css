@@ -335,3 +335,15 @@ html body .tn-search-box:focus-within { border-color: var(--ph-magenta); box-sha
 .imp-bar button:hover { background: rgba(255, 255, 255, .12); }
 .imp-bar { min-height: 50px; }
 body:has(.imp-bar) .stu-side, body:has(.imp-bar) .adm-side { top: 50px; }
+
+/* Account menu: balance and plan chips under the name, group dividers and item tags. */
+.nb-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.nb-chip { display: inline-flex; align-items: center; padding: .1rem .5rem; border-radius: 5px; font-size: .72rem; font-weight: 700; line-height: 1.5; color: #fff; }
+.nb-chip:hover { color: #fff; filter: brightness(1.08); }
+.nb-chip-green { background: #15803d; }
+.nb-chip-red { background: #dc2626; }
+.nb-chip-brand { background: linear-gradient(90deg, #E11CF2, #8A2BF5); }
+.nb-sep { display: block; height: 1px; margin: 6px 16px; background: var(--ph-line, #eef0f3); }
+.nb-tag { font-style: normal; font-size: .7rem; font-weight: 700; line-height: 1.5; padding: .05rem .45rem; border-radius: 9px; color: #fff; white-space: nowrap; }
+.nb-tag-red { margin-left: auto; background: #dc2626; }
+.nb-tag-count { margin-left: 4px; background: #E11CF2; }

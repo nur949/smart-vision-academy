@@ -1792,5 +1792,11 @@
     "No XP yet.": "এখনো কোনো XP নেই।",
     "Activity": "কার্যক্রম",
     "#:rank of :n this week": "এই সপ্তাহে :n জনের মধ্যে #:rank",
-    "Earn XP this week to get a rank": "এই সপ্তাহে XP পেলে র‍্যাংক পাবে"
+    "Earn XP this week to get a rank": "এই সপ্তাহে XP পেলে র‍্যাংক পাবে",
+    "Credit balance": "ক্রেডিট ব্যালান্স",
+    "Pro plan": "প্রো প্ল্যান",
+    "No plan": "কোনো প্ল্যান নেই",
+    ":n% completed": ":n% সম্পন্ন",
+    "Referrals and rewards": "রেফারেল ও রিওয়ার্ড",
+    "Mistake Vault": "ভুলের তালিকা"
 }
