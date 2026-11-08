@@ -347,3 +347,18 @@ body:has(.imp-bar) .stu-side, body:has(.imp-bar) .adm-side { top: 50px; }
 .nb-tag { font-style: normal; font-size: .7rem; font-weight: 700; line-height: 1.5; padding: .05rem .45rem; border-radius: 9px; color: #fff; white-space: nowrap; }
 .nb-tag-red { margin-left: auto; background: #dc2626; }
 .nb-tag-count { margin-left: 4px; background: #E11CF2; }
+
+/* Career page goal cards with a photo on top; the icon sits on the photo's lower edge. */
+.sv-service.sv-card-img { padding: 0; gap: 0; overflow: hidden; }
+.sv-card-img .sv-media { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--ph-surface2, #f1f1f5); }
+.sv-card-img .sv-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; transform: scale(1.001); transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.sv-card-img .sv-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10, 1, 24, .55)); pointer-events: none; }
+.sv-card-img:hover .sv-media img { transform: scale(1.05); }
+.sv-card-img .sv-body { position: relative; display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 30px 22px 22px; }
+.sv-card-img .sv-ic { position: absolute; top: -24px; left: 22px; width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .55); }
+.sv-card-img h2 a { color: inherit; }
+.sv-card-img h2 a:hover { color: var(--ph-link, #E11CF2); }
+.sv-card-img p { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .sv-card-img .sv-media img { transition: none; } .sv-card-img:hover .sv-media img { transform: none; } }
+@media (max-width: 575.98px) { .sv-card-img .sv-body { padding: 28px 18px 18px; } .sv-card-img .sv-ic { left: 18px; } }
+.pg-info .sv-card-img .sv-ic { background: linear-gradient(135deg, #E11CF2, #8A2BF5); color: #fff; border: 0; }

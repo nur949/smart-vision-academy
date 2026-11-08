@@ -10,12 +10,22 @@
     <div class="container">
         @if ($services->isNotEmpty())
             <div class="sv-services">
+                @php
+                    // A photo per goal until staff upload their own in Admin > Services.
+                    $svPhotos = ['career' => 'uploads/seed/career/career-nursing-cv.webp', 'higher_education' => 'uploads/seed/career/career-post-basic-pathway.webp', 'research' => 'uploads/seed/career/career-research-proposal.webp'];
+                @endphp
                 @foreach ($services as $s)
-                    <article class="sv-service sv-{{ $s->group }}">
-                        <span class="sv-ic">{!! icon($s->icon ?: 'compass') !!}</span>
-                        <h2>{{ $s->title }}</h2>
-                        <p>{{ $s->excerpt }}</p>
-                        <div class="sv-actions"><a href="{{ $s->url() }}" class="btn btn-outline btn-sm">{{ __('View details') }}</a><a href="{{ $s->url() }}#enquiry" class="btn btn-primary btn-sm">{{ __('Request guidance') }}</a></div>
+                    @php $svImg = media($s->image ?: ($svPhotos[$s->group] ?? null)); @endphp
+                    <article class="sv-service sv-card-img sv-{{ $s->group }}">
+                        <a href="{{ $s->url() }}" class="sv-media" tabindex="-1" aria-hidden="true">
+                            @if ($svImg)<img src="{{ $svImg }}" alt="" width="640" height="360" loading="lazy" decoding="async">@endif
+                        </a>
+                        <div class="sv-body">
+                            <span class="sv-ic">{!! icon($s->icon ?: 'compass') !!}</span>
+                            <h2><a href="{{ $s->url() }}">{{ $s->title }}</a></h2>
+                            <p>{{ $s->excerpt }}</p>
+                            <div class="sv-actions"><a href="{{ $s->url() }}" class="btn btn-outline btn-sm">{{ __('View details') }}</a><a href="{{ $s->url() }}#enquiry" class="btn btn-primary btn-sm">{{ __('Request guidance') }}</a></div>
+                        </div>
                     </article>
                 @endforeach
             </div>
