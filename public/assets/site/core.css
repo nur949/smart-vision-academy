@@ -363,3 +363,4 @@ body:has(.imp-bar) .stu-side, body:has(.imp-bar) .adm-side { top: 50px; }
 @media (max-width: 575.98px) { .sv-card-img .sv-body { padding: 28px 18px 18px; } .sv-card-img .sv-ic { left: 18px; } }
 .pg-info .sv-card-img .sv-ic { background: linear-gradient(135deg, #E11CF2, #8A2BF5); color: #fff; border: 0; }
 html[data-theme="light"] .pg-info .sv-card-img .sv-ic, html .pg-info .sv-card-img .sv-ic { background: linear-gradient(135deg, #E11CF2, #8A2BF5); color: #fff; border: 0; }
+.tn-nav .drop.drop-wide.drop-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(520px, 92vw); }

@@ -210,14 +210,21 @@
         <nav class="tn-nav" aria-label="{{ __('Main menu') }}">
             <div class="nav-item has-drop">
                 <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}">{{ __('Coaching') }} {!! icon('chevron-down', 'icon caret') !!}</a>
-                <div class="drop">
-                    <a href="{{ route('courses.index') }}">{!! icon('grid') !!} {{ __('All courses') }}</a>
-                    @foreach ($navCategories ?? [] as $cat)
-                        <a href="{{ route('courses.index', ['category' => $cat->slug]) }}">{!! icon($cat->icon ?? 'graduation') !!} {{ $cat->label() }}</a>
-                    @endforeach
-                    <a href="{{ route('courses.index', ['programme' => 'post-basic']) }}">{!! icon('layers') !!} {{ __('Post Basic') }}</a>
-                    @if ($navCoaching)<span class="drop-sep"></span>@endif
-                    @foreach ($navCoaching as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
+                <div class="drop drop-wide drop-2">
+                    <div class="drop-col">
+                        <span class="drop-h">{{ __('Courses') }}</span>
+                        <a href="{{ route('courses.index') }}">{!! icon('grid') !!} {{ __('All courses') }}</a>
+                        @foreach ($navCategories ?? [] as $cat)
+                            <a href="{{ route('courses.index', ['category' => $cat->slug]) }}">{!! icon($cat->icon ?? 'graduation') !!} {{ $cat->label() }}</a>
+                        @endforeach
+                        <a href="{{ route('courses.index', ['programme' => 'post-basic']) }}">{!! icon('layers') !!} {{ __('Post Basic') }}</a>
+                    </div>
+                    @if ($navCoaching)
+                        <div class="drop-col">
+                            <span class="drop-h">{{ __('Plan and join') }}</span>
+                            @foreach ($navCoaching as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
@@ -241,13 +248,24 @@
             </div>
             <div class="nav-item has-drop">
                 <a href="{{ route('jobs.index') }}" class="nav-link {{ request()->routeIs('jobs.*', 'examcal.*', 'govnotice.*', 'salary.*', 'abroad.*') ? 'active' : '' }}">{{ __('nav.jobs') }} {!! icon('chevron-down', 'icon caret') !!}</a>
-                <div class="drop">
-                    @foreach ($navJobs as [$r, $ic, $label])
-                        @if ($loop->index === 6)<span class="drop-sep"></span>@endif
-                        <a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>
-                        @if ($r === 'jobs.index' && $navJobSectors)
-                            @foreach ($navJobSectors as [$href, $sic, $slabel])<a href="{{ $href }}">{!! icon($sic) !!} {{ __($slabel) }}</a>@endforeach
-                            <span class="drop-sep"></span>
+                @php
+                    // Three columns: finding a job, the student's own job search, then guides and notices.
+                    $jobCols = [
+                        'Find a job' => array_values(array_filter($navJobs, fn ($l) => $l[0] === 'jobs.index')),
+                        'My job search' => array_values(array_filter($navJobs, fn ($l) => in_array($l[0], ['jobs.saved', 'jobs.tracker', 'jobs.resources', 'employers.index', 'employer.register'], true))),
+                        'Guides and notices' => array_values(array_filter($navJobs, fn ($l) => in_array($l[0], ['examcal.index', 'govnotice.index', 'salary.index', 'abroad.index'], true))),
+                    ];
+                @endphp
+                <div class="drop drop-wide">
+                    @foreach ($jobCols as $heading => $links)
+                        @if ($links || ($heading === 'Find a job' && $navJobSectors))
+                            <div class="drop-col">
+                                <span class="drop-h">{{ __($heading) }}</span>
+                                @foreach ($links as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
+                                @if ($heading === 'Find a job')
+                                    @foreach ($navJobSectors as [$href, $sic, $slabel])<a href="{{ $href }}">{!! icon($sic) !!} {{ __($slabel) }}</a>@endforeach
+                                @endif
+                            </div>
                         @endif
                     @endforeach
                 </div>
