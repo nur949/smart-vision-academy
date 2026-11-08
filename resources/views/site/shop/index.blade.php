@@ -13,10 +13,16 @@
 <section class="pub-banner">
     <div class="container">
         <nav class="tl-crumbs light"><a href="{{ route('home') }}">{{ __('Home') }}</a>{!! icon('chevron-right') !!}@if ($category)<a href="{{ route('books.index') }}">{{ __('Publications') }}</a>{!! icon('chevron-right') !!}<span>{{ $category->label() }}</span>@else<span>{{ __('Publications') }}</span>@endif</nav>
-        <h1>{{ __('Smart Vision Publications') }}</h1>
-        <p>{{ __('Nursing and midwifery books. Browse by your goal.') }}</p>
+        <div class="pub-head">
+            @if (setting('publications_logo'))<img src="{{ media(setting('publications_logo')) }}" alt="Smart Vision Publication" class="pub-mark" width="120" height="90">@endif
+            <div>
+                <h1>{{ __('Smart Vision Publications') }}</h1>
+                <p>{{ __('Nursing and midwifery books. Browse by your goal.') }}</p>
+            </div>
+        </div>
     </div>
 </section>
+@unless ($category)@include('site.partials.brand-banner', ['key' => 'publications_banner', 'alt' => 'Smart Vision Prokashoni', 'height' => 544])@endunless
 
 <section class="tl-body" id="list-region" x-data="ajaxRegion" :class="busyClass">
     <div class="container">

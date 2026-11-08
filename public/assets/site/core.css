@@ -255,3 +255,26 @@ html[data-theme="light"] body :is(.tl-chips, .tl-subchips, .ml-chips) a.active b
 .stu-guest-cta .btn { min-height: 42px; justify-content: center; }
 .stu-acct-pop .nb-guest-acts { padding: 8px 12px 12px; }
 html[data-theme="light"] .stu-body { color-scheme: light; }
+
+/* Client brand banners (Site settings), publications mark, and the contact page QR codes. */
+.brand-banner { padding: 24px 0 0; }
+.brand-banner img { display: block; width: 100%; height: auto; border: 1px solid var(--ph-line); border-radius: 8px; }
+.pub-head { display: flex; align-items: center; gap: 18px; }
+.pub-head h1 { margin-bottom: 4px; }
+.pub-mark { flex-shrink: 0; width: 96px; height: auto; padding: 6px; border-radius: 8px; background: #fff; }
+@media (max-width: 640px) { .pub-mark { width: 64px; } .pub-head { gap: 12px; } }
+.ct-qr-sec { padding: 48px 0; }
+.ct-qr-sec .ml-head p { margin: 4px 0 0; color: var(--ph-muted); }
+.ct-qr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .ct-qr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .ct-qr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ct-qr { display: grid; justify-items: center; gap: 10px; padding: 16px 12px; border: 1px solid var(--ph-line2); border-radius: 8px; background: var(--ph-surface); color: var(--ph-text); text-align: center; transition: border-color .15s ease; }
+.ct-qr:hover { border-color: var(--ph-magenta); }
+.ct-qr img { width: 140px; height: 140px; padding: 8px; border-radius: 6px; background: #fff; }
+.ct-qr span { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 600; color: var(--ph-ink); line-height: 1.4; }
+.ct-qr span .icon { width: 16px; height: 16px; flex-shrink: 0; }
+/* The new logo carries a two-line tagline, so it needs more height than the old wordmark. */
+.site-header .brand-logo-full, .tn .brand-logo-full { height: 62px; margin-left: 0; }
+@media (max-width: 640px) { html body .site-header .brand-logo-full, html body .tn .brand-logo-full { height: 46px; } }
+.site-footer .brand-logo-full { height: 72px; }
+.stu-brand .brand-logo-full { height: 44px; }

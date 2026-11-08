@@ -5,6 +5,7 @@
 
 @section('content')
 @include('site.partials.page-hero', ['crumbs' => ['About' => null], 'kicker' => 'About Smart Vision Academy', 'title' => setting('about_title', 'An academy built *by nurses, for nurses*'), 'text' => setting('about_intro', 'Institution, coaching and publications working together so every nursing and midwifery student can prepare with confidence.')])
+@include('site.partials.brand-banner', ['key' => 'about_banner', 'alt' => 'Smart Vision Academy: publications, coaching, higher education guidance, research and training'])
 
 <section class="section">
     <div class="container split">

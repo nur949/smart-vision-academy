@@ -11,6 +11,7 @@
         <p>{{ $category?->description ?: __('Choose a course for your exam. Every course has live classes, recordings, lecture sheets and tests.') }}</p>
     </div>
 </section>
+@unless ($category)@include('site.partials.brand-banner', ['key' => 'coaching_banner', 'alt' => 'Smart Vision Nursing Coaching'])@endunless
 
 <section class="tl-body" id="list-region" x-data="ajaxRegion" :class="busyClass">
     <div class="container">

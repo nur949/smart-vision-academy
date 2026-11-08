@@ -70,6 +70,10 @@
     <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(['@'.'context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $siteName, 'url' => url('/'), 'logo' => logo_url(), 'email' => setting('email'), 'telephone' => setting('phone'), 'address' => setting('address')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
 <body class="@yield('body_class') lang-{{ app()->getLocale() }}" @auth data-signed-in @endauth>
+@php
+    // The coaching WhatsApp Business link wins; otherwise a plain number opens a chat.
+    $waLink = setting('whatsapp_coaching_link') ?: (setting('whatsapp') ? 'https://wa.me/'.preg_replace('/\D/', '', setting('whatsapp')) : null);
+@endphp
 <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
 
 @php
@@ -139,8 +143,8 @@
     <div class="container tn-inner">
         <a href="{{ route('home') }}" class="brand" aria-label="{{ $siteName }}">
             @if (logo_url())
-                <img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full logo-on-light" width="924" height="264">
-                @if (setting('logo_light'))<img src="{{ media(setting('logo_light')) }}" alt="" class="brand-logo-full logo-on-dark" width="924" height="264" aria-hidden="true">@endif
+                <img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full logo-on-light" width="900" height="398">
+                @if (setting('logo_light'))<img src="{{ media(setting('logo_light')) }}" alt="" class="brand-logo-full logo-on-dark" width="900" height="398" aria-hidden="true">@endif
             @else
                 <span class="brand-mark" aria-hidden="true"><span></span></span>
                 <span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>
@@ -311,7 +315,7 @@
     <div class="drawer-backdrop" data-drawer-close></div>
     <aside class="drawer-panel" role="dialog" aria-label="{{ __('Menu') }}">
         <div class="drawer-head">
-            @if (logo_url())<img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="924" height="264" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
+            @if (logo_url())<img src="{{ logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full" width="900" height="398" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
             <button type="button" class="icon-btn" data-drawer-close aria-label="{{ __('Close menu') }}">{!! icon('x') !!}</button>
         </div>
         <form action="{{ route('search') }}" method="GET" class="drawer-search">{!! icon('search') !!}<input type="search" name="q" placeholder="{{ __('Search courses...') }}" aria-label="{{ __('Search courses...') }}"></form>
@@ -376,7 +380,7 @@
         <div class="tf-grid">
             <div class="tf-about">
                 <a href="{{ route('home') }}" class="brand">
-                    @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full tf-logo-dark" width="924" height="264" loading="lazy"><img src="{{ logo_url() }}" alt="" aria-hidden="true" class="brand-logo-full tf-logo-light" width="924" height="264" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
+                    @if (logo_url())<img src="{{ media(setting('logo_light')) ?: logo_url() }}" alt="{{ $siteName }}" class="brand-logo-full tf-logo-dark" width="900" height="398" loading="lazy"><img src="{{ logo_url() }}" alt="" aria-hidden="true" class="brand-logo-full tf-logo-light" width="900" height="398" loading="lazy">@else<span class="brand-text"><strong>{{ setting('site_short_name', 'Smart Vision') }}</strong><small>Academy</small></span>@endif
                 </a>
                 <p>{{ __('Nursing admission and health job preparation, everything in one platform.') }}</p>
                 {{-- App badges appear only once a real store link is set in Site settings. --}}
@@ -417,10 +421,10 @@
                     <p class="tf-branch">{!! icon('building') !!} <span><b>{{ is_bn() && $fb['name_bn'] ? $fb['name_bn'] : $fb['name'] }}</b>@if ($fb['phone']) · <a href="{{ phone_href($fb['phone']) }}">{{ phone_display($fb['phone']) }}</a>@endif</span></p>
                 @endforeach
                 <div class="socials">
-                    @foreach (['facebook' => 'facebook', 'youtube' => 'youtube', 'linkedin' => 'linkedin'] as $key => $ic)
+                    @foreach (['facebook' => 'facebook', 'facebook_publications' => 'facebook', 'youtube' => 'youtube', 'linkedin' => 'linkedin'] as $key => $ic)
                         @if (setting($key))<a href="{{ setting($key) }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($key) }}">{!! icon($ic) !!}</a>@endif
                     @endforeach
-                    @if (setting('whatsapp'))<a href="https://wa.me/{{ preg_replace('/\D/', '', setting('whatsapp')) }}" target="_blank" rel="noopener" aria-label="WhatsApp">{!! icon('whatsapp') !!}</a>@endif
+                    @if ($waLink)<a href="{{ $waLink }}" target="_blank" rel="noopener" aria-label="WhatsApp">{!! icon('whatsapp') !!}</a>@endif
                 </div>
             </div>
         </div>
@@ -445,7 +449,7 @@
 
 <div class="tn-float">
     @if (setting('phone'))<a href="tel:{{ preg_replace('/[^\d+]/', '', setting('phone')) }}" class="tn-float-call" aria-label="{{ __('Call us') }}">{!! icon('phone') !!}</a>@endif
-    @if (setting('whatsapp'))<a href="https://wa.me/{{ preg_replace('/\D/', '', setting('whatsapp')) }}" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp">{!! icon('whatsapp') !!}</a>@endif
+    @if ($waLink)<a href="{{ $waLink }}" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp">{!! icon('whatsapp') !!}</a>@endif
 </div>
 
 @include('site.grow.partials.wa-prompt')
