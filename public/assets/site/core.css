@@ -362,3 +362,4 @@ body:has(.imp-bar) .stu-side, body:has(.imp-bar) .adm-side { top: 50px; }
 @media (prefers-reduced-motion: reduce) { .sv-card-img .sv-media img { transition: none; } .sv-card-img:hover .sv-media img { transform: none; } }
 @media (max-width: 575.98px) { .sv-card-img .sv-body { padding: 28px 18px 18px; } .sv-card-img .sv-ic { left: 18px; } }
 .pg-info .sv-card-img .sv-ic { background: linear-gradient(135deg, #E11CF2, #8A2BF5); color: #fff; border: 0; }
+html[data-theme="light"] .pg-info .sv-card-img .sv-ic, html .pg-info .sv-card-img .sv-ic { background: linear-gradient(135deg, #E11CF2, #8A2BF5); color: #fff; border: 0; }
