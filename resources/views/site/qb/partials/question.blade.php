@@ -5,6 +5,11 @@
     $isRead = in_array($q->id, $reads ?? [], true);
     $letters = is_bn() ? \App\Models\Question::LETTERS_BN : \App\Models\Question::LETTERS;
     $sourceList = isset($sources) ? ($sources[$q->id] ?? collect()) : ($q->relationLoaded('papers') ? $q->papers : collect());
+    // One chip per source paper; papers that read the same ("BPSC 2024 · Prelim") share one chip.
+    $sourceChips = $sourceList->unique('id')->unique(fn ($src) => $src->sourceLabel())->values();
+    // On a paper page the list leaves out the paper itself, so it counts once more.
+    $examCount = $sourceList->unique('id')->count() + (isset($paper) ? 1 : 0);
+    $stat = $qStats[$q->id] ?? null;
     // Answers are fetched on demand so they never sit in the page source.
     $answerUrl = route('qb.answer', ['question' => $q] + (isset($paper) ? ['paper' => $paper->slug] : []));
     $marks = $q->pivot->marks ?? $q->marks;
@@ -24,6 +29,7 @@
             @if ($q->image)<img src="{{ media($q->image) }}" alt="" loading="lazy" class="qb-q-img">@endif
         </div>
         @if (! $q->isMcq() && (float) $marks > 0)<span class="qb-q-marks">{{ __(':n marks', ['n' => num((float) $marks)]) }}</span>@endif
+        @if ($examCount > 1)<span class="qb-q-seen" title="{{ __('Asked in :n exams', ['n' => num($examCount)]) }}">{!! icon('history') !!} {{ __(':n exams', ['n' => num($examCount)]) }}</span>@endif
         <span class="qb-origin qb-origin-{{ $q->origin }}">{{ __($q->originLabel()) }}</span>
     </div>
 
@@ -40,6 +46,14 @@
         @if ($canPick)<div class="qb-pick-fb" hidden aria-live="polite"></div>@endif
     @endif
 
+    @if ($sourceChips->isNotEmpty())
+        <div class="qb-sources">
+            <span>{!! icon('history') !!} {{ isset($paper) ? __('Also in') : __('Asked in') }}</span>
+            @foreach ($sourceChips->take(6) as $src)<a href="{{ route('qb.paper', $src->slug) }}" class="qb-src" title="{{ $src->label() }}">{{ $src->sourceLabel() }}</a>@endforeach
+            @if ($sourceChips->count() > 6)<span class="qb-src-more">+{{ num($sourceChips->count() - 6) }}</span>@endif
+        </div>
+    @endif
+
     <div class="qb-q-foot">
         <div class="qb-q-tools">
             @unless ($answersHidden ?? false)<button type="button" class="qb-tool qb-show" data-show-answer>{!! icon('eye') !!} <span>{{ __('Show answer') }}</span></button>@endunless
@@ -50,12 +64,11 @@
             @endauth
             <button type="button" class="qb-tool" data-report="{{ route('qb.report', $q) }}" aria-label="{{ __('Report an error') }}">{!! icon('flag') !!}</button>
         </div>
-        @if ($sourceList->isNotEmpty())
-            <div class="qb-sources">{!! icon('history') !!} {{ __('Also in:') }}
-                @foreach ($sourceList->take(4) as $src)<a href="{{ route('qb.paper', $src->slug) }}">{{ $src->year ?: \Illuminate\Support\Str::limit($src->title_en ?: $src->title, 28) }}</a>@endforeach
-                @if ($sourceList->count() > 4)<span>+{{ num($sourceList->count() - 4) }}</span>@endif
-            </div>
-        @endif
+        <div class="qb-q-meta">
+            @if ($stat && $stat['reads'])<span title="{{ __('Read by :n learners', ['n' => num($stat['reads'])]) }}">{!! icon('eye') !!} {{ num($stat['reads']) }}</span>@endif
+            @if ($stat && $stat['answered'] && ! ($answersHidden ?? false))<span title="{{ __(':n answered in practice, :p% correct', ['n' => num($stat['answered']), 'p' => num((int) round($stat['correct'] / $stat['answered'] * 100))]) }}">{!! icon('bar-chart') !!} {{ num((int) round($stat['correct'] / $stat['answered'] * 100)) }}%</span>@endif
+            <button type="button" class="qb-tool" data-copy-link="{{ request()->url() }}#q{{ $q->id }}" data-copied="{{ __('Link copied') }}" aria-label="{{ __('Copy link to this question') }}">{!! icon('link') !!}</button>
+        </div>
     </div>
 
     @unless ($answersHidden ?? false)

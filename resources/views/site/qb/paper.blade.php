@@ -25,10 +25,11 @@
             <h1>{{ $paper->label() }}</h1>
             @if ($paper->title_en && $paper->title_en !== $paper->label())<p class="qx-sub">{{ $paper->title_en }}</p>@endif
             @if ($paper->source_note)<p class="qx-note">{{ $paper->source_note }}</p>@endif
+            @if ($paper->exam_date || $paper->year)<p class="qx-pdate">{!! icon('calendar') !!} {{ $paper->exam_date ? local_date($paper->exam_date) : num($paper->year) }}</p>@endif
             <dl class="qx-pfacts">
-                <div><dt>{{ __('Date') }}:</dt><dd>{{ $paper->exam_date ? local_date($paper->exam_date) : ($paper->year ? num($paper->year) : '-') }}</dd></div>
-                @if ($paper->original_minutes)<div><dt>{{ __('Time') }}:</dt><dd>{{ __(':n minutes', ['n' => num($paper->original_minutes)]) }}</dd></div>@endif
+                <div><dt>{{ __('Questions') }}:</dt><dd>{{ num($total) }}</dd></div>
                 @if ($paper->original_marks)<div><dt>{{ __('Full marks') }}:</dt><dd>{{ num((float) $paper->original_marks + 0) }}</dd></div>@endif
+                @if ($paper->original_minutes)<div><dt>{{ __('Time') }}:</dt><dd>{{ __(':n minutes', ['n' => num($paper->original_minutes)]) }}</dd></div>@endif
             </dl>
             <div class="qx-pmeta">
                 @if ($line = $paper->institutionLine())<span title="{{ __('Institution') }}">{!! icon('building') !!} {{ $line }}</span>@endif
@@ -42,8 +43,6 @@
                 @if ($paper->canDownload())<span>{!! icon('download') !!} {{ num($paper->download_count) }}</span>@endif
             </div>
             <div class="qx-pact">
-                @if ($canRun)<a href="{{ route('qb.paper.intro', $paper->slug) }}" class="btn btn-primary">{!! icon('timer') !!} {{ __('Start Exam') }}</a>@endif
-                @if ($canRun && ! $answersHidden)<a href="{{ route('qb.fast.run', ['paper' => $paper->slug]) }}" class="btn btn-outline">{!! icon('play-circle') !!} {{ __('Practice') }}</a>@endif
                 @if ($paper->hasSource())<a href="#qx-source" class="btn btn-outline">{!! icon('eye') !!} {{ __('View original paper') }}</a>@endif
                 @if ($paper->canDownload())<a href="{{ route('qb.paper.source', [$paper->slug, 'download' => 1]) }}" class="btn btn-outline">{!! icon('download') !!} {{ __('Download') }}</a>@endif
                 @include('site.partials.fav-button', ['item' => $paper])
@@ -68,25 +67,27 @@
         @if (count($sectionCounts) > 1)
             <nav class="qx-sectabs" data-qx-sections aria-label="{{ __('Subjects in this paper') }}">
                 <button type="button" class="active" data-qx-section="">{{ __('All') }}</button>
-                @foreach ($sectionCounts as $name => $n)<button type="button" data-qx-section="{{ $name }}">{{ $name }}: <b>{{ num($n) }}</b></button>@endforeach
+                @foreach ($sectionCounts as $name => $n)<button type="button" data-qx-section="{{ $name }}">{{ $name }} <b>({{ num($n) }})</b></button>@endforeach
             </nav>
         @endif
 
         <div class="qx-ptools qb-readbar" data-qb-read @unless ($answersHidden) data-answers-url="{{ route('qb.answers', ['paper' => $paper->slug]) }}" @endunless>
             <div class="qx-ptools-l">
-                @if ($typeCounts['mcq'])<span class="qx-count-chip">MCQ: {{ num($typeCounts['mcq']) }}</span>@endif
-                @if ($typeCounts['written'])<span class="qx-count-chip">{{ __('CQ') }}: {{ num($typeCounts['written']) }}</span>@endif
-                @if ($canRun && ! $answersHidden)<a href="{{ route('qb.fast.run', ['paper' => $paper->slug]) }}" class="qx-count-chip qx-chip-go">{!! icon('play') !!} {{ __('Practice') }}</a>@endif
-            </div>
-            <div class="qx-ptools-r">
                 <div class="qb-tabs">
                     <button type="button" class="active" data-filter="all">{{ __('All') }}</button>
                     @auth<button type="button" data-filter="read">{{ __('Read') }}</button><button type="button" data-filter="unread">{{ __('Unread') }}</button>@endauth
                 </div>
                 @unless ($answersHidden)<label class="qb-allans"><input type="checkbox" data-show-all> <span>{{ __('Show all answers') }}</span></label>@endunless
             </div>
+            <div class="qx-ptools-r">
+                @if ($canRun && ! $answersHidden)<a href="{{ route('qb.fast.run', ['paper' => $paper->slug]) }}" class="qx-pbtn">{!! icon('play-circle') !!} {{ __('Practice') }}</a>@endif
+                @if ($canRun)<a href="{{ route('qb.paper.intro', $paper->slug) }}" class="qx-pbtn qx-pbtn-main">{!! icon('timer') !!} {{ __('Start Exam') }}</a>@endif
+            </div>
         </div>
 
+        @if ($sections->isEmpty())
+            <div class="qx-empty">{!! icon('star') !!}<p>{{ __('No questions match') }}</p><a href="{{ $paper->url() }}" class="btn btn-outline">{{ __('See every question in this paper') }}</a></div>
+        @endif
         @foreach ($sections as $section => $items)
             <div class="qx-sec" data-section="{{ $section }}">
                 @if ($sections->count() > 1)<h2 class="qx-sec-h">{{ $section }} <small>{{ num($items->count()) }}</small></h2>@endif
@@ -95,6 +96,8 @@
                 @endforeach
             </div>
         @endforeach
+
+        <x-qb-related-books :paper="$paper" />
 
         @if ($paper->hasSource())
             <section class="qx-source" id="qx-source">
@@ -135,6 +138,7 @@
     </div>
 
     <aside class="qx-paper-side">
+        @include('site.qb.partials.question-filter', ['shortcuts' => auth()->check() ? [['set' => ['only' => 'bookmarked'], 'label' => __('Bookmarked questions'), 'icon' => 'star', 'on' => $special === 'bookmarked']] : []])
         @if ($related->isNotEmpty())
             <section class="qx-sidecard">
                 <h2>{{ $paper->categories->first()?->label() ?? __('Related papers') }}</h2>

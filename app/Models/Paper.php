@@ -17,7 +17,10 @@ class Paper extends Model
 
     public const STAGES = ['preliminary' => 'Preliminary', 'written' => 'Written', 'viva' => 'Viva', 'final' => 'Final'];
 
-    public const ORIGINS = ['previous' => 'Previous question', 'reconstructed' => 'Reconstructed question', 'model' => 'Model question'];
+    /** Stage names short enough for a source chip. */
+    public const STAGE_SHORT = ['preliminary' => 'Prelim', 'written' => 'Written', 'viva' => 'Viva', 'final' => 'Final'];
+
+    public const ORIGINS =['previous' => 'Previous question', 'reconstructed' => 'Reconstructed question', 'model' => 'Model question'];
 
     public const ACCESS = ['public' => 'Free', 'login' => 'Login required', 'course' => 'Course students only'];
 
@@ -122,6 +125,23 @@ class Paper extends Model
     public function stageLabel(): ?string
     {
         return $this->stage ? (self::STAGES[$this->stage] ?? null) : null;
+    }
+
+    /**
+     * Compact source chip for a question card: "BPSC 2024 · Prelim". Falls back to the
+     * shortened title when neither the setting body nor the year is known.
+     */
+    public function sourceLabel(): string
+    {
+        $institution = $this->relationLoaded('institution') ? $this->institution : null;
+        $who = $institution ? ($institution->short_name ?: $institution->label()) : null;
+        $head = trim(implode(' ', array_filter([$who, $this->year ? num($this->year) : null])));
+        if ($head === '') {
+            return Str::limit($this->label(), 32);
+        }
+        $stage = self::STAGE_SHORT[$this->stage] ?? null;
+
+        return $stage ? $head.' · '.__($stage) : $head;
     }
 
     public function typeLabel(): string

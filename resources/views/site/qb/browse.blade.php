@@ -39,6 +39,10 @@
             @endif
         </form>
     </div>
+    @if ($postSummary && $postSummary['rows']->isNotEmpty())
+        @include('site.qb.partials.post-summary', ['summary' => $postSummary, 'postName' => $owner->label(),
+            'cellUrl' => fn ($inst, $year = null) => route('qb.papers', array_filter(['post' => $owner->slug, 'institution' => $inst, 'year' => $year]))])
+    @endif
     @if ($papers->isEmpty())
         <div class="qx-empty">{!! icon('search') !!}<p>{{ __('No paper matches these filters.') }}</p></div>
     @else

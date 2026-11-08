@@ -12,6 +12,7 @@
         @foreach ($list as $p)
             <a href="{{ route('qb.post', $p->slug) }}" class="qx-ocard">
                 <span class="qx-ohead"><strong>{{ $p->label() }}</strong></span>
+                @if ($p->first_year)<span class="qx-years">{{ $p->first_year === $p->last_year ? __('Papers from :y', ['y' => num($p->first_year)]) : __('Papers from :a to :b', ['a' => num($p->first_year), 'b' => num($p->last_year)]) }}</span>@endif
                 <span class="qx-stats">
                     <span>{{ __('Exams') }}: <b>{{ num($p->papers_count) }}</b></span>
                     @if ($p->mcq_count)<span>MCQ: <b>{{ num($p->mcq_count) }}</b></span>@endif

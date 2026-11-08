@@ -51,6 +51,14 @@
     div.appendChild(strong); div.appendChild(p);
     return div;
   }
+  // Explanation folds open under its own heading; an empty one says so instead of vanishing.
+  function explBlock(label, text, empty) {
+    var d = document.createElement('details'), sm = document.createElement('summary'), p = document.createElement('p');
+    d.className = 'qb-expl' + (empty ? ' is-empty' : ''); d.open = !empty;
+    sm.textContent = label; p.textContent = text || '';
+    d.appendChild(sm); d.appendChild(p);
+    return d;
+  }
   function note(cls, text) {
     var p = document.createElement('p'); p.className = cls; p.textContent = text; return p;
   }
@@ -65,7 +73,7 @@
     }
     if (a.model_answer) body.appendChild(answerBlock('qb-model', a.model_label, a.model_answer));
     if (a.guidance) body.appendChild(answerBlock('qb-guide', a.guidance_label, a.guidance));
-    if (a.explanation) body.appendChild(answerBlock('qb-expl', a.explanation_label, a.explanation));
+    body.appendChild(explBlock(a.explanation_label, a.explanation || a.no_explanation, !a.explanation));
     if (a.fact_note) body.appendChild(note('qb-factdate', a.fact_note));
     if (a.origin_note) body.appendChild(note('qb-note', a.origin_note));
     box.dataset.loaded = '1';
@@ -168,6 +176,13 @@
       var open = ans.hasAttribute('hidden');
       setOpen(card, open);
       if (open) loadAnswer(card);
+      return;
+    }
+    var cp = e.target.closest('[data-copy-link]');
+    if (cp) {
+      var link = cp.dataset.copyLink;
+      var done = function () { toast(cp.dataset.copied || link); };
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(link).then(done, function () { window.prompt('', link); }); } else { window.prompt('', link); }
       return;
     }
     var bm = e.target.closest('[data-bookmark]');

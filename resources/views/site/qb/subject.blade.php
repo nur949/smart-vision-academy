@@ -45,6 +45,10 @@
             </form>
         @endif
 
+        @if ($prevTopic !== null || $nextTopic !== null)
+            @include('site.qb.partials.topic-nav')
+        @endif
+
         @if ($questions->total())
             <div class="qx-ptools qb-readbar" data-qb-read data-answers-url="{{ route('qb.answers') }}">
                 <div class="qb-tabs"><button type="button" class="active" data-filter="all">{{ __('All') }}</button>@auth<button type="button" data-filter="read">{{ __('Read') }}</button><button type="button" data-filter="unread">{{ __('Unread') }}</button>@endauth</div>
@@ -55,24 +59,30 @@
             </div>
             @foreach ($questions as $question)@include('site.qb.partials.question', ['question' => $question, 'number' => $questions->firstItem() + $loop->index])@endforeach
             <div class="qx-pager">{{ $questions->links() }}</div>
+            @if ($prevTopic !== null || $nextTopic !== null)@include('site.qb.partials.topic-nav')@endif
         @else
             <div class="qx-empty">{!! icon('book-open') !!}<p>{{ __('No questions match') }}</p><a href="{{ route('qb.subject', $subject->id) }}" class="btn btn-outline">{{ __('See every question in this subject') }}</a></div>
         @endif
     </div>
 
     <aside class="qx-paper-side">
-        @if ($topics->isNotEmpty())
+        @include('site.qb.partials.question-filter', ['defaultSort' => __('Topic order'), 'shortcuts' => [
+            ['set' => ['only' => 'repeated', 'sort' => 'repeated'], 'label' => __('Asked in 2 or more exams'), 'icon' => 'history', 'on' => $onlyRepeated],
+        ]])
+        @if ($chapters->isNotEmpty())
             <section class="qx-sidecard qx-topics" x-data="qxListFilter">
                 <h2>{{ $subject->label() }}</h2>
                 <input type="search" class="qx-fsearch" x-model="q" @input="apply" placeholder="{{ __('Search topic') }}" aria-label="{{ __('Search topic') }}">
-                <ul>
-                    @foreach ($topics as $t => $n)
-                        <li data-item>
-                            <a href="{{ request()->fullUrlWithQuery(['topic' => $t, 'page' => null]) }}" class="{{ $topic === $t ? 'active' : '' }}" @if ($topic === $t) aria-current="true" @endif><span>{{ $t }}</span><em>{{ num($n) }}</em></a>
-                            @if ($type === 'mcq')<a href="{{ route('qb.fast.run', ['subject' => $subject->id, 'topic' => $t]) }}" class="qx-topic-go" aria-label="{{ __('Practice :topic', ['topic' => $t]) }}">{!! icon('play') !!}</a>@endif
-                        </li>
-                    @endforeach
-                </ul>
+                @foreach ($chapters as $chapter)
+                    @if ($chapter['title'] === null)
+                        @include('site.qb.partials.topic-rows', ['topics' => $chapter['topics']])
+                    @else
+                        <details class="qx-chap" @if ($topic === null ? $loop->first : $chapter['topics']->has($topic)) open @endif>
+                            <summary>{!! icon('chevron-right') !!}<span>{{ $chapter['title'] }}</span><em>{{ num($chapter['total']) }}</em></summary>
+                            @include('site.qb.partials.topic-rows', ['topics' => $chapter['topics']])
+                        </details>
+                    @endif
+                @endforeach
             </section>
         @endif
     </aside>

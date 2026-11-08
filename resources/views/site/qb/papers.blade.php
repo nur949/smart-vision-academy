@@ -111,6 +111,22 @@
         </aside>
 
         <div class="qx-cat-main">
+            @if ($drill)
+                <div class="qx-drill">
+                    @foreach ($drill as $level)
+                        <div class="qx-drill-row">
+                            <span id="qx-drill-{{ $level['key'] }}">{{ $level['title'] }}</span>
+                            <nav class="qx-pills" aria-labelledby="qx-drill-{{ $level['key'] }}">
+                                <a href="{{ $keep([$level['key'] => null]) }}" class="{{ request()->filled($level['key']) ? '' : 'active' }}">{{ __('All') }}</a>
+                                @foreach ($level['items'] as $item)
+                                    @php $on = (string) request($level['key']) === $item['value']; @endphp
+                                    <a href="{{ $keep([$level['key'] => $on ? null : $item['value']]) }}" class="{{ $on ? 'active' : '' }}" @if ($on) aria-current="true" @endif>{{ $item['label'] }} <b>{{ num($item['n']) }}</b></a>
+                                @endforeach
+                            </nav>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
             @if ($children->isNotEmpty())
                 <nav class="qx-pills qx-mb" aria-label="{{ __('Inside :name', ['name' => $category->label()]) }}">
                     @foreach ($children as $child)<a href="{{ $keep(['category' => $child->slug]) }}">{{ $child->label() }} <b>{{ num($child->papers_total) }}</b></a>@endforeach
@@ -123,26 +139,7 @@
                 </nav>
             @endif
             @if ($postSummary && $postSummary['rows']->isNotEmpty())
-                <div class="qx-summary">
-                    <h2>{{ __(':post papers by institution and year', ['post' => $post->label()]) }}</h2>
-                    <div class="qx-scroll">
-                        <table>
-                            <thead><tr><th scope="col">{{ __('Institution') }}</th>@foreach ($postSummary['years'] as $y)<th scope="col" class="num">{{ num($y) }}</th>@endforeach<th scope="col" class="num">{{ __('Total') }}</th></tr></thead>
-                            <tbody>
-                                @foreach ($postSummary['rows'] as $row)
-                                    <tr>
-                                        <th scope="row">@if ($row['institution'])<a href="{{ $keep(['institution' => $row['institution']->slug, 'year' => null]) }}">{{ $row['institution']->short_name ?: $row['institution']->label() }}</a>@else{{ __('Other') }}@endif</th>
-                                        @foreach ($postSummary['years'] as $y)
-                                            @php $n = $row['years'][$y] ?? 0; @endphp
-                                            <td class="num">@if ($n && $row['institution'])<a href="{{ $keep(['institution' => $row['institution']->slug, 'year' => $y]) }}">{{ num($n) }}</a>@else{{ num($n) }}@endif</td>
-                                        @endforeach
-                                        <td class="num"><b>{{ num($row['total']) }}</b></td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                @include('site.qb.partials.post-summary', ['summary' => $postSummary, 'postName' => $post->label(), 'cellUrl' => fn ($inst, $year = null) => $keep(['institution' => $inst, 'year' => $year])])
             @endif
 
             @if ($papers->isEmpty())

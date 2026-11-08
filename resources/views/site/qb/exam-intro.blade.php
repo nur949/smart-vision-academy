@@ -23,7 +23,7 @@
                 <div><span>{!! icon('help') !!}</span><dt>{{ __('Ques.') }}</dt><dd>{{ num($count) }}</dd></div>
                 <div><span>{!! icon('clock') !!}</span><dt>{{ __('Mins') }}</dt><dd>{{ num($rules['minutes']) }}</dd></div>
                 <div><span>{!! icon('bar-chart') !!}</span><dt>{{ __('Marks') }}</dt><dd>{{ num($totalMarks) }}</dd></div>
-                <div><span>{!! icon('target') !!}</span><dt>{{ __('Pass') }}</dt><dd>{{ $rules['pass_mark'] !== null ? num($rules['pass_mark']) : '-' }}</dd></div>
+                @if ($rules['pass_mark'] !== null)<div><span>{!! icon('target') !!}</span><dt>{{ __('Pass') }}</dt><dd>{{ num($rules['pass_mark']) }}</dd></div>@endif
                 <div><span>{!! icon('alert') !!}</span><dt>{{ __('Neg.') }}</dt><dd>{{ $rules['negative_mark'] > 0 ? num($rules['negative_mark']) : num(0) }}</dd></div>
             </dl>
 

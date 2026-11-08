@@ -29,15 +29,22 @@
     @if (! $tree)
         <div class="qx-empty">{!! icon('timer') !!}<p>{{ __('No practice questions yet') }}</p></div>
     @else
-        <div class="qx-tiles">
-            @foreach ($tree as $r)
-                @php $sid = $r['subject']->id; $d = $done[$sid]['total'] ?? 0; @endphp
-                <a href="{{ route('qb.fast', ['subject' => $sid]) }}" class="qx-tile">
-                    <span class="qx-tile-ic">{!! icon('book-open') !!}</span>
-                    <span class="qx-tile-t"><strong>{{ $r['subject']->label() }}</strong><small>@if ($r['subject']->programme){{ $r['subject']->programme->short_name ?: $r['subject']->programme->name }} · @endif{{ num($d) }}/{{ num($r['total']) }} MCQ · {{ trans_choice(':n topic|:n topics', count($r['topics']), ['n' => num(count($r['topics']))]) }}</small></span>
-                    {!! icon('chevron-right', 'icon qx-tile-chev') !!}
-                    <span class="qx-tile-bar"><span style="width: {{ $r['total'] ? min(100, round($d / $r['total'] * 100)) : 0 }}%"></span></span>
-                </a>
+        <div class="qx-fgroups">
+            @foreach ($groups as $group)
+                <section aria-labelledby="qx-fg-{{ $loop->index }}">
+                    <h2 class="qx-fgroup-h" id="qx-fg-{{ $loop->index }}">{{ $group['title'] }} <small>{{ trans_choice(':n subject|:n subjects', $group['items']->count(), ['n' => num($group['items']->count())]) }}</small></h2>
+                    <div class="qx-tiles">
+                        @foreach ($group['items'] as $r)
+                            @php $sid = $r['subject']->id; $d = $done[$sid]['total'] ?? 0; @endphp
+                            <a href="{{ route('qb.fast', ['subject' => $sid]) }}" class="qx-tile">
+                                <span class="qx-tile-ic">{!! icon('book-open') !!}</span>
+                                <span class="qx-tile-t"><strong>{{ $r['subject']->label() }}</strong><small>{{ num($d) }}/{{ num($r['total']) }} MCQ · {{ trans_choice(':n topic|:n topics', count($r['topics']), ['n' => num(count($r['topics']))]) }}</small></span>
+                                {!! icon('chevron-right', 'icon qx-tile-chev') !!}
+                                <span class="qx-tile-bar"><span style="width: {{ $r['total'] ? min(100, round($d / $r['total'] * 100)) : 0 }}%"></span></span>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
             @endforeach
         </div>
     @endif

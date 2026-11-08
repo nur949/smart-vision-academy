@@ -55,8 +55,9 @@
         </dl>
     </header>
 
+    @include('site.qb.partials.group-menu')
+
     @foreach ($overview['groups'] as $group => $g)
-        @continue (! $g['cards'])
         <section class="qh-group" id="qb-{{ $group }}" aria-labelledby="qb-{{ $group }}-h">
             <div class="qh-ghead">
                 <span class="qh-gicon">{!! icon($groupIcons[$group] ?? 'clipboard') !!}</span>
@@ -67,6 +68,7 @@
                 @if ($g['papers'])<a href="{{ route('qb.papers', ['group' => $group]) }}" class="qh-all">{{ __('All papers') }} {!! icon('arrow-right') !!}</a>@endif
             </div>
             @php [$filled, $soon] = collect($g['cards'])->partition(fn ($c) => $c['papers'] > 0); @endphp
+            @if (! $g['cards'])<p class="qh-gm-none">{{ __('No papers yet') }}</p>@endif
             @if ($filled->isNotEmpty())
                 <div class="qh-grid">
                     @foreach ($filled as $cat)
