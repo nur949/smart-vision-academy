@@ -267,3 +267,55 @@ window.svaT = (function () {
   }, { rootMargin: '-30% 0px -60% 0px' });
   Object.keys(map).forEach(function (id) { io.observe(document.getElementById(id)); });
 })();
+
+/* Page change loader. Leaving for another page of the site shows the logo cover; the next page starts
+   covered (head script, sessionStorage flag) and fades it away once it is ready. Downloads, new tabs,
+   hash links and anything script-handled are left alone. */
+(function () {
+  var root = document.documentElement;
+  var stuck = 0;
+
+  function arrive() {
+    root.classList.remove('is-leaving');
+    if (!root.classList.contains('is-arriving')) return;
+    // One frame covered, then fade: the transition is switched off while arriving.
+    requestAnimationFrame(function () { root.classList.remove('is-arriving'); });
+  }
+  function leave() {
+    try { sessionStorage.setItem('sva-nav', '1'); } catch (e) { /* private mode: arrival just skips the cover */ }
+    root.classList.add('is-leaving');
+    clearTimeout(stuck);
+    // A response that never unloads the page (file download, 204) must not leave the cover up.
+    stuck = setTimeout(function () { root.classList.remove('is-leaving'); try { sessionStorage.removeItem('sva-nav'); } catch (e) {} }, 6000);
+  }
+  function isPageLink(a, e) {
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    if (a.target && a.target !== '_self') return false;
+    if (a.hasAttribute('download') || a.hasAttribute('data-no-loader')) return false;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^(mailto|tel|javascript|sms|whatsapp):/i.test(href)) return false;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (err) { return false; }
+    if (url.origin !== location.origin) return false;
+    if (url.pathname === location.pathname && url.search === location.search) return false;
+    if (/\.(pdf|zip|csv|xlsx?|docx?|jpe?g|png|webp|mp4)$/i.test(url.pathname) || /\/(file|download|invoice)(\/|$)/i.test(url.pathname)) return false;
+    return true;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrive); else arrive();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { clearTimeout(stuck); root.classList.remove('is-leaving', 'is-arriving'); } });
+
+  // Bubble phase and a tick later, so links and forms handled by other scripts (preventDefault) are skipped.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    setTimeout(function () { if (isPageLink(a, e)) leave(); }, 0);
+  });
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    setTimeout(function () {
+      if (e.defaultPrevented || form.hasAttribute('data-no-loader') || (form.target && form.target !== '_self')) return;
+      leave();
+    }, 0);
+  });
+})();
+

@@ -57,7 +57,7 @@
     <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-qb.css') }}?v={{ filemtime(public_path('assets/site/ph-qb.css')) }}">
     <link rel="stylesheet" data-night href="{{ asset('assets/site/ph-pages.css') }}?v={{ filemtime(public_path('assets/site/ph-pages.css')) }}">
     {{-- Apply the reader's saved text size and light/dark choice before the first paint; ph-light.css holds the light colours. --}}
-    <script nonce="{{ $cspNonce ?? '' }}">(function(){try{var d=document.documentElement,f=localStorage.getItem('sva-font'),t=localStorage.getItem('sva-theme');if(f)d.setAttribute('data-font',f);if(t==='light')d.setAttribute('data-theme','light');}catch(e){}})();</script>
+    <script nonce="{{ $cspNonce ?? '' }}">(function(){try{var d=document.documentElement,f=localStorage.getItem('sva-font'),t=localStorage.getItem('sva-theme');if(f)d.setAttribute('data-font',f);if(t==='light')d.setAttribute('data-theme','light');if(sessionStorage.getItem('sva-nav')){sessionStorage.removeItem('sva-nav');d.classList.add('is-arriving');}}catch(e){}})();</script>
     @stack('head')
     <link rel="stylesheet" href="{{ asset('assets/site/ph-light.css') }}?v={{ filemtime(public_path('assets/site/ph-light.css')) }}">
     @if ($ga = setting('ga_id'))
@@ -70,6 +70,17 @@
     <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(['@'.'context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $siteName, 'url' => url('/'), 'logo' => logo_url(), 'email' => setting('email'), 'telephone' => setting('phone'), 'address' => setting('address')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
 <body class="@yield('body_class') lang-{{ app()->getLocale() }}" @auth data-signed-in @endauth>
+{{-- Page change cover: shown while leaving for another page of the site and faded out on arrival (site.js). --}}
+<div class="page-loader" aria-hidden="true">
+    <div class="page-loader-mark">
+        @if (logo_url())
+            {{-- Night design shows the light logo variant when one is set, as the header does. --}}
+            @if (setting('logo_light'))<img src="{{ media(setting('logo_light')) }}" alt="" class="pl-on-dark" width="900" height="398" decoding="async">@endif
+            <img src="{{ logo_url() }}" alt="" class="{{ setting('logo_light') ? 'pl-on-light' : '' }}" width="900" height="398" decoding="async">
+        @endif
+        <span class="page-loader-bar"><span></span></span>
+    </div>
+</div>
 @include('site.partials.impersonating')
 @php
     // The coaching WhatsApp Business link wins; otherwise a plain number opens a chat.

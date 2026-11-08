@@ -1322,3 +1322,26 @@ h1, h2, h3, h4, h5 { letter-spacing: 0; font-weight: 700; }
 .test-tier.tier-free { color: #047857; }
 .test-tier.tier-member { color: #1d4ed8; }
 .test-tier.tier-premium { color: #b45309; }
+
+/* Page change loader: the logo covers the switch between pages. Transform and opacity only. */
+.page-loader { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: var(--ph-bg, #0A0118); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease-out, visibility 0s linear .22s; }
+html[data-theme="light"] .page-loader { background: #fff; }
+.page-loader-mark { display: grid; justify-items: center; gap: 1.1rem; transform: scale(.94); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.page-loader-mark img { width: 180px; max-width: 60vw; height: auto; animation: page-loader-breathe 1.4s ease-in-out infinite; }
+.page-loader .pl-on-light { display: none; }
+html[data-theme="light"] .page-loader .pl-on-light { display: block; }
+html[data-theme="light"] .page-loader .pl-on-dark { display: none; }
+.page-loader-bar { position: relative; display: block; width: 96px; height: 3px; overflow: hidden; border-radius: 2px; background: rgba(196, 140, 255, .18); }
+.page-loader-bar > span { position: absolute; inset: 0; width: 40%; border-radius: inherit; background: linear-gradient(90deg, #E11CF2, #8A2BF5); animation: page-loader-slide 1s cubic-bezier(.6, 0, .4, 1) infinite; }
+html[data-theme="light"] .page-loader-bar { background: rgba(100, 0, 115, .12); }
+html.is-leaving .page-loader, html.is-arriving .page-loader { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .22s ease-out, visibility 0s; }
+html.is-leaving .page-loader-mark, html.is-arriving .page-loader-mark { transform: scale(1); }
+/* Arrival: already covered when the page paints, so no fade in. */
+html.is-arriving .page-loader { transition: none; }
+@keyframes page-loader-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.96); opacity: .8; } }
+@keyframes page-loader-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) {
+  .page-loader-mark img, .page-loader-bar > span { animation: none; }
+  .page-loader-mark { transform: none; transition: none; }
+}
+
