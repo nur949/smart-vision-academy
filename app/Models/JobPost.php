@@ -12,11 +12,23 @@ class JobPost extends Model
 {
     protected $guarded = ['id'];
 
+    // ngo_private keeps its old key so existing listings and saved links still match; NGO jobs now have their own key.
     public const CATEGORIES = [
         'government' => 'Government',
         'autonomous' => 'Autonomous',
-        'ngo_private' => 'NGO / Private',
+        'ngo_private' => 'Private institution',
+        'ngo' => 'NGO',
+        'university' => 'University',
+        'afns' => 'AFNS',
         'international' => 'International',
+    ];
+
+    /** Sectors listed in the header Jobs menu, each opening the list filtered to it. */
+    public const MENU_SECTORS = [
+        'ngo_private' => ['building', 'Private institution'],
+        'ngo' => ['users', 'NGO'],
+        'afns' => ['shield', 'AFNS'],
+        'university' => ['graduation', 'University'],
     ];
 
     public const TYPES = [

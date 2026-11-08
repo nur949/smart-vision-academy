@@ -125,6 +125,7 @@
         $navLink('salary.index', 'wallet', 'Nurse salary scale'),
         $navLink('abroad.index', 'plane', 'Abroad guide'),
     ]);
+    $navJobSectors = Route::has('jobs.index') ? collect(\App\Models\JobPost::MENU_SECTORS)->map(fn ($item, $key) => [route('jobs.index', ['category' => $key]), ...$item])->values()->all() : [];
     $navMore = array_filter([
         'Learn' => array_filter([
             $navLink('resources.index', 'file-text', 'Free Resources'),
@@ -212,6 +213,10 @@
                     @foreach ($navJobs as [$r, $ic, $label])
                         @if ($loop->index === 6)<span class="drop-sep"></span>@endif
                         <a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>
+                        @if ($r === 'jobs.index' && $navJobSectors)
+                            @foreach ($navJobSectors as [$href, $sic, $slabel])<a href="{{ $href }}">{!! icon($sic) !!} {{ __($slabel) }}</a>@endforeach
+                            <span class="drop-sep"></span>
+                        @endif
                     @endforeach
                 </div>
             </div>
@@ -349,7 +354,12 @@
             </details>
             <details>
                 <summary>{!! icon('briefcase') !!} {{ __('Jobs & Recruitment') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
-                @foreach ($navJobs as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
+                @foreach ($navJobs as [$r, $ic, $label])
+                    <a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>
+                    @if ($r === 'jobs.index')
+                        @foreach ($navJobSectors as [$href, $sic, $slabel])<a href="{{ $href }}" class="sub">{{ __($slabel) }}</a>@endforeach
+                    @endif
+                @endforeach
             </details>
             <a href="{{ route('career') }}">{!! icon('compass') !!} {{ __('Career & Research') }}</a>
             <a href="{{ route('trainings.index') }}">{!! icon('award') !!} {{ __('Professional Training') }}</a>
