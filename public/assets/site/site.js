@@ -278,14 +278,8 @@ window.svaT = (function () {
   function arrive() {
     root.classList.remove('is-leaving');
     if (!root.classList.contains('is-arriving')) return;
-    // A frame fully covered, then the sheets lift; back to idle once they are off screen.
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        root.classList.add('is-revealing');
-        root.classList.remove('is-arriving');
-        setTimeout(function () { root.classList.remove('is-revealing'); }, 1100);
-      });
-    });
+    // One frame covered, then fade: the transition is switched off while arriving.
+    requestAnimationFrame(function () { root.classList.remove('is-arriving'); });
   }
   function leave() {
     try { sessionStorage.setItem('sva-nav', '1'); } catch (e) { /* private mode: arrival just skips the cover */ }
@@ -309,7 +303,7 @@ window.svaT = (function () {
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrive); else arrive();
-  window.addEventListener('pageshow', function (e) { if (e.persisted) { clearTimeout(stuck); root.classList.remove('is-leaving', 'is-arriving', 'is-revealing'); } });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { clearTimeout(stuck); root.classList.remove('is-leaving', 'is-arriving'); } });
 
   // Bubble phase and a tick later, so links and forms handled by other scripts (preventDefault) are skipped.
   document.addEventListener('click', function (e) {
