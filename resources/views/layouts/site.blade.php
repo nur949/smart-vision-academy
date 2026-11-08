@@ -108,6 +108,16 @@
     $navQbGroups = Route::has('qb.papers') ? collect(\App\Models\QbCategory::GROUPS)->map(fn ($label, $key) => [
         route('qb.papers', ['group' => $key]), $qbGroupIcons[$key] ?? 'clipboard', is_bn() ? (\App\Models\QbCategory::GROUPS_BN[$key] ?? $label) : $label,
     ])->values()->all() : [];
+    // Programme shortcuts across admission and academic papers (papers filter by ?programme=id).
+    if (Route::has('qb.papers')) {
+        $qbProgrammes = cache()->remember('nav.qb.programmes', 3600, fn () => \App\Models\Programme::whereIn('slug', ['post-basic', 'mph-msn'])->pluck('id', 'slug')->all());
+        if (isset($qbProgrammes['post-basic'])) {
+            $navQbGroups[] = [route('qb.papers', ['programme' => $qbProgrammes['post-basic']]), 'layers', __('Post Basic')];
+        }
+        if (isset($qbProgrammes['mph-msn'])) {
+            $navQbGroups[] = [route('qb.papers', ['programme' => $qbProgrammes['mph-msn']]), 'stethoscope', __('MSN / MPH')];
+        }
+    }
     $navQbBrowse = array_filter([
         $navLink('qb.institutions', 'building', 'Institution-wise'),
         $navLink('qb.posts', 'users', 'Post-wise'),
