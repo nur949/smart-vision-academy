@@ -75,14 +75,8 @@
                         @include('site.partials.nav-avatar', ['user' => $me])
                     </button>
                     <div class="stu-acct-pop" x-show="open" x-transition.origin.top.right x-cloak>
-                        <div class="stu-acct-head"><strong>{{ $me->name }}</strong><small>{{ $me->phone ?: $me->email }}</small></div>
-                        <a href="{{ route('student.dashboard') }}">{!! icon('home') !!} {{ __('My dashboard') }}</a>
-                        <a href="{{ route('student.courses') }}">{!! icon('graduation') !!} {{ __('My courses') }}</a>
-                        <a href="{{ route('student.exams') }}">{!! icon('trophy') !!} {{ __('Exams and results') }}</a>
-                        <a href="{{ route('student.orders') }}">{!! icon('cart') !!} {{ __('My orders') }}</a>
-                        @if (Route::has('jobs.tracker'))<a href="{{ route('jobs.tracker') }}">{!! icon('briefcase') !!} {{ __('My Applications') }}</a>@endif
-                        <a href="{{ route('student.notifications') }}">{!! icon('bell') !!} {{ __('Notifications') }}</a>
-                        <a href="{{ route('student.profile') }}">{!! icon('user') !!} {{ __('Profile and password') }}</a>
+                        <div class="stu-acct-head"><strong>{{ $me->name }}</strong><small>{{ $me->email ?: $me->phone }}</small>@include('site.partials.account-badges', ['me' => $me])</div>
+                        @include('site.partials.account-links', ['me' => $me, 'item' => '', 'unread' => $unread])
                         <div class="nb-prefs">@include('site.partials.reading-prefs')</div>
                         <form method="POST" action="{{ route('logout') }}">@csrf<button>{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
                     </div>

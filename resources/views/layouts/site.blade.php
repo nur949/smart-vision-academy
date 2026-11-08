@@ -279,16 +279,7 @@
                             @include('site.partials.nav-avatar', ['user' => $me])
                             <div>
                                 <strong>{{ $me->name }}</strong><small>{{ $me->email ?: $me->phone }}</small>
-                                @unless ($me->isStaff() || $me->isEmployer())
-                                    @php
-                                        $meBalance = class_exists(\App\Models\UserCredit::class) ? \App\Models\UserCredit::balance($me->id) : null;
-                                        $mePro = \App\Services\QbAccess::isPro($me);
-                                    @endphp
-                                    <span class="nb-badges">
-                                        @if ($meBalance !== null)<a href="{{ Route::has('student.grow.index') ? route('student.grow.index') : '#' }}" class="nb-chip nb-chip-green" title="{{ __('Credit balance') }}">৳{{ num((int) $meBalance) }}</a>@endif
-                                        <a href="{{ Route::has('exampro.subscribe') ? route('exampro.subscribe') : '#' }}" class="nb-chip {{ $mePro ? 'nb-chip-brand' : 'nb-chip-red' }}">{{ $mePro ? __('Pro plan') : __('No plan') }}</a>
-                                    </span>
-                                @endunless
+                                @include('site.partials.account-badges', ['me' => $me])
                             </div>
                         </div>
                         @if ($me->isStaff())
@@ -301,25 +292,7 @@
                             <a href="{{ route('employer.profile') }}" class="nb-item">{!! icon('building') !!} {{ __('Company profile') }}</a>
                             <a href="{{ route('student.notifications') }}" class="nb-item">{!! icon('bell') !!} {{ __('Notifications') }} @if ($meUnread)<b>{{ num($meUnread) }}</b>@endif</a>
                         @else
-                            @php
-                                $meDone = $me->profileCompletion();
-                                $meCart = array_sum(array_map('intval', (array) session('cart', [])));
-                            @endphp
-                            <a href="{{ route('student.dashboard') }}" class="nb-item">{!! icon('home') !!} {{ __('My dashboard') }}</a>
-                            <a href="{{ route('student.profile') }}" class="nb-item">{!! icon('user') !!} {{ __('Profile') }} @if ($meDone < 100)<em class="nb-tag nb-tag-red">{{ __(':n% completed', ['n' => num($meDone)]) }}</em>@endif</a>
-                            <span class="nb-sep" aria-hidden="true"></span>
-                            <a href="{{ route('student.courses') }}" class="nb-item">{!! icon('graduation') !!} {{ __('My courses') }}</a>
-                            <a href="{{ route('student.exams') }}" class="nb-item">{!! icon('trophy') !!} {{ __('Exams and results') }}</a>
-                            @if (Route::has('student.league'))<a href="{{ route('student.league') }}" class="nb-item">{!! icon('shield') !!} {{ __('My league') }}</a>@endif
-                            @if (Route::has('qb.bookmarks'))<a href="{{ route('qb.bookmarks') }}" class="nb-item">{!! icon('star') !!} {{ __('Bookmarks') }}</a>@endif
-                            @if (Route::has('qb.mistakes'))<a href="{{ route('qb.mistakes') }}" class="nb-item">{!! icon('refresh') !!} {{ __('Mistake Vault') }}</a>@endif
-                            <span class="nb-sep" aria-hidden="true"></span>
-                            <a href="{{ route('cart') }}" class="nb-item">{!! icon('cart') !!} {{ __('Cart') }} <em class="nb-tag nb-tag-count">{{ num($meCart) }}</em></a>
-                            <a href="{{ route('student.orders') }}" class="nb-item">{!! icon('package') !!} {{ __('My orders') }}</a>
-                            @if (Route::has('jobs.tracker'))<a href="{{ route('jobs.tracker') }}" class="nb-item">{!! icon('briefcase') !!} {{ __('My Applications') }}</a>@endif
-                            <span class="nb-sep" aria-hidden="true"></span>
-                            @if (Route::has('student.grow.index'))<a href="{{ route('student.grow.index') }}" class="nb-item">{!! icon('gift') !!} {{ __('Referrals and rewards') }}</a>@endif
-                            <a href="{{ route('student.notifications') }}" class="nb-item">{!! icon('bell') !!} {{ __('Notifications') }} @if ($meUnread)<b>{{ num($meUnread) }}</b>@endif</a>
+                            @include('site.partials.account-links', ['me' => $me, 'item' => 'nb-item', 'unread' => $meUnread])
                         @endif
                         <div class="nb-prefs">@include('site.partials.reading-prefs')</div>
                         <form method="POST" action="{{ route('logout') }}" class="nb-out">@csrf<button class="nb-item">{!! icon('log-out') !!} {{ __('Log out') }}</button></form>
