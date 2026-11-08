@@ -11,7 +11,10 @@
     // Tapping an option checks it on the spot, unless answers for this paper are held back.
     $canPick = $q->isMcq() && ! ($answersHidden ?? false);
     $pickUrl = route('qb.fast.answer', ['question' => $q] + (isset($paper) ? ['paper' => $paper->slug] : []));
+    // E-Question Builder: null hides the Add to paper control (guest, or the feature is off).
+    $inBasket = auth()->check() && Route::has('student.eqb.basket.toggle') && \App\Services\Eqb::enabled() ? in_array($q->id, \App\Services\Eqb::basketIds(auth()->user()), true) : null;
 @endphp
+@if ($inBasket !== null)@include('student.eqb.partials.qb-assets')@endif
 <article class="qb-q {{ $isRead ? 'is-read' : '' }}" id="q{{ $q->id }}" data-qid="{{ $q->id }}" @if ($canPick) data-pick-url="{{ $pickUrl }}" @endif>
     <div class="qb-q-head">
         <span class="qb-q-no">{{ $num ? num(str_pad((string) $num, 2, '0', STR_PAD_LEFT)) : '' }}</span>
@@ -43,6 +46,7 @@
             @auth
                 <button type="button" class="qb-tool qb-read-btn {{ $isRead ? 'on' : '' }}" data-read="{{ route('qb.read', $q) }}">{!! icon('check-circle') !!} <span>{{ $isRead ? __('Read') : __('Mark read') }}</span></button>
                 <button type="button" class="qb-tool qb-bm {{ $isBookmarked ? 'on' : '' }}" data-bookmark="{{ route('qb.bookmark', $q) }}" aria-label="{{ __('Bookmark') }}">{!! icon('star') !!}</button>
+                @if ($inBasket !== null)<button type="button" class="qb-tool qb-eqb {{ $inBasket ? 'on' : '' }}" data-eqb-toggle="{{ route('student.eqb.basket.toggle', $q) }}" aria-pressed="{{ $inBasket ? 'true' : 'false' }}" data-label-add="{{ __('Add to paper') }}" data-label-added="{{ __('In paper') }}">{!! icon('clipboard') !!} <span data-eqb-label>{{ $inBasket ? __('In paper') : __('Add to paper') }}</span></button>@endif
             @endauth
             <button type="button" class="qb-tool" data-report="{{ route('qb.report', $q) }}" aria-label="{{ __('Report an error') }}">{!! icon('flag') !!}</button>
         </div>
