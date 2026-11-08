@@ -103,9 +103,19 @@
         $navLink('courses.fees', 'receipt', 'Course fees'),
         $navLink('branch.index', 'map-pin', 'Branches'),
     ]);
-    $navPractice = array_filter([
-        $navLink('qb.hub', 'clipboard', 'Question Bank & Practice'),
+    // Question bank menu in three columns, like Coaching: the four category groups, the ways to browse, then practice.
+    $qbGroupIcons = ['admission' => 'graduation', 'jobs' => 'briefcase', 'academic' => 'book-open', 'licensing' => 'award'];
+    $navQbGroups = Route::has('qb.papers') ? collect(\App\Models\QbCategory::GROUPS)->map(fn ($label, $key) => [
+        route('qb.papers', ['group' => $key]), $qbGroupIcons[$key] ?? 'clipboard', is_bn() ? (\App\Models\QbCategory::GROUPS_BN[$key] ?? $label) : $label,
+    ])->values()->all() : [];
+    $navQbBrowse = array_filter([
+        $navLink('qb.institutions', 'building', 'Institution-wise'),
+        $navLink('qb.posts', 'users', 'Post-wise'),
+        $navLink('qb.subjects', 'book', 'Subject-wise'),
+        $navLink('jobprep.index', 'target', 'Job Assistant'),
         $navLink('guide.syllabus', 'list', 'Syllabus explorer'),
+    ]);
+    $navQbPractice = array_filter([
         $navLink('exampro.hub', 'timer', 'Exam System'),
         $navLink('exampro.daily', 'zap', 'Daily 10 MCQ'),
         $navLink('exampro.free', 'clipboard-check', 'Weekly free model test'),
@@ -203,8 +213,20 @@
             <a href="{{ route('books.index') }}" class="nav-link {{ request()->routeIs('books.*', 'cart', 'checkout') ? 'active' : '' }}">{{ __('Publications') }}</a>
             <div class="nav-item has-drop">
                 <a href="{{ route('qb.hub') }}" class="nav-link {{ request()->routeIs('qb.*', 'practice.*', 'exams.*', 'exampro.*', 'engage.*', 'tools.*') ? 'active' : '' }}">{{ __('Question Bank & Practice') }} {!! icon('chevron-down', 'icon caret') !!}</a>
-                <div class="drop">
-                    @foreach ($navPractice as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
+                <div class="drop drop-wide">
+                    <div class="drop-col">
+                        <span class="drop-h">{{ __('Question bank') }}</span>
+                        <a href="{{ route('qb.hub') }}">{!! icon('grid') !!} {{ __('All question banks') }}</a>
+                        @foreach ($navQbGroups as [$href, $ic, $label])<a href="{{ $href }}">{!! icon($ic) !!} {{ $label }}</a>@endforeach
+                    </div>
+                    <div class="drop-col">
+                        <span class="drop-h">{{ __('Browse by') }}</span>
+                        @foreach ($navQbBrowse as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
+                    </div>
+                    <div class="drop-col">
+                        <span class="drop-h">{{ __('Practice and exams') }}</span>
+                        @foreach ($navQbPractice as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
+                    </div>
                 </div>
             </div>
             <div class="nav-item has-drop">
@@ -347,7 +369,10 @@
             <a href="{{ route('books.index') }}">{!! icon('book') !!} {{ __('Publications') }}</a>
             <details>
                 <summary>{!! icon('clipboard') !!} {{ __('Question Bank & Practice') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
-                @foreach ($navPractice as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
+                <a href="{{ route('qb.hub') }}" class="sub">{{ __('All question banks') }}</a>
+                @foreach ($navQbGroups as [$href, $ic, $label])<a href="{{ $href }}" class="sub">{{ $label }}</a>@endforeach
+                @foreach ($navQbBrowse as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
+                @foreach ($navQbPractice as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
             </details>
             <details>
                 <summary>{!! icon('briefcase') !!} {{ __('Jobs & Recruitment') }} {!! icon('chevron-down', 'icon caret') !!}</summary>
