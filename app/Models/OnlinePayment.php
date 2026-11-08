@@ -32,6 +32,6 @@ class OnlinePayment extends Model
     public function getReferenceAttribute(): string
     {
         $p = $this->payable;
-        return $p instanceof Enrollment ? (string) $p->enrollment_no : ($p instanceof Order ? (string) $p->order_no : ($p instanceof ExamPurchase ? (string) $p->purchase_no : ($p instanceof EnrollmentInstallment ? $p->enrollment?->enrollment_no.' #'.$p->sequence : '-')));
+        return $p instanceof Enrollment ? (string) $p->enrollment_no : ($p instanceof Order ? (string) $p->order_no : ($p instanceof ExamPurchase ? (string) $p->purchase_no : ($p instanceof EnrollmentInstallment ? $p->enrollment?->enrollment_no.' #'.$p->sequence : ($p instanceof WalletRecharge ? (string) $p->recharge_no : '-'))));
     }
 }

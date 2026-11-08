@@ -1,0 +1,21 @@
+/* Wallet: recharge and withdraw pages in the student area. Tokens from ph-student.css / ph-light.css. */
+.stu-body .wallet-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 420px) { .stu-body .wallet-kpis { grid-template-columns: minmax(0, 1fr); } }
+.wallet-kpis .kpi strong { font-variant-numeric: tabular-nums; }
+
+.stu-body .panel h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+.wallet-note { color: var(--ph-muted, #6b7280); max-width: 68ch; line-height: 1.6; margin: 0 0 1rem; }
+.wallet-form form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; max-width: 720px; }
+.wallet-form .form-row { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .wallet-form .form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.wallet-form .input, .wallet-form .select { font-size: 16px; min-height: 44px; width: 100%; }
+.wallet-amount { max-width: 320px; }
+.wallet-form .btn-primary { justify-self: start; min-height: 44px; }
+
+.wallet-scroll { overflow-x: auto; }
+.wallet-table { width: 100%; border-collapse: collapse; font-size: .93rem; min-width: 540px; }
+.wallet-table th, .wallet-table td { padding: .6rem .5rem; border-bottom: 1px solid var(--ph-line, rgba(0, 0, 0, .08)); text-align: left; vertical-align: top; }
+.wallet-table th { font-weight: 600; color: var(--ph-muted, #6b7280); font-size: .85rem; }
+.wallet-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wallet-table code { white-space: nowrap; }
+.wallet-table .small { overflow-wrap: anywhere; }

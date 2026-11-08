@@ -47,7 +47,7 @@ class SslCommerz
      *
      * @param  array  $customer  name, email, phone, address, city
      */
-    public static function initiate(Enrollment|Order|ExamPurchase|\App\Models\EnrollmentInstallment $payable, float $amount, array $customer, string $product, string $category, bool $physical = false): string
+    public static function initiate(Enrollment|Order|ExamPurchase|\App\Models\EnrollmentInstallment|\App\Models\WalletRecharge $payable, float $amount, array $customer, string $product, string $category, bool $physical = false): string
     {
         if (! self::enabled()) {
             throw new RuntimeException('Online payment is not set up.');
@@ -181,6 +181,8 @@ class SslCommerz
                 \App\Services\ExamCheckout::markPaid($p, $ref);
             } elseif ($p instanceof \App\Models\EnrollmentInstallment && $p->status !== 'paid') {
                 \App\Services\Grow\Installments::markPaid($p, 'sslcommerz', $ref);
+            } elseif ($p instanceof \App\Models\WalletRecharge) {
+                Wallet::markRechargePaid($p, $ref);
             }
         });
         return $payment->fresh();

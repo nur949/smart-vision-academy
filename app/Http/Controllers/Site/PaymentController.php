@@ -84,6 +84,14 @@ class PaymentController extends Controller
                 ? redirect()->route('student.grow.index')->with('success', __('Payment received. Thank you.'))
                 : redirect()->route('student.grow.index')->with('error', $payment->status === 'cancelled' ? __('You cancelled the payment. You can try again any time.') : __('The payment did not go through. No money was taken. Please try again.'));
         }
+        if ($p instanceof \App\Models\WalletRecharge) {
+            if ($payment->isPaid()) {
+                return redirect()->route('student.wallet.recharge')->with('success', __('Payment received. :amount was added to your wallet.', ['amount' => money($p->amount)]));
+            }
+            \App\Services\Wallet::closeOnline($p, $payment->status);
+
+            return redirect()->route('student.wallet.recharge')->with('error', $payment->status === 'cancelled' ? __('You cancelled the payment. You can try again any time.') : __('The payment did not go through. No money was taken. Please try again.'));
+        }
         if ($payment->isPaid()) {
             return $p instanceof Order
                 ? redirect()->route('orders.thanks', $p->order_no)->with('success', __('Payment received. Thank you.'))

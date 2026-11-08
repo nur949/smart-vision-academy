@@ -10,6 +10,7 @@ class UserCredit extends Model
     public const TYPES = [
         'referral_reward' => 'Referral reward', 'group_discount' => 'Group discount', 'redeem' => 'Used on a course fee',
         'refund' => 'Returned (application not approved)', 'adjust' => 'Adjusted by staff',
+        'recharge' => 'Wallet recharge', 'withdraw' => 'Withdrawal', 'withdraw_return' => 'Withdrawal returned',
     ];
 
     protected $guarded = ['id'];
