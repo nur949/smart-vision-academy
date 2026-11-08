@@ -78,6 +78,9 @@
         init: function () {
           var self = this, d = this.$root.dataset;
           if (this.seen()) return;
+          // One popup per page view: the first unseen one in page order takes the slot.
+          if (window.svaGrowPopupArmed) return;
+          window.svaGrowPopupArmed = true;
           var trigger = d.trigger, coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
           if (trigger === 'exit_intent' && !coarse) {
             var onOut = function (e) {

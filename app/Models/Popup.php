@@ -27,15 +27,24 @@ class Popup extends Model
         static::deleted(fn () => cache()->forget('grow.popups'));
     }
 
-    /** The one popup for this page, or null. */
+    /** The first popup for this page, or null. */
     public static function for(?string $page, bool $guest): ?self
+    {
+        return self::forPage($page, $guest)->first();
+    }
+
+    /**
+     * Every popup that may show on this page, in order. The page renders them all and the browser
+     * opens the first one this visitor has not seen yet, so the promotions take turns page by page.
+     */
+    public static function forPage(?string $page, bool $guest)
     {
         // Cache plain attributes: this site's cache does not restore model objects.
         $all = self::hydrate(cache()->remember('grow.popups', 300, fn () => self::active()->ordered()->get()->map->getAttributes()->all()));
 
-        return $all->first(fn (self $p) => (! $p->starts_at || $p->starts_at->isPast())
+        return $all->filter(fn (self $p) => (! $p->starts_at || $p->starts_at->isPast())
             && (! $p->ends_at || $p->ends_at->isFuture())
             && ($p->pages === 'all' || $p->pages === $page)
-            && ($p->audience === 'all' || $guest));
+            && ($p->audience === 'all' || $guest))->take(6)->values();
     }
 }

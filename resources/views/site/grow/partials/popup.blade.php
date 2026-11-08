@@ -1,4 +1,4 @@
-{{-- One active popup for this page. Included once from the site layout. Never on admission, checkout or payment pages. --}}
+{{-- The active popups for this page; the browser opens one per page view, the first this visitor has not seen. Included once from the site layout. Never on admission, checkout or payment pages. --}}
 @php
     $growPage = match (true) {
         request()->routeIs('home') => 'home',
@@ -8,10 +8,11 @@
         default => 'other',
     };
     $growBlocked = request()->routeIs('courses.enroll', 'checkout', 'payment.*', 'orders.*', 'login', 'register', 'password.*');
-    $popup = $growBlocked ? null : \App\Models\Popup::for($growPage, ! auth()->check());
+    $popups = $growBlocked ? collect() : \App\Models\Popup::forPage($growPage, ! auth()->check());
 @endphp
-@if ($popup)
+@if ($popups->isNotEmpty())
 @include('site.grow.partials.assets', ['late' => true])
+@foreach ($popups as $popup)
 <div x-data="growPopup" data-id="{{ $popup->id }}" data-trigger="{{ $popup->trigger }}" data-delay="{{ (int) $popup->delay_seconds }}" data-scroll="{{ (int) $popup->scroll_percent }}" data-frequency="{{ $popup->frequency }}" @keydown="keydown">
     <div class="grow-pop" x-show="open" style="display:none" @click.self="close">
         <div class="grow-pop-box" role="dialog" aria-modal="true" aria-labelledby="grow-pop-title-{{ $popup->id }}">
@@ -33,4 +34,5 @@
         </div>
     </div>
 </div>
+@endforeach
 @endif
