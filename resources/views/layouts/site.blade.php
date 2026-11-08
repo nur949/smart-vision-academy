@@ -184,6 +184,7 @@
                     @foreach ($navCategories ?? [] as $cat)
                         <a href="{{ route('courses.index', ['category' => $cat->slug]) }}">{!! icon($cat->icon ?? 'graduation') !!} {{ $cat->label() }}</a>
                     @endforeach
+                    <a href="{{ route('courses.index', ['programme' => 'post-basic']) }}">{!! icon('layers') !!} {{ __('Post Basic') }}</a>
                     @if ($navCoaching)<span class="drop-sep"></span>@endif
                     @foreach ($navCoaching as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ __($label) }}</a>@endforeach
                 </div>
@@ -327,6 +328,7 @@
                 @foreach ($navCategories as $group)
                     <a href="{{ route('courses.index', ['category' => $group->slug]) }}" class="sub">{{ $group->label() }}</a>
                 @endforeach
+                <a href="{{ route('courses.index', ['programme' => 'post-basic']) }}" class="sub">{{ __('Post Basic') }}</a>
                 @foreach ($navCoaching as [$r, $ic, $label])<a href="{{ route($r) }}" class="sub">{{ __($label) }}</a>@endforeach
             </details>
             <a href="{{ route('home') }}">{!! icon('home') !!} {{ __('Home') }}</a>
