@@ -20,10 +20,11 @@
         ['qb.fast', ['qb.fast*', 'practice.*'], __('Practice'), false],
         ['jobprep.index', ['jobprep.*'], __('Job Assistant'), false],
         ['qb.gk', ['qb.gk'], __('GK & Affairs'), false],
+        ['challenge.index', ['challenge.*'], __('Challenge'), true],
         ['qb.mistakes', ['qb.mistakes'], __('Mistake Vault'), true],
         ['qb.bookmarks', ['qb.bookmarks'], __('Bookmarks'), true],
         ['qb.progress', ['qb.progress'], __('Subject Progress'), true],
-    ], fn ($l) => Route::has($l[0]) && ($signedIn || ! $l[3]));
+    ], fn ($l) => Route::has($l[0]) && ($signedIn || ! $l[3]) && ($l[0] !== 'challenge.index' || Route::has('challenge.index') && (string) setting('challenge_enabled', '1') === '1'));
 @endphp
 <div class="qbl stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}">
     <nav class="qbl-strip" aria-label="{{ __('Question Bank') }}">

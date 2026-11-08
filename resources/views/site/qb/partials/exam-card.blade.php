@@ -14,6 +14,7 @@
     <div class="qx-card-a">
         @if ($canRun)<a href="{{ route('qb.paper.intro', $paper->slug) }}" class="qx-btn-plain">{{ __('Start Exam') }}</a>@endif
         @if ($canPractise)<a href="{{ route('qb.fast.run', ['paper' => $paper->slug]) }}" class="qx-btn-soft">{!! icon('play-circle') !!} {{ __('Practice') }}</a>@endif
+        @includeWhen(view()->exists('site.challenge.partials.button') && Route::has('challenge.create'), 'site.challenge.partials.button', ['paper' => $paper, 'class' => 'qx-btn-plain qx-btn-ch', 'label' => __('Challenge')])
         @if (! $canRun && ! $canPractise)<a href="{{ $paper->url() }}" class="qx-btn-plain">{!! icon('book-open') !!} {{ __('Read questions') }}</a>@endif
     </div>
 </article>

@@ -167,6 +167,7 @@
                                 <a href="{{ $paper->url() }}">{!! icon('file-text') !!} {{ __('Solve') }}</a>
                                 @if ($paper->hasSource())<a href="{{ route('qb.paper.source', $paper->slug) }}" target="_blank" rel="noopener">{!! icon('eye') !!} {{ __('Preview') }}</a>@endif
                                 @if ($paper->canDownload())<a href="{{ route('qb.paper.source', [$paper->slug, 'download' => 1]) }}">{!! icon('download') !!} {{ __('Download') }} ({{ num($paper->download_count) }})</a>@endif
+                                @includeWhen(view()->exists('site.challenge.partials.button') && Route::has('challenge.create'), 'site.challenge.partials.button', ['paper' => $paper, 'class' => '', 'label' => __('Challenge')])
                             </span>
                         </div>
                     @endforeach

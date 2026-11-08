@@ -18,6 +18,7 @@
             <h1>{{ $subject->label() }}@if ($topic)<small>{{ $topic }}</small>@endif</h1>
             <div class="qx-shead-chips">
                 @if ($type === 'mcq' && $questions->total())<a href="{{ route('qb.fast.run', array_filter(['subject' => $subject->id, 'topic' => $topic])) }}" class="qx-chip-go">{!! icon('play') !!} {{ __('Practice') }}</a>@endif
+                @if ($type === 'mcq')@includeWhen(view()->exists('site.challenge.partials.button') && Route::has('challenge.create'), 'site.challenge.partials.button', ['subject' => $subject, 'topic' => $topic, 'class' => 'qx-chip-go', 'label' => __('Challenge')])@endif
                 <span>MCQ {{ num($typeCounts['mcq'] ?? 0) }}</span>
                 <span>{{ __('Written') }} {{ num($typeCounts['written'] ?? 0) }}</span>
                 @if ($topics->isNotEmpty())<span>{{ __('Topics') }} {{ num($topics->count()) }}</span>@endif

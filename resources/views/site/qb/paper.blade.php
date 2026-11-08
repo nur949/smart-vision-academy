@@ -81,6 +81,7 @@
             </div>
             <div class="qx-ptools-r">
                 @if ($canRun && ! $answersHidden)<a href="{{ route('qb.fast.run', ['paper' => $paper->slug]) }}" class="qx-pbtn">{!! icon('play-circle') !!} {{ __('Practice') }}</a>@endif
+                @includeWhen(view()->exists('site.challenge.partials.button') && Route::has('challenge.create'), 'site.challenge.partials.button', ['paper' => $paper, 'class' => 'qx-pbtn', 'label' => __('Challenge')])
                 @if ($canRun)<a href="{{ route('qb.paper.intro', $paper->slug) }}" class="qx-pbtn qx-pbtn-main">{!! icon('timer') !!} {{ __('Start Exam') }}</a>@endif
             </div>
         </div>

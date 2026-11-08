@@ -131,6 +131,7 @@
         $navLink('exampro.free', 'clipboard-check', 'Weekly free model test'),
         $navLink('exampro.scholarship', 'award', 'Scholarship test'),
         $navLink('osce.index', 'stethoscope', 'OSCE practice'),
+        Route::has('challenge.index') && (string) setting('challenge_enabled', '1') === '1' ? $navLink('challenge.index', 'trophy', 'Challenge') : null,
         $navLink('engage.leaderboard', 'trophy', 'Weekly leaderboard'),
         $navLink('tools.index', 'ruler', 'Study Tools'),
     ]);

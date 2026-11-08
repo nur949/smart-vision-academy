@@ -2,6 +2,7 @@
     // Sidebar for the learner area and the Question Bank: one map, so both show the same menu.
     // Each row: [route, active patterns, icon, label, signed-in only]. Links whose module is not installed drop out.
     $signedIn = auth()->check();
+    $challengeOn = Route::has('challenge.index') && (string) setting('challenge_enabled', '1') === '1';
     $unreadCount = $signedIn ? ($unread ?? auth()->user()->unreadNotifications()->count()) : 0;
     $panelNav = [
         '' => [
@@ -15,6 +16,7 @@
             ['qb.hub', ['qb.hub', 'qb.paper', 'qb.paper.*', 'qb.institution*', 'qb.post*', 'qb.subject*', 'qb.models'], 'zap', __('Question Bank'), false],
             ['qb.fast', ['qb.fast*', 'practice.*'], 'play-circle', __('Practice'), false],
             ['exams.index', ['exams.*'], 'timer', __('Exams'), false],
+            ['challenge.index', ['challenge.*'], 'trophy', __('Challenge'), true],
             ['qb.gk', ['qb.gk', 'gk.*'], 'grid', __('GK & Affairs'), false],
             ['engage.leaderboard', ['engage.leaderboard*'], 'bar-chart', __('Leaderboard'), false],
             ['student.league', ['student.league'], 'shield', __('My league'), true],
@@ -63,7 +65,7 @@
 @endphp
 <nav class="stu-nav">
     @foreach ($panelNav as $section => $links)
-        @php $links = array_filter($links, fn ($l) => Route::has($l[0]) && ($signedIn || ! $l[4])); @endphp
+        @php $links = array_filter($links, fn ($l) => Route::has($l[0]) && ($signedIn || ! $l[4]) && ($l[0] !== 'challenge.index' || $challengeOn)); @endphp
         @if ($links)
             @if ($section !== '')<div class="stu-sec">{{ $section }}</div>@endif
             @foreach ($links as [$route, $match, $ic, $label])
