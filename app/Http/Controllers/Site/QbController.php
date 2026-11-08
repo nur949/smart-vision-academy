@@ -17,6 +17,7 @@ use App\Models\QbStudyLog;
 use App\Models\Question;
 use App\Models\QuestionReport;
 use App\Models\Subject;
+use App\Models\SyllabusChapter;
 use App\Services\ExamRunner;
 use App\Services\QbAccess;
 use App\Support\Uploader;
@@ -32,14 +33,13 @@ use Illuminate\Validation\ValidationException;
 /** Question Bank & Practice: paper catalogue, read and solve, navigation and learner actions. */
 class QbController extends Controller
 {
-    /** Category slugs shown as their own large cards on the hub: the client keeps Nurse and Midwife separate and prominent. */
-    private const SPOTLIGHT = ['jobs-govt-nurse', 'jobs-govt-midwife'];
+    /** Programme slugs shown as shortcuts on the hub, in the question bank menu's order. */
+    private const HUB_PROGRAMMES = ['post-basic', 'mph-msn'];
 
     /** Question bank tab: every paper as an exam card, with type, institution, post, year and progress filters. */
     public function hub(Request $request)
     {
-        $tree = $this->categoryTree();
-        $spotlight = collect(self::SPOTLIGHT)->map(fn ($slug) => $tree->firstWhere('slug', $slug))->filter(fn ($c) => $c && $c->papers_total > 0)->values();
+        $overview = $this->hubOverview();
 
         $query = $this->cardQuery();
         $this->applyCardFilters($query, $request);
@@ -52,7 +52,80 @@ class QbController extends Controller
         $years = Paper::listed()->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year');
         $done = $this->donePaperIds($request->user());
 
-        return view('site.qb.hub', compact('papers', 'spotlight', 'institutions', 'posts', 'years', 'done'));
+        return view('site.qb.hub', compact('papers', 'overview', 'institutions', 'posts', 'years', 'done'));
+    }
+
+    /**
+     * Hub overview in the same shape as the question bank menu: one card per
+     * category in each group, the programme shortcuts, browse counts and
+     * totals. Plain arrays (the cache never stores models), kept ten minutes.
+     */
+    private function hubOverview(): array
+    {
+        return Cache::remember('qb.hub.overview.v2', 600, function () {
+            $papers = DB::table('papers')->where('is_active', true)->get(['id', 'qb_institution_id', 'programme_id', 'year', 'exam_date'])->keyBy('id');
+            $questions = DB::table('paper_question as pq')->join('papers', 'papers.id', '=', 'pq.paper_id')->join('questions as q', 'q.id', '=', 'pq.question_id')
+                ->where('papers.is_active', true)
+                ->select('pq.paper_id', DB::raw("SUM(q.type = 'mcq') as mcq"), DB::raw("SUM(q.type = 'written') as cq"))->groupBy('pq.paper_id')->get()->keyBy('paper_id');
+            $institutionIds = QbInstitution::active()->whereIn('id', $this->institutionPaperCounts()->keys())->pluck('id');
+            $setters = QbInstitution::whereIn('id', $papers->pluck('qb_institution_id')->filter()->unique())->get(['id', 'name', 'name_bn', 'short_name'])
+                ->mapWithKeys(fn ($i) => [$i->id => ['short' => $i->short_name, 'name' => $i->name, 'name_bn' => $i->name_bn]])->all();
+
+            $summary = function (array $ids) use ($papers, $questions): array {
+                $rows = $papers->only($ids);
+                $years = $rows->pluck('year')->filter()->map(fn ($y) => (int) $y);
+
+                return [
+                    'papers' => $rows->count(),
+                    'mcq' => (int) $rows->sum(fn ($p) => $questions[$p->id]->mcq ?? 0),
+                    'cq' => (int) $rows->sum(fn ($p) => $questions[$p->id]->cq ?? 0),
+                    'latest_date' => $rows->pluck('exam_date')->filter()->max(),
+                    'latest_year' => $years->max(),
+                    'first_year' => $years->min(),
+                    // The bodies that set most of these papers, for the "set by" line.
+                    'by' => $rows->pluck('qb_institution_id')->filter()->countBy()->sortDesc()->keys()->take(3)->all(),
+                ];
+            };
+            $card = fn (QbCategory $cat) => ['slug' => $cat->slug, 'name' => $cat->name, 'name_bn' => $cat->name_bn] + $summary($cat->paper_ids);
+
+            $tree = $this->categoryTree();
+            $groups = [];
+            foreach (array_keys(QbCategory::GROUPS) as $group) {
+                $top = $tree->filter(fn ($c) => $c->group === $group && ! ($c->parent_id && $tree->has($c->parent_id)));
+                $groups[$group] = $summary($top->pluck('paper_ids')->flatten()->unique()->all()) + [
+                    'cards' => $top->map(fn ($c) => $card($c) + ['children' => $c->children->map($card)->values()->all()])->values()->all(),
+                ];
+            }
+
+            $programmes = [];
+            $programmeIds = Programme::whereIn('slug', self::HUB_PROGRAMMES)->pluck('id', 'slug');
+            foreach (self::HUB_PROGRAMMES as $slug) {
+                if ($id = $programmeIds[$slug] ?? null) {
+                    $programmes[$slug] = ['id' => $id] + $summary($papers->where('programme_id', $id)->keys()->all());
+                }
+            }
+
+            $subjects = DB::table('questions')->where('is_active', true)->whereNotNull('subject_id')
+                ->selectRaw('COUNT(DISTINCT subject_id) as subjects, COUNT(*) as questions')->first();
+            // Totals count each question once, even when it appeared in several papers.
+            $distinct = DB::table('paper_question as pq')->join('papers', 'papers.id', '=', 'pq.paper_id')->join('questions as q', 'q.id', '=', 'pq.question_id')
+                ->where('papers.is_active', true)
+                ->selectRaw("COUNT(DISTINCT CASE WHEN q.type = 'mcq' THEN q.id END) as mcq, COUNT(DISTINCT CASE WHEN q.type = 'written' THEN q.id END) as cq")->first();
+
+            return [
+                'totals' => ['papers' => $papers->count(), 'mcq' => (int) $distinct->mcq, 'cq' => (int) $distinct->cq, 'institutions' => $institutionIds->count()],
+                'groups' => $groups,
+                'programmes' => $programmes,
+                'setters' => $setters,
+                'browse' => [
+                    'institutions' => $institutionIds->count(),
+                    'posts' => QbPost::active()->whereIn('id', $this->questionCountsBy('post')->keys())->count(),
+                    'subjects' => (int) $subjects->subjects,
+                    'subject_questions' => (int) $subjects->questions,
+                    'chapters' => SyllabusChapter::active()->count(),
+                ],
+            ];
+        });
     }
 
     /** One institution or one post: its papers as exam cards with type, progress and year filters. */
@@ -914,8 +987,8 @@ class QbController extends Controller
     }
 
     /**
-     * Every active category with papers_total (listed papers in it and its
-     * descendants, each paper counted once) and its children preloaded, from
+     * Every active category with papers_total and paper_ids (listed papers in
+     * it and its descendants, each paper counted once) and its children preloaded, from
      * two queries instead of one per category.
      */
     private function categoryTree(): Collection
@@ -938,7 +1011,8 @@ class QbController extends Controller
             return $memo[$cat->id];
         };
         foreach ($cats as $cat) {
-            $cat->papers_total = count($paperIds($cat));
+            $cat->paper_ids = $paperIds($cat);
+            $cat->papers_total = count($cat->paper_ids);
             $cat->setRelation('children', $childrenOf->get($cat->id, collect())->values());
         }
 

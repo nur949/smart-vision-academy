@@ -10,25 +10,127 @@
     $hasFilter = collect(['type', 'inst', 'post', 'year', 'progress', 'q'])->contains(fn ($k) => request()->filled($k));
 @endphp
 
-<div id="list-region" x-data="ajaxRegion" :class="busyClass">
-    <div class="qx-head">
+@php
+    $catLabel = fn (array $c) => is_bn() ? ($c['name_bn'] ?: __($c['name'])) : $c['name'];
+    $setters = $overview['setters'];
+    $totals = $overview['totals'];
+    $browse = $overview['browse'];
+    $groupIcons = ['admission' => 'graduation', 'jobs' => 'briefcase', 'academic' => 'book-open', 'licensing' => 'award'];
+    $programmeNames = ['post-basic' => __('Post Basic'), 'mph-msn' => __('MSN / MPH')];
+    $browseTiles = array_filter([
+        Route::has('qb.institutions') ? ['qb.institutions', 'building', __('Institution-wise'), __(':n institutions', ['n' => num($browse['institutions'])])] : null,
+        Route::has('qb.posts') ? ['qb.posts', 'users', __('Post-wise'), __(':n posts', ['n' => num($browse['posts'])])] : null,
+        Route::has('qb.subjects') ? ['qb.subjects', 'book', __('Subject-wise'), __(':n subjects, :q questions', ['n' => num($browse['subjects']), 'q' => num($browse['subject_questions'])])] : null,
+        Route::has('jobprep.index') ? ['jobprep.index', 'target', __('Job Assistant'), __('Recruitment papers by institution and subject')] : null,
+        Route::has('guide.syllabus') ? ['guide.syllabus', 'list', __('Syllabus explorer'), $browse['chapters'] ? __(':n chapters, topic by topic', ['n' => num($browse['chapters'])]) : __('Subjects chapter by chapter')] : null,
+    ]);
+    $practice = array_filter([
+        Route::has('exampro.hub') ? ['exampro.hub', 'timer', __('Exam System')] : null,
+        Route::has('exampro.daily') ? ['exampro.daily', 'zap', __('Daily 10 MCQ')] : null,
+        Route::has('exampro.free') ? ['exampro.free', 'clipboard-check', __('Weekly free model test')] : null,
+        Route::has('exampro.scholarship') ? ['exampro.scholarship', 'award', __('Scholarship test')] : null,
+        Route::has('engage.leaderboard') ? ['engage.leaderboard', 'trophy', __('Weekly leaderboard')] : null,
+        Route::has('tools.index') ? ['tools.index', 'ruler', __('Study Tools')] : null,
+    ]);
+@endphp
+
+@if ($hasFilter)
+    <header class="qh-top qh-top-slim">
         <div>
             <h1>{{ __('Previous years exam question bank') }}</h1>
             <p>{{ __('Original questions and solutions from past nursing exams') }}</p>
         </div>
+    </header>
+@else
+    <header class="qh-top">
+        <div>
+            <h1>{{ __('Previous years exam question bank') }}</h1>
+            <p>{{ __('Original questions and solutions from past nursing exams, by exam group, programme, institution, post and subject.') }}</p>
+        </div>
+        <dl class="qh-totals">
+            <div><dt>{{ __('Papers') }}</dt><dd>{{ num($totals['papers']) }}</dd></div>
+            <div><dt>{{ __('MCQ questions') }}</dt><dd>{{ num($totals['mcq']) }}</dd></div>
+            <div><dt>{{ __('Written questions') }}</dt><dd>{{ num($totals['cq']) }}</dd></div>
+            <div><dt>{{ __('Institutions') }}</dt><dd>{{ num($totals['institutions']) }}</dd></div>
+        </dl>
+    </header>
+
+    @foreach ($overview['groups'] as $group => $g)
+        @continue (! $g['cards'])
+        <section class="qh-group" id="qb-{{ $group }}" aria-labelledby="qb-{{ $group }}-h">
+            <div class="qh-ghead">
+                <span class="qh-gicon">{!! icon($groupIcons[$group] ?? 'clipboard') !!}</span>
+                <div>
+                    <h2 id="qb-{{ $group }}-h">{{ \App\Models\QbCategory::groupLabel($group) }}</h2>
+                    <p>{{ trans_choice(':n paper|:n papers', $g['papers'], ['n' => num($g['papers'])]) }}@if ($g['mcq']) <span aria-hidden="true">&middot;</span> {{ num($g['mcq']) }} MCQ @endif @if ($g['cq'])<span aria-hidden="true">&middot;</span> {{ num($g['cq']) }} {{ __('Written') }}@endif</p>
+                </div>
+                @if ($g['papers'])<a href="{{ route('qb.papers', ['group' => $group]) }}" class="qh-all">{{ __('All papers') }} {!! icon('arrow-right') !!}</a>@endif
+            </div>
+            @php [$filled, $soon] = collect($g['cards'])->partition(fn ($c) => $c['papers'] > 0); @endphp
+            @if ($filled->isNotEmpty())
+                <div class="qh-grid">
+                    @foreach ($filled as $cat)
+                        @include('site.qb.partials.hub-card', ['s' => $cat, 'title' => $catLabel($cat), 'href' => route('qb.papers', ['category' => $cat['slug']]), 'children' => $cat['children']])
+                    @endforeach
+                </div>
+            @endif
+            @include('site.qb.partials.hub-soon', ['items' => $soon->map(fn ($c) => [$catLabel($c), collect($c['children'])->map($catLabel)->implode(', ')])])
+        </section>
+    @endforeach
+
+    @if ($overview['programmes'])
+        <section class="qh-group" id="qb-programmes" aria-labelledby="qb-programmes-h">
+            <div class="qh-ghead">
+                <span class="qh-gicon">{!! icon('layers') !!}</span>
+                <div>
+                    <h2 id="qb-programmes-h">{{ __('Programmes') }}</h2>
+                    <p>{{ __('Admission and academic papers of one programme') }}</p>
+                </div>
+            </div>
+            @php [$filled, $soon] = collect($overview['programmes'])->partition(fn ($p) => $p['papers'] > 0); @endphp
+            @if ($filled->isNotEmpty())
+                <div class="qh-grid qh-grid-2">
+                    @foreach ($filled as $slug => $prog)
+                        @include('site.qb.partials.hub-card', ['s' => $prog, 'title' => $programmeNames[$slug] ?? $slug, 'href' => route('qb.papers', ['programme' => $prog['id']]), 'children' => []])
+                    @endforeach
+                </div>
+            @endif
+            @include('site.qb.partials.hub-soon', ['items' => $soon->map(fn ($p, $slug) => [$programmeNames[$slug] ?? $slug, ''])])
+        </section>
+    @endif
+
+    @if ($browseTiles)
+        <section class="qh-group" aria-labelledby="qb-browse-h">
+            <div class="qh-ghead"><div><h2 id="qb-browse-h">{{ __('Browse by') }}</h2></div></div>
+            <div class="qh-tiles">
+                @foreach ($browseTiles as [$r, $ic, $label, $line])
+                    <a href="{{ route($r) }}" class="qh-tile">
+                        <span class="qh-tile-i">{!! icon($ic) !!}</span>
+                        <span><strong>{{ $label }}</strong><small>{{ $line }}</small></span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ($practice)
+        <nav class="qh-practice" aria-label="{{ __('Practice and exams') }}">
+            <strong>{{ __('Practice and exams') }}</strong>
+            <div>
+                @foreach ($practice as [$r, $ic, $label])<a href="{{ route($r) }}">{!! icon($ic) !!} {{ $label }}</a>@endforeach
+            </div>
+        </nav>
+    @endif
+@endif
+
+<div id="list-region" x-data="ajaxRegion" :class="busyClass">
+    <div class="qx-head qh-listhead">
+        <div>
+            <h2>{{ __('All papers') }}</h2>
+            <p>{{ __('Every paper in one list, newest first. Filter by type, institution, post or year.') }}</p>
+        </div>
         <span class="qx-count">{{ __(':n papers', ['n' => num($papers->total())]) }}</span>
     </div>
-
-    @if ($spotlight->isNotEmpty() && ! $hasFilter)
-        <div class="qx-spot">
-            @foreach ($spotlight as $cat)
-                <a href="{{ route('qb.papers', ['category' => $cat->slug]) }}">
-                    <span><strong>{{ $cat->label() }}</strong><small>{{ trans_choice(':n paper|:n papers', (int) $cat->papers_total, ['n' => num($cat->papers_total)]) }}</small></span>
-                    {!! icon('arrow-right') !!}
-                </a>
-            @endforeach
-        </div>
-    @endif
 
     <div class="qx-layout">
         <div>
