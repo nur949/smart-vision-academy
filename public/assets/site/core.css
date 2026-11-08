@@ -280,3 +280,14 @@ html[data-theme="light"] .stu-body { color-scheme: light; }
 .stu-brand .brand-logo-full { height: 44px; }
 /* No coloured strip across the top of the header. */
 html body .tn.site-header::before { content: none; display: none; }
+
+/* Account button: only the avatar, round, opens the account menu. */
+.nav-av-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+html body .stu-acct-btn { width: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+.nav-av { display: block; width: 38px; height: 38px; overflow: hidden; border-radius: 50%; background: #EEF0F4; box-shadow: 0 0 0 1px var(--ph-line2); transition: box-shadow .15s ease; }
+.nav-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nav-av img.nav-av-default { padding: 7px; object-fit: contain; }
+.nav-av-btn:hover .nav-av, .nav-av-btn[aria-expanded="true"] .nav-av,
+.stu-acct-btn:hover .nav-av, .stu-acct-btn[aria-expanded="true"] .nav-av { box-shadow: 0 0 0 2px var(--ph-magenta); }
+.nav-av-btn:focus-visible, .stu-acct-btn:focus-visible { outline: 2px solid var(--ph-magenta); outline-offset: 2px; }
+.nb-user-head .nav-av { width: 42px; height: 42px; flex-shrink: 0; }

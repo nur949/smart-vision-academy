@@ -71,8 +71,7 @@
                 <a href="{{ route('student.notifications') }}" class="stu-icon-btn" title="{{ __('Notifications') }}" aria-label="{{ __('Notifications') }}">{!! icon('bell') !!}@if ($unread)<b class="dot">{{ $unread }}</b>@endif</a>
                 <div class="stu-acct" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
                     <button type="button" class="stu-acct-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('My account') }}">
-                        <span class="stu-avatar">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
-                        {!! icon('chevron-down', 'icon nb-me-caret') !!}
+                        @include('site.partials.nav-avatar', ['user' => $me])
                     </button>
                     <div class="stu-acct-pop" x-show="open" x-transition.origin.top.right x-cloak>
                         <div class="stu-acct-head"><strong>{{ $me->name }}</strong><small>{{ $me->phone ?: $me->email }}</small></div>
@@ -90,8 +89,7 @@
                 @else
                 <div class="stu-acct" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
                     <button type="button" class="stu-acct-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Log in or sign up') }}">
-                        <span class="stu-avatar stu-avatar-guest">{!! icon('user') !!}</span>
-                        {!! icon('chevron-down', 'icon nb-me-caret') !!}
+                        @include('site.partials.nav-avatar', ['user' => null])
                     </button>
                     <div class="stu-acct-pop" x-show="open" x-transition.origin.top.right x-cloak>
                         <div class="stu-acct-head"><strong>{{ __('Welcome') }}</strong><small>{{ __('Log in to see your courses, exams and results.') }}</small></div>

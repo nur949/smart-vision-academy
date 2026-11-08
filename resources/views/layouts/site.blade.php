@@ -254,14 +254,12 @@
                 </div>
 
                 <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
-                    <button type="button" class="nb-me" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('My account') }}">
-                        <span class="av">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
-                        <span class="nm">{{ $meFirst }}</span>
-                        {!! icon('chevron-down', 'icon nb-me-caret') !!}
+                    <button type="button" class="nav-av-btn" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('My account') }}" title="{{ $me->name }}">
+                        @include('site.partials.nav-avatar', ['user' => $me])
                     </button>
                     <div class="nb-pop nb-user" x-show="open" x-transition.origin.top.right x-cloak>
                         <div class="nb-user-head">
-                            <span class="av">@if ($me->avatar)<img src="{{ media($me->avatar) }}" alt="">@else{{ initials($me->name) }}@endif</span>
+                            @include('site.partials.nav-avatar', ['user' => $me])
                             <div><strong>{{ $me->name }}</strong><small>{{ $me->phone ?: $me->email }}</small></div>
                         </div>
                         @if ($me->isStaff())
@@ -289,13 +287,12 @@
             @else
                 {{-- Visitors get one account menu too: sign in, sign up and the reading settings. --}}
                 <div class="nb-pop-wrap" x-data="dropdown" @keydown.escape.window="close" @click.outside="close">
-                    <button type="button" class="nb-me nb-guest" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Log in or sign up') }}" title="{{ __('Log in or sign up') }}">
-                        <span class="av">{!! icon('user') !!}</span>
-                        {!! icon('chevron-down', 'icon nb-me-caret') !!}
+                    <button type="button" class="nav-av-btn nb-guest" @click="toggle" :aria-expanded="expanded" aria-label="{{ __('Log in or sign up') }}" title="{{ __('Log in or sign up') }}">
+                        @include('site.partials.nav-avatar', ['user' => null])
                     </button>
                     <div class="nb-pop nb-user" x-show="open" x-transition.origin.top.right x-cloak>
                         <div class="nb-user-head">
-                            <span class="av nb-guest-av">{!! icon('user') !!}</span>
+                            @include('site.partials.nav-avatar', ['user' => null])
                             <div><strong>{{ __('Welcome') }}</strong><small>{{ __('Log in to see your courses, exams and results.') }}</small></div>
                         </div>
                         <div class="nb-guest-acts">
