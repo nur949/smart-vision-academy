@@ -19,6 +19,7 @@
         __('Learning progress') => [
             ['qb.mistakes', ['qb.mistakes'], 'refresh', __('Mistake Vault'), true],
             ['qb.bookmarks', ['qb.bookmarks'], 'star', __('Bookmarks'), true],
+            ['student.favourites', ['student.favourites*'], 'heart', __('My favourites'), true],
             ['student.achievements', ['student.achievements*'], 'award', __('Achievements'), true],
             ['qb.progress', ['qb.progress'], 'chart', __('Subject Progress'), true],
             ['student.streak', ['student.streak*'], 'history', __('Activity Log'), true],
@@ -30,6 +31,7 @@
             ['student.materials', ['student.materials'], 'file-text', __('Materials'), true],
             ['courses.index', ['courses.*'], 'search', __('Courses'), false],
             ['qb.papers', ['qb.papers'], 'clipboard', __('Question Papers'), false],
+            ['student.eqb.index', ['student.eqb.*'], 'clipboard', __('E-Question Builder'), true],
             ['student.notes', ['student.notes*'], 'pen', __('Hand Notes'), true],
             ['student.flashcards', ['student.flashcards*'], 'layers', __('My flashcards'), true],
             ['student.planner', ['student.planner*'], 'calendar', __('Study planner'), true],
@@ -42,6 +44,8 @@
         ],
         __('My account') => [
             ['student.orders', ['student.orders'], 'cart', __('Book orders'), true],
+            ['student.wallet.recharge', ['student.wallet.*'], 'wallet', __('Wallet'), true],
+            ['student.settings', ['student.settings*'], 'settings', __('Settings'), true],
             ['student.grow.index', ['student.grow.*'], 'gift', __('Rewards and installments'), true],
             ['student.notifications', ['student.notifications'], 'bell', __('Notifications'), true],
         ],
