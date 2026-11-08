@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('My progress'))
 @php
     $duration = function (int $seconds) {

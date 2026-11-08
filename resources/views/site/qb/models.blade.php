@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('Model tests'))
 @section('description', __('Prepared nursing model tests and admission tests with time, marks and instant results.'))
 @section('robots', 'index, follow')

@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', $owner->label())
 @section('description', __(':name: past exam papers with solutions, exams and practice.', ['name' => $owner->label()]))
 @section('robots', 'index, follow')

@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('Wrong questions'))
 @section('dash')
 @include('site.qb.partials.assets')

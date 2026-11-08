@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('Post-wise question bank'))
 @section('description', __('Nursing job exam questions grouped by post: Senior Staff Nurse, Midwife and other recruitment posts.'))
 @section('robots', 'index, follow')

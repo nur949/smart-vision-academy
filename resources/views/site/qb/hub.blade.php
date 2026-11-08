@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('Question Bank and Practice'))
 @section('description', __('Past question papers, fast practice and mock tests for nursing admission, jobs, academic and licensing exams.'))
 @section('robots', 'index, follow')

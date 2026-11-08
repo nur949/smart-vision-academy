@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('Institution-wise question bank'))
 @section('description', __('Nursing exam questions grouped by the commission, directorate, university or council that set them.'))
 @section('robots', 'index, follow')

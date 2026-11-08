@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @php $runTitle = isset($paper) ? $paper->label() : (! empty($mistakes) ? __('Wrong-question revision') : $subject->label()); @endphp
 @section('title', __('Fast practice: :s', ['s' => $runTitle]))
 @section('robots', 'noindex')

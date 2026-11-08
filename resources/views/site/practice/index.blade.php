@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('robots', 'index, follow')
 @section('title', __('Free MCQ practice'))
 @section('description', __('Build your own MCQ practice set for nursing admission, licensing, midwifery and government jobs. Pick subjects, count, time and negative marking.'))

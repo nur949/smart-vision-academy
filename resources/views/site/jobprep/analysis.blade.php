@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __(':name question analysis', ['name' => $institution->label()]))
 @section('description', __('Which subjects and topics :name recruitment exam questions came from, with counts and share per subject and year.', ['name' => $institution->label()]))
 @section('robots', 'index, follow')

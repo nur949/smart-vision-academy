@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('Job Assistant'))
 @section('description', __('Past nurse and midwife recruitment exam questions by institution and subject, with practice and progress in one place.'))
 @section('robots', 'index, follow')

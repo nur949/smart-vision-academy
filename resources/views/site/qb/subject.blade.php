@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', $topic ? $topic.' | '.$subject->label() : $subject->label())
 @section('description', __(':name questions by topic, with every exam a repeated question appeared in.', ['name' => $subject->label()]))
 @section('robots', 'index, follow')

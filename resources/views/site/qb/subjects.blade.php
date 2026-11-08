@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('Subject-wise question bank'))
 @section('description', __('Questions grouped by subject and topic, with every exam a repeated question appeared in.'))
 @section('robots', 'index, follow')

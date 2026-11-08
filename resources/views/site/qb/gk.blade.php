@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('GK & Affairs'))
 @section('description', __('Bangladesh and international general knowledge and current affairs questions for nursing exams, newest first.'))
 @section('robots', 'index, follow')

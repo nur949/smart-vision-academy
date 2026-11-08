@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', $paper->label())
 @section('description', \Illuminate\Support\Str::limit($paper->source_note ?: $paper->label(), 160))
 @section('robots', 'noindex')

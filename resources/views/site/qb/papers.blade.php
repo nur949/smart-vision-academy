@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', $category?->label() ?? $post?->label() ?? __('PDF question papers'))
 @section('description', __('Browse real exam papers by category, institution, post, subject and year.'))
 @section('robots', 'index, follow')

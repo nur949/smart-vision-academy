@@ -1,4 +1,4 @@
-@extends('layouts.student')
+@extends('layouts.qb')
 @section('title', __('Fast practice'))
 @section('description', __('Pick a subject or topic and answer with instant feedback. No timer.'))
 @section('robots', 'index, follow')
