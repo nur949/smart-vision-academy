@@ -183,6 +183,10 @@ class BulkImportController extends Controller
             'discount_price' => $this->num($r['discount_price'] ?? null), 'excerpt' => $r['excerpt'] ?? null,
         ]);
         $book->save();
+        // The shop menus list a book under its categories; keep the primary one among them.
+        if ($book->category_id) {
+            $book->categories()->syncWithoutDetaching([$book->category_id]);
+        }
         // Stock goes through the ledger so every change is recorded.
         if (($r['stock'] ?? '') !== '') {
             $target = (int) $this->num($r['stock']);

@@ -24,7 +24,9 @@ class ShopController extends Controller
         $category = $request->filled('category') ? Category::ofType('book')->where('slug', $request->get('category'))->first() : null;
         if ($category) {
             $familyIds = collect($category->familyIds())->all();
-            $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $familyIds));
+            // The primary category counts too: imported books often have no "also appears in" rows.
+            $query->where(fn ($q) => $q->whereIn('category_id', $familyIds)
+                ->orWhereHas('categories', fn ($c) => $c->whereIn('categories.id', $familyIds)));
         }
         $programme = $request->filled('programme') ? Programme::where('slug', $request->get('programme'))->first() : null;
         if ($programme) {
@@ -61,7 +63,8 @@ class ShopController extends Controller
 
         // Hide empty categories: a main shows only when it or a descendant holds an active book.
         $catIdsWithBooks = DB::table('book_category')->join('books', 'books.id', '=', 'book_category.book_id')
-            ->where('books.is_active', true)->distinct()->pluck('book_category.category_id');
+            ->where('books.is_active', true)->distinct()->pluck('book_category.category_id')
+            ->merge(Book::active()->whereNotNull('category_id')->distinct()->pluck('category_id'))->unique();
         $groups = Category::active()->ofType('book')->whereNull('parent_id')
             ->with(['children' => fn ($q) => $q->active()->ordered()])->ordered()->get()
             ->filter(fn ($m) => collect($m->familyIds())->intersect($catIdsWithBooks)->isNotEmpty())->values();
