@@ -88,7 +88,6 @@
     // Menu groups shared by the desktop dropdowns and the phone drawer. Feature pages appear once their module is installed.
     $navLink = fn (string $route, string $icon, string $label) => Route::has($route) ? [$route, $icon, $label] : null;
     $navCoaching = array_filter([
-        $navLink('guide.finder', 'compass', 'Which course is right for me?'),
         $navLink('guide.schedule', 'calendar', 'Live class schedule'),
         $navLink('courses.fees', 'receipt', 'Course fees'),
         $navLink('branch.index', 'map-pin', 'Branches'),
