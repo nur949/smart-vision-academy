@@ -1,4 +1,4 @@
-{{-- The six exam groups as tabs (an accordion on phones); each panel lists the group's categories with paper counts. --}}
+{{-- The six exam groups (four from the client's table, then Post Basic and MSN / MPH) as tabs (an accordion on phones); each panel lists the group's categories with paper counts. --}}
 @php
     $menu = [];
     foreach ($overview['groups'] as $group => $g) {

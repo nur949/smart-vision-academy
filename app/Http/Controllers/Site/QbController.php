@@ -33,11 +33,11 @@ use Illuminate\Validation\ValidationException;
 /** Question Bank & Practice: paper catalogue, read and solve, navigation and learner actions. */
 class QbController extends Controller
 {
-    /** Programme slugs shown as shortcuts on the hub, in the question bank menu's order. */
+    /** Programme slugs shown as their own groups on the hub, after the four exam groups. */
     private const HUB_PROGRAMMES = ['post-basic', 'mph-msn'];
 
-    /** Order of the exam groups on the hub, as the client listed them. */
-    private const HUB_GROUPS = ['academic', 'admission', 'jobs', 'licensing'];
+    /** Order of the exam groups on the hub, as in the client's category table. */
+    private const HUB_GROUPS = ['admission', 'jobs', 'academic', 'licensing'];
 
     /** Question bank tab: every paper as an exam card, with type, institution, post, year and progress filters. */
     public function hub(Request $request)
@@ -65,7 +65,7 @@ class QbController extends Controller
      */
     private function hubOverview(): array
     {
-        return Cache::remember('qb.hub.overview.v3', 600, function () {
+        return Cache::remember('qb.hub.overview.v5', 600, function () {
             $papers = DB::table('papers')->where('is_active', true)->get(['id', 'qb_institution_id', 'programme_id', 'year', 'exam_date'])->keyBy('id');
             $questions = DB::table('paper_question as pq')->join('papers', 'papers.id', '=', 'pq.paper_id')->join('questions as q', 'q.id', '=', 'pq.question_id')
                 ->where('papers.is_active', true)
@@ -323,59 +323,104 @@ class QbController extends Controller
         $sideGroup = $group ?? $category?->group;
         $activeFilters = collect(['institution', 'post', 'programme', 'ayear', 'session', 'stage', 'year', 'type', 'date_from', 'date_to'])
             ->filter(fn ($k) => $request->filled($k))->count();
-        $drill = $programmeId ? $this->programmeDrill($programmeId, $request, $institution?->id) : [];
+        $drill = $this->drillRows($request, $programmeId, $category, $institution?->id, $post?->id);
 
         return view('site.qb.papers', compact('papers', 'years', 'institutions', 'posts', 'subjects', 'stages', 'programmes', 'academicYears', 'sessions',
             'groups', 'category', 'parentCategory', 'institution', 'post', 'children', 'stageCounts', 'postSummary', 'activeFilters', 'group', 'groupCounts', 'sideGroup', 'drill'));
     }
 
+    /** Next steps offered on a filtered papers list, per exam group, as in the client's category table. */
+    private const DRILL_LEVELS = [
+        'admission' => ['institution', 'year', 'session'],
+        'jobs' => ['institution', 'post', 'year', 'type'],
+        'academic' => ['ayear', 'subject', 'institution', 'session'],
+        'licensing' => ['subject', 'type'],
+    ];
+
     /**
-     * Drill-down rows inside one programme: year or semester, subject, college or institution and
-     * session, each with paper counts under the other levels already picked. A level without data
-     * is left out, so an annual course never shows a semester row.
+     * Drill-down rows for a category (its group's chain) or a programme (the academic chain),
+     * each value with paper counts under the levels already picked. A level without data is
+     * left out, so an annual course never shows a semester row and nothing is invented.
      */
-    private function programmeDrill(int $programmeId, Request $request, ?int $institutionId): array
+    private function drillRows(Request $request, ?int $programmeId, ?QbCategory $category, ?int $institutionId, ?int $postId): array
     {
+        if (! $category && ! $programmeId) {
+            return [];
+        }
+        $group = $category?->group ?? 'academic';
+        $type = $request->get('type');
         $picked = [
             'ayear' => (int) $request->get('ayear') ?: null,
             'subject' => (int) $request->get('subject') ?: null,
             'institution' => $institutionId,
             'session' => $request->filled('session') ? (string) $request->get('session') : null,
+            'year' => (int) $request->get('year') ?: null,
+            'post' => $postId,
+            'type' => is_string($type) && isset(Paper::TYPES[$type]) ? $type : null,
         ];
-        $base = fn (string $skip) => DB::table('papers')->where('is_active', true)->where('programme_id', $programmeId)
-            ->when($skip !== 'ayear' && $picked['ayear'], fn ($q) => $q->where('academic_year_id', $picked['ayear']))
-            ->when($skip !== 'subject' && $picked['subject'], fn ($q) => $q->where('subject_id', $picked['subject']))
-            ->when($skip !== 'institution' && $picked['institution'], fn ($q) => $q->where(fn ($w) => $w->where('qb_institution_id', $picked['institution'])->orWhere('examining_institution_id', $picked['institution'])))
-            ->when($skip !== 'session' && $picked['session'], fn ($q) => $q->where('session', $picked['session']));
+        $scope = $category?->paper_ids;
+        $base = fn (string $skip) => DB::table('papers')->where('papers.is_active', true)
+            ->when($programmeId, fn ($q) => $q->where('papers.programme_id', $programmeId))
+            ->when($scope !== null, fn ($q) => $q->whereIn('papers.id', $scope ?: [0]))
+            ->when($skip !== 'ayear' && $picked['ayear'], fn ($q) => $q->where('papers.academic_year_id', $picked['ayear']))
+            ->when($skip !== 'subject' && $picked['subject'], fn ($q) => $q->where('papers.subject_id', $picked['subject']))
+            ->when($skip !== 'institution' && $picked['institution'], fn ($q) => $q->where(fn ($w) => $w->where('papers.qb_institution_id', $picked['institution'])->orWhere('papers.examining_institution_id', $picked['institution'])))
+            ->when($skip !== 'session' && $picked['session'], fn ($q) => $q->where('papers.session', $picked['session']))
+            ->when($skip !== 'year' && $picked['year'], fn ($q) => $q->where('papers.year', $picked['year']))
+            ->when($skip !== 'type' && $picked['type'], fn ($q) => $q->where('papers.paper_type', $picked['type']))
+            ->when($skip !== 'post' && $picked['post'], fn ($q) => $q->whereExists(fn ($e) => $e->from('paper_qb_post')
+                ->whereColumn('paper_qb_post.paper_id', 'papers.id')->where('paper_qb_post.qb_post_id', $picked['post'])));
         $count = fn (string $skip, string $column) => $base($skip)->whereNotNull(DB::raw($column))
-            ->select(DB::raw("$column as v"), DB::raw('COUNT(*) as n'))->groupBy(DB::raw($column))->pluck('n', 'v');
+            ->select(DB::raw("$column as v"), DB::raw('COUNT(DISTINCT papers.id) as n'))->groupBy(DB::raw($column))->pluck('n', 'v');
 
         $rows = [];
-        $ayears = $count('ayear', 'academic_year_id');
-        if ($ayears->isNotEmpty()) {
-            $list = AcademicYear::whereIn('id', $ayears->keys())->orderBy('sort_order')->get(['id', 'name']);
-            $semester = $list->contains(fn ($y) => Str::contains(Str::lower($y->name), ['semester', 'সেমিস্টার']));
-            $rows[] = ['key' => 'ayear', 'title' => $semester ? __('Semester') : __('Year of study'),
-                'items' => $list->map(fn ($y) => ['value' => (string) $y->id, 'label' => __($y->name), 'n' => (int) $ayears[$y->id]])];
-        }
-        $subjects = $count('subject', 'subject_id');
-        if ($subjects->isNotEmpty()) {
-            $rows[] = ['key' => 'subject', 'title' => __('Subject'), 'items' => Subject::whereIn('id', $subjects->keys())->orderBy('name')->get(['id', 'name', 'name_bn'])
-                ->map(fn ($s) => ['value' => (string) $s->id, 'label' => $s->label(), 'n' => (int) $subjects[$s->id]])];
-        }
-        // The college that held the exam when known, else the awarding body.
-        $owners = $count('institution', 'COALESCE(examining_institution_id, qb_institution_id)');
-        if ($owners->isNotEmpty()) {
-            $rows[] = ['key' => 'institution', 'title' => __('College / institution'), 'items' => QbInstitution::whereIn('id', $owners->keys())->orderBy('sort_order')
-                ->get(['id', 'slug', 'name', 'name_bn', 'short_name'])->map(fn ($i) => ['value' => $i->slug, 'label' => $i->short_name ?: $i->label(), 'n' => (int) $owners[$i->id]])];
-        }
-        $sessions = $count('session', 'session');
-        if ($sessions->isNotEmpty()) {
-            $rows[] = ['key' => 'session', 'title' => __('Session'),
-                'items' => $sessions->sortKeysDesc()->map(fn ($n, $s) => ['value' => (string) $s, 'label' => (string) $s, 'n' => (int) $n])->values()];
+        foreach (self::DRILL_LEVELS[$group] ?? [] as $level) {
+            [$title, $items] = $this->drillLevel($level, $group, $count, $base);
+            if ($items->isNotEmpty()) {
+                $rows[] = ['key' => $level, 'title' => $title, 'items' => $items->map(fn ($i) => ['value' => (string) $i[0], 'label' => $i[1], 'n' => (int) $i[2]])->values()];
+            }
         }
 
         return $rows;
+    }
+
+    /** One drill level: its heading and [value, label, paper count] items. */
+    private function drillLevel(string $level, string $group, \Closure $count, \Closure $base): array
+    {
+        switch ($level) {
+            case 'ayear':
+                $n = $count('ayear', 'papers.academic_year_id');
+                $list = AcademicYear::whereIn('id', $n->keys())->orderBy('sort_order')->get(['id', 'name']);
+                $semester = $list->contains(fn ($y) => Str::contains(Str::lower($y->name), ['semester', 'সেমিস্টার']));
+
+                return [$semester ? __('Semester') : __('Year of study'), $list->map(fn ($y) => [$y->id, __($y->name), $n[$y->id]])];
+            case 'subject':
+                $n = $count('subject', 'papers.subject_id');
+
+                return [__('Subject'), Subject::whereIn('id', $n->keys())->orderBy('name')->get(['id', 'name', 'name_bn'])->map(fn ($s) => [$s->id, $s->label(), $n[$s->id]])];
+            case 'institution':
+                // Academic papers name the college that held the exam; admission and recruitment name the setting body.
+                $college = $group === 'academic';
+                $n = $count('institution', $college ? 'COALESCE(papers.examining_institution_id, papers.qb_institution_id)' : 'COALESCE(papers.qb_institution_id, papers.examining_institution_id)');
+
+                return [$college ? __('College / institution') : __('Institution'), QbInstitution::whereIn('id', $n->keys())->orderBy('sort_order')
+                    ->get(['id', 'slug', 'name', 'name_bn', 'short_name'])->map(fn ($i) => [$i->slug, $i->short_name ?: $i->label(), $n[$i->id]])];
+            case 'post':
+                $n = $base('post')->join('paper_qb_post', 'paper_qb_post.paper_id', '=', 'papers.id')
+                    ->select('paper_qb_post.qb_post_id as v', DB::raw('COUNT(DISTINCT papers.id) as n'))->groupBy('paper_qb_post.qb_post_id')->pluck('n', 'v');
+
+                return [__('Job post'), QbPost::whereIn('id', $n->keys())->orderBy('sort_order')->get(['id', 'slug', 'name', 'name_bn'])->map(fn ($p) => [$p->slug, $p->label(), $n[$p->id]])];
+            case 'year':
+                return [__('Exam year'), $count('year', 'papers.year')->sortKeysDesc()->map(fn ($c, $y) => [$y, num($y), $c])->values()];
+            case 'session':
+                return [__('Session'), $count('session', 'papers.session')->sortKeysDesc()->map(fn ($c, $s) => [$s, (string) $s, $c])->values()];
+            case 'type':
+                $n = $count('type', 'papers.paper_type');
+
+                return [__('Question type'), collect(Paper::TYPES)->filter(fn ($l, $k) => isset($n[$k]))->map(fn ($l, $k) => [$k, __($l), $n[$k]])->values()];
+        }
+
+        return ['', collect()];
     }
 
     public function paper(Request $request, string $slug)
