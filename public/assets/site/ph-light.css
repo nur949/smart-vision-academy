@@ -788,6 +788,14 @@ html[data-theme="light"] .ac-status-contacted { color: var(--ph-pink, #FF1283); 
 html[data-theme="light"] .ac-status-approved { color: var(--ph-green, #22A269); }
 html[data-theme="light"] .ac-status-rejected { color: var(--ph-muted, #463970); }
 
+/* mod-challenge.css */
+html[data-theme="light"] .ch-won.is-on span { background: rgba(225, 28, 242, 0.25); border-color: rgba(225, 28, 242, 0.55); }
+html[data-theme="light"] .ch-seg label:has(input:checked) { background: rgba(225, 28, 242, 0.12); }
+html[data-theme="light"] .ch-modes label:has(input:checked) { background: rgba(225, 28, 242, 0.1); }
+html[data-theme="light"] .ch-steps span.is-done { background: rgba(225, 28, 242, 0.55); }
+html[data-theme="light"] .ch-choice:hover { border-color: rgba(225, 28, 242, 0.55); }
+html[data-theme="light"] .ch-choice:has(input:checked) { background: rgba(225, 28, 242, 0.12); }
+
 /* mod-community.css */
 html[data-theme="light"] .cm-h3 { color: var(--ph-white, #131118); }
 html[data-theme="light"] .cm-tag.is-hot { border-color: rgba(225, 28, 242, 0.55); color: #3D0047; }
