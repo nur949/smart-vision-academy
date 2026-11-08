@@ -31,6 +31,7 @@
     @stack('head')
 </head>
 <body x-data="panelShell" :class="bodyClass" @keydown.escape.window="closeSide">
+@include('site.partials.impersonating')
 @php $me = auth()->user(); @endphp
 <div class="adm">
     <aside class="adm-side" id="adm-side" aria-label="Admin menu">

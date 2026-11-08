@@ -325,3 +325,13 @@ html body .tn-search-box input:focus-visible { border: 0 !important; outline: 0 
 html body .tn-search-box input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px transparent inset !important; transition: background-color 9999s; }
 html body .tn-search-box input::-webkit-search-decoration, html body .tn-search-box input::-webkit-search-cancel-button { -webkit-appearance: none; }
 html body .tn-search-box:focus-within { border-color: var(--ph-magenta); box-shadow: 0 0 0 3px rgba(225, 28, 242, .14); }
+
+/* Shown while a super admin is signed in as someone else. */
+.imp-bar { position: sticky; top: 0; z-index: 1100; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 8px 16px; background: #15111F; color: #fff; font-size: .86rem; font-weight: 600; }
+.imp-bar span { display: inline-flex; align-items: center; gap: 6px; }
+.imp-bar .icon { width: 16px; height: 16px; }
+.imp-bar form { margin: 0; }
+.imp-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 6px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+.imp-bar button:hover { background: rgba(255, 255, 255, .12); }
+.imp-bar { min-height: 50px; }
+body:has(.imp-bar) .stu-side, body:has(.imp-bar) .adm-side { top: 50px; }

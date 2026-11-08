@@ -29,7 +29,7 @@
     </div>
     <div class="table-responsive">
         <table class="table table-vcenter card-table table-hover">
-            <thead><tr><th>Student</th><th>Mobile</th><th>Institution</th><th>Enrollments</th><th>Orders</th><th>Tests</th><th>Status</th><th>Joined</th></tr></thead>
+            <thead><tr><th>Student</th><th>Mobile</th><th>Institution</th><th>Enrollments</th><th>Orders</th><th>Tests</th><th>Status</th><th>Joined</th>@if (auth()->user()->isSuperAdmin())<th></th>@endif</tr></thead>
             <tbody>
             @forelse ($students as $s)
                 <tr>
@@ -41,9 +41,10 @@
                     <td><span class="badge bg-secondary-lt">{{ $s->attempts_count }}</span></td>
                     <td><span class="badge {{ status_badge($s->status) }}">{{ $s->status }}</span></td>
                     <td class="small text-secondary">{{ dhaka_date($s->created_at) }}</td>
+                    @if (auth()->user()->isSuperAdmin())<td class="text-end text-nowrap">@include('admin.partials.impersonate-button', ['target' => $s, 'size' => 'btn-sm'])</td>@endif
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center text-secondary py-5">No students found.</td></tr>
+                <tr><td colspan="9" class="text-center text-secondary py-5">No students found.</td></tr>
             @endforelse
             </tbody>
         </table>

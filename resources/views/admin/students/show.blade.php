@@ -4,6 +4,7 @@
 @section('actions')
     <a href="{{ route('admin.students.index') }}" class="btn btn-outline-secondary">{!! icon('arrow-left') !!} Students</a>
     <a href="{{ route('admin.students.edit', $student) }}" class="btn btn-outline-primary">{!! icon('edit') !!} Edit</a>
+    @include('admin.partials.impersonate-button', ['target' => $student])
 @endsection
 
 @section('content')

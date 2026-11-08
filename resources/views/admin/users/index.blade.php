@@ -22,6 +22,7 @@
                     <td class="text-nowrap">
                         <div class="btn-list flex-nowrap">
                             <a href="{{ route('admin.users.edit', $u) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            @include('admin.partials.impersonate-button', ['target' => $u, 'size' => 'btn-sm'])
                             @unless ($u->isSuperAdmin())
                                 <form method="POST" action="{{ route('admin.users.destroy', $u) }}" data-confirm="Delete {{ $u->name }}?">@csrf @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger btn-icon">{!! icon('trash') !!}</button>

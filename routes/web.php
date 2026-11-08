@@ -20,8 +20,12 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
     });
 
+    // Return from "sign in as": the session belongs to the other account here, so only auth applies.
+    Route::post('impersonate/stop', [Admin\ImpersonationController::class, 'stop'])->name('impersonate.stop')->middleware('auth');
+
     Route::middleware(['auth', 'staff'])->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::post('impersonate/{user}', [Admin\ImpersonationController::class, 'start'])->name('impersonate')->middleware('throttle:20,1');
         Route::get('search', [Admin\SystemController::class, 'search'])->name('search');
         Route::get('file', [Admin\PaymentController::class, 'file'])->name('file');
 

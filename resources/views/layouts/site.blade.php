@@ -70,6 +70,7 @@
     <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(['@'.'context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $siteName, 'url' => url('/'), 'logo' => logo_url(), 'email' => setting('email'), 'telephone' => setting('phone'), 'address' => setting('address')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
 <body class="@yield('body_class') lang-{{ app()->getLocale() }}" @auth data-signed-in @endauth>
+@include('site.partials.impersonating')
 @php
     // The coaching WhatsApp Business link wins; otherwise a plain number opens a chat.
     $waLink = setting('whatsapp_coaching_link') ?: (setting('whatsapp') ? 'https://wa.me/'.preg_replace('/\D/', '', setting('whatsapp')) : null);

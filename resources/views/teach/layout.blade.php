@@ -29,6 +29,7 @@
     @stack('head')
 </head>
 <body class="teach" x-data="panelShell" :class="bodyClass" @keydown.escape.window="closeSide">
+@include('site.partials.impersonating')
 @php
     $me = auth()->user();
     $openDoubts = cache()->remember('teach.doubts.'.$me->id, 120, fn () => \App\Services\TeacherStats::unansweredDoubts($me)->count());

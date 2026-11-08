@@ -236,5 +236,8 @@
     "Office WhatsApp": "অফিস হোয়াটসঅ্যাপ",
     "Scan a code with your phone camera, or tap Open link. Only these links are official.": "ফোনের ক্যামেরা দিয়ে কোড স্ক্যান করুন, অথবা লিংক খুলুন চাপুন। শুধু এই লিংকগুলোই অফিসিয়াল।",
     "Open :name": ":name খুলুন",
-    "QR": "QR"
+    "QR": "QR",
+    "You are signed in as :name": ":name হিসেবে লগ ইন আছেন",
+    "You are signed in as :name.": ":name হিসেবে লগ ইন আছেন।",
+    "Back to admin": "অ্যাডমিনে ফিরুন"
 }

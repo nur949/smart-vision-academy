@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="{{ asset('assets/site/ph-light.css') }}?v={{ filemtime(public_path('assets/site/ph-light.css')) }}">
 </head>
 <body class="stu-body {{ is_bn() ? 'lang-bn' : 'lang-en' }}" @auth data-signed-in @endauth x-data="panelShell" :class="bodyClass" @keydown.escape.window="closeSide">
+@include('site.partials.impersonating')
 @php
     // The Question Bank uses this shell too, so a visitor who is not signed in must be able to see it.
     $me = auth()->user();
