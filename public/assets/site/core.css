@@ -291,3 +291,28 @@ html body .stu-acct-btn { width: 44px; padding: 0; justify-content: center; bord
 .stu-acct-btn:hover .nav-av, .stu-acct-btn[aria-expanded="true"] .nav-av { box-shadow: 0 0 0 2px var(--ph-magenta); }
 .nav-av-btn:focus-visible, .stu-acct-btn:focus-visible { outline: 2px solid var(--ph-magenta); outline-offset: 2px; }
 .nb-user-head .nav-av { width: 42px; height: 42px; flex-shrink: 0; }
+
+/* Official links: every channel with its scannable QR code. */
+.ol-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: .9rem; color: var(--ph-muted); }
+.ol-hint .icon { width: 18px; height: 18px; color: var(--ph-magenta); flex-shrink: 0; }
+.ol-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 900px) { .ol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .ol-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ol-card { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 18px; align-items: center; padding: 16px; border: 1px solid var(--ph-line2); border-radius: 8px; background: var(--ph-surface); transition: border-color .15s ease; }
+.ol-card:hover { border-color: var(--ph-magenta); }
+.ol-qr { position: relative; display: block; width: 148px; height: 148px; padding: 8px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; }
+.ol-qr img { display: block; width: 100%; height: 100%; }
+.ol-qr-ic { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 34px; height: 34px; translate: -50% -50%; border: 3px solid #fff; border-radius: 50%; background: #fff; color: #15111F; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.ol-qr-ic .icon { width: 18px; height: 18px; }
+.ol-body { display: grid; gap: 6px; min-width: 0; }
+.ol-body h2 { margin: 0; font-size: 1.02rem; line-height: 1.35; color: var(--ph-ink); }
+.ol-body p { margin: 0; font-size: .84rem; line-height: 1.55; color: var(--ph-text); }
+.ol-body code { font-size: .74rem; color: var(--ph-muted); overflow-wrap: anywhere; }
+.ol-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ol-act .btn { min-height: 36px; }
+.ol-act .icon { width: 14px; height: 14px; }
+@media (max-width: 479px) {
+  .ol-card { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .ol-qr { width: 180px; height: 180px; }
+  .ol-act { justify-content: center; }
+}
