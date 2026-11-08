@@ -29,6 +29,7 @@
                     @endauth
                     <a href="#res-comments" class="qb-eng-btn" aria-label="{{ __('Comments') }}">{!! icon('message') !!} <span>{{ num($resource->comment_count) }}</span></a>
                 @endif
+                @include('site.partials.fav-button', ['item' => $resource, 'favClass' => 'fav-slot-inline'])
                 <span class="qb-eng-share">{{ __('Share:') }}
                     <a href="https://wa.me/?text={{ urlencode($resource->title.' '.$resource->url()) }}" target="_blank" rel="noopener">WhatsApp</a>
                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($resource->url()) }}" target="_blank" rel="noopener">Facebook</a>

@@ -67,6 +67,7 @@
         </div>
     @endif
 
+    <div class="fav-slot">@include('site.partials.fav-button', ['item' => $post])</div>
     <div class="sv-share mt-3"><span class="muted small">{{ __('Share:') }}</span> <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" rel="noopener">Facebook</a> <a href="https://wa.me/?text={{ urlencode($post->title.' '.url()->current()) }}" target="_blank" rel="noopener">WhatsApp</a></div>
 </article>
 <aside>

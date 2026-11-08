@@ -200,6 +200,7 @@
                     @else
                         <button class="tbtn tc-cta" disabled>{{ __('Admission closed') }}</button>
                     @endif
+                    <div class="fav-slot">@include('site.partials.fav-button', ['item' => $course])</div>
                     @if ($enrolledCount >= 5)<p class="tc-enrolled">{!! icon('users') !!} {{ __(':count students enrolled', ['count' => num($enrolledCount)]) }}</p>@endif
                     @unless ($active)
                         @include('site.grow.partials.batch-countdown', ['course' => $course])

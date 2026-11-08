@@ -78,6 +78,7 @@
                             <button class="tbtn tbtn-green tb-now">{{ $book->isPreorder() ? __('Pre-order now') : __('Buy now') }} {!! icon('arrow-right') !!}</button>
                         </form>
                     @endif
+                    <div class="fav-slot">@include('site.partials.fav-button', ['item' => $book])</div>
                     <ul class="tb-perks">
                         <li>{!! icon('truck') !!} <span><b>{{ __('Delivery charge') }}</b> {{ __('Inside Dhaka :in, outside Dhaka :out', ['in' => money(setting('delivery_inside', 70)), 'out' => money(setting('delivery_outside', 130))]) }}</span></li>
                         <li>{!! icon('clock') !!} <span>{{ __(setting('delivery_time_text', 'Inside Dhaka 1 to 2 days, outside Dhaka 2 to 4 days')) }}</span></li>

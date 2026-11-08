@@ -46,6 +46,7 @@
                 @if ($canRun && ! $answersHidden)<a href="{{ route('qb.fast.run', ['paper' => $paper->slug]) }}" class="btn btn-outline">{!! icon('play-circle') !!} {{ __('Practice') }}</a>@endif
                 @if ($paper->hasSource())<a href="#qx-source" class="btn btn-outline">{!! icon('eye') !!} {{ __('View original paper') }}</a>@endif
                 @if ($paper->canDownload())<a href="{{ route('qb.paper.source', [$paper->slug, 'download' => 1]) }}" class="btn btn-outline">{!! icon('download') !!} {{ __('Download') }}</a>@endif
+                @include('site.partials.fav-button', ['item' => $paper])
                 <span class="qx-share">
                     @auth
                         <form method="POST" action="{{ route('qb.paper.like', $paper->slug) }}">@csrf<button type="submit" class="{{ $likedByMe ? 'is-on' : '' }}" aria-pressed="{{ $likedByMe ? 'true' : 'false' }}" aria-label="{{ __('Like this paper') }}">{!! icon('heart') !!} {{ num($paper->like_count) }}</button></form>

@@ -29,6 +29,7 @@
             @if ($post->video_url && video_embed($post->video_url))<div class="video-frame mb-3"><iframe src="{{ video_embed($post->video_url) }}" title="{{ $post->title }}" allowfullscreen loading="lazy"></iframe></div>@endif
             <div class="prose">{!! $post->body !!}</div>
             <div style="display:flex;gap:.7rem;flex-wrap:wrap" class="mt-3">
+                @include('site.partials.fav-button', ['item' => $post])
                 @if ($post->file)<a href="{{ media($post->file) }}" class="btn btn-primary" target="_blank" rel="noopener">{!! icon('download') !!} {{ __('Download') }}</a>@endif
                 @if ($post->external_url)<a href="{{ $post->external_url }}" class="btn btn-outline" target="_blank" rel="noopener">{!! icon('external') !!} {{ __('Official link') }}</a>@endif
             </div>
