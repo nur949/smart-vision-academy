@@ -24,6 +24,7 @@
             ['qb.progress', ['qb.progress'], 'chart', __('Subject Progress'), true],
             ['student.streak', ['student.streak*'], 'history', __('Activity Log'), true],
             ['student.exams', ['student.exams'], 'trophy', __('Exams and results'), true],
+            ['student.osce.results', ['student.osce.*'], 'stethoscope', __('OSCE results'), true],
         ],
         __('Study & Resources') => [
             ['student.courses', ['student.courses*', 'student.lessons.*', 'student.enrollments.*'], 'graduation', __('My courses'), true],

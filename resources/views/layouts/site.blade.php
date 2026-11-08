@@ -130,6 +130,7 @@
         $navLink('exampro.daily', 'zap', 'Daily 10 MCQ'),
         $navLink('exampro.free', 'clipboard-check', 'Weekly free model test'),
         $navLink('exampro.scholarship', 'award', 'Scholarship test'),
+        $navLink('osce.index', 'stethoscope', 'OSCE practice'),
         $navLink('engage.leaderboard', 'trophy', 'Weekly leaderboard'),
         $navLink('tools.index', 'ruler', 'Study Tools'),
     ]);
