@@ -65,7 +65,7 @@ class BrandAssetsSeeder extends Seeder
         $jobBooks = Category::where('slug', 'pub-job')->value('id');
         $books = [
             ['Smart Vision সিনিয়র স্টাফ নার্স ও মিডওয়াইফ নিয়োগ ডাইজেস্ট (প্রিলিমিনারি)', 'smart-vision-recruitment-digest-8th', '8th Edition, Re-print August 2026', 'book-digest-8th'],
-            ['Smart Vision নার্স ও মিডওয়াইফ লিখিত নিয়োগ বুলেটিন ও সাজেশন', 'smart-vision-written-bulletin-suggestion', '4th Edition, Re-print August 2026', 'book-written-bulletin'],
+            ['Smart Vision নার্স ও মিডওয়াইফ লিখিত নিয়োগ বুলেটিন ও সাজেশন', 'smart-vision-written-bulletin-suggestion', '5th Edition', 'book-written-bulletin'],
             ['Smart Vision Senior Staff Nurse & Midwife নিয়োগ ডাইজেস্ট, Volume 1', 'smart-vision-master-edition-vol-1', '9th Edition, Master Edition (coming)', 'book-master-vol1'],
             ['Smart Vision প্রশ্নব্যাংক, ব্যাখ্যাসহ সমাধান ও মডেল টেস্ট, Volume 2', 'smart-vision-master-edition-vol-2', '9th Edition, Master Edition (coming)', 'book-master-vol2'],
         ];
