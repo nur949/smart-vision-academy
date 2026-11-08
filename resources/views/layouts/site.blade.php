@@ -70,14 +70,18 @@
     <script type="application/ld+json" nonce="{{ $cspNonce ?? '' }}">{!! json_encode(['@'.'context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => $siteName, 'url' => url('/'), 'logo' => logo_url(), 'email' => setting('email'), 'telephone' => setting('phone'), 'address' => setting('address')], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
 <body class="@yield('body_class') lang-{{ app()->getLocale() }}" @auth data-signed-in @endauth>
-{{-- Page change cover: shown while leaving for another page of the site and faded out on arrival (site.js). --}}
+{{-- Page change cover: two sheets rise over the page while leaving and lift away on arrival (site.js). --}}
 <div class="page-loader" aria-hidden="true">
+    <span class="pl-sheet pl-sheet-accent"></span>
+    <span class="pl-sheet pl-sheet-base"></span>
     <div class="page-loader-mark">
-        @if (logo_url())
-            {{-- Night design shows the light logo variant when one is set, as the header does. --}}
-            @if (setting('logo_light'))<img src="{{ media(setting('logo_light')) }}" alt="" class="pl-on-dark" width="900" height="398" decoding="async">@endif
-            <img src="{{ logo_url() }}" alt="" class="{{ setting('logo_light') ? 'pl-on-light' : '' }}" width="900" height="398" decoding="async">
-        @endif
+        <span class="pl-logo">
+            @if (logo_url())
+                {{-- Night design shows the light logo variant when one is set, as the header does. --}}
+                @if (setting('logo_light'))<img src="{{ media(setting('logo_light')) }}" alt="" class="pl-on-dark" width="900" height="398" decoding="async">@endif
+                <img src="{{ logo_url() }}" alt="" class="{{ setting('logo_light') ? 'pl-on-light' : '' }}" width="900" height="398" decoding="async">
+            @endif
+        </span>
         <span class="page-loader-bar"><span></span></span>
     </div>
 </div>
