@@ -278,3 +278,5 @@ html[data-theme="light"] .stu-body { color-scheme: light; }
 @media (max-width: 640px) { html body .site-header .brand-logo-full, html body .tn .brand-logo-full { height: 46px; } }
 .site-footer .brand-logo-full { height: 72px; }
 .stu-brand .brand-logo-full { height: 44px; }
+/* No coloured strip across the top of the header. */
+html body .tn.site-header::before { content: none; display: none; }
